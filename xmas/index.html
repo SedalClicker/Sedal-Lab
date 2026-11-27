@@ -588,22 +588,12 @@ function drawView(v,forExport){
   const nearSeg=(R)=>{const N=R.length,out=[];for(let i=0;i<N;i++){const p=R[i],q=R[(i+1)%N];let nx=q[1]-p[1],ny=-(q[0]-p[0]);const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;if(nx*mx+ny*my<0){nx=-nx;ny=-ny}const L=Math.hypot(nx,ny)||1;
     out.push(v.cam.dp([mx+nx/L,my+ny/L,p[2]])<v.cam.dp([mx,my,p[2]]))}return out};
   // loop (behind body)
-  // 4구는 고리가 본체 모서리 안쪽으로 들어가 있어서(Fusion '기존규격_4구_고리'), 모서리 밖으로는 초승달 모양만 보여요. 8구는 그대로 모서리 밖에 달린 고리예요.
-  const IN4=NB()===4,lc=IN4?[M.bw/2-2.2,M.bl/2-2.2]:[M.bw/2-M.br+(M.br+1.3)*0.7071,M.bl/2-M.br+(M.br+1.3)*0.7071];
-  const Lz=IN4?12.6:top-0.6,LR=IN4?4.2:3.1,Lr=IN4?2.9:1.5,LH=IN4?3.4:2.4;const Lo=ring(lc[0],lc[1],LR,Lz),Li=ring(lc[0],lc[1],Lr,Lz);
-  const Lo2=ring(lc[0],lc[1],LR,Lz-LH);
+  // 4구는 본체 밖으로 나온 고리가 없어요(고리가 본체 안쪽에 있음). 8구만 모서리 밖에 고리를 그려요.
+  const IN4=NB()===4,lc=[M.bw/2-M.br+(M.br+1.3)*0.7071,M.bl/2-M.br+(M.br+1.3)*0.7071];
+  const Lz=top-0.6;const Lo=IN4?[]:ring(lc[0],lc[1],3.1,Lz),Li=IN4?[]:ring(lc[0],lc[1],1.5,Lz);
+  const Lo2=IN4?[]:ring(lc[0],lc[1],3.1,Lz-2.4);
   let loopSvg;
-  if(IN4){
-    // 원에서 본체 바깥에 있는 부분만 남기고, 안쪽은 본체 모서리 선을 따라 닫아요
-    const cres=(r,z)=>{const Ob=rr(0,0,M.bw,M.bl,M.br,z,10),inB=q=>{for(let i=0;i<Ob.length;i++){const a=Ob[i],c=Ob[(i+1)%Ob.length];if((c[0]-a[0])*(q[1]-a[1])-(c[1]-a[1])*(q[0]-a[0])<0)return false}return true};
-      const Cp=ring(lc[0],lc[1],r,z,56),N=Cp.length,out=Cp.map(q=>!inB(q));if(!out.some(x=>x))return[];
-      let s0=0;for(let i=0;i<N;i++)if(out[i]&&!out[(i-1+N)%N]){s0=i;break}
-      const arc=[];for(let k=0;k<N;k++){const i=(s0+k)%N;if(!out[i])break;arc.push(Cp[i])}
-      const inC=Ob.filter(q=>(q[0]-lc[0])**2+(q[1]-lc[1])**2<r*r);
-      if(inC.length){const e=arc[arc.length-1],dd=q=>(q[0]-e[0])**2+(q[1]-e[1])**2;if(dd(inC[0])>dd(inC[inC.length-1]))inC.reverse()}
-      return arc.concat(inC)};
-    const A=cres(LR,Lz),A2=A.map(q=>[q[0],q[1],Lz-LH]),Hh=cres(Lr,Lz);
-    loopSvg=`<g data-part="body">`+(A.length>2?extrude(v,A2,A,bf,bs,LW):'')+(Hh.length>2?poly(v,Hh,mix(C[b].hex,lum(C[b].hex)<90?0.22:-0.42),bs,LW*0.8):'')+`</g>`;
+  if(IN4){loopSvg='';
   }else loopSvg=`<g data-part="body">`+hullPoly(v,Lo,Lo2,bf,bs,LW)+`<path d="M${pts(v,Lo).replace(/ /g,' L')} Z M${pts(v,Li).replace(/ /g,' L')} Z" fill="${bf}" fill-rule="evenodd" stroke="${bs}" stroke-width="${LW}"/></g>`;
   // the loop hangs off the top-right corner: behind the body when that corner faces away, in front when it faces the camera
   const loopFront=v.taper&&v.cam.dp([lc[0],lc[1],Lz])<v.cam.dp([M.bw/2-M.br,M.bl/2-M.br,Lz]);
@@ -625,6 +615,12 @@ function drawView(v,forExport){
       const rect=[P(-Lw/2,-Lh/2),P(Lw/2,-Lh/2),P(Lw/2,Lh/2),P(-Lw/2,Lh/2)];
       const lum=(()=>{const[r,g,b]=rgb(lcol);return(0.299*r+0.587*g+0.114*b)/255})(),tcol=S.logo?mix(lcol,lum>0.55?-0.32:0.32):lcol,ecol=S.logo?mix(lcol,lum>0.55?-0.4:0.4):lcol;
       o+=poly(v,rect,S.logo?lcol:'none',ecol,S.logo?0.45:0.35)+`<text transform="matrix(${a.toFixed(4)} ${b.toFixed(4)} ${cc.toFixed(4)} ${d.toFixed(4)} ${o0[0].toFixed(3)} ${o0[1].toFixed(3)})" x="0" y="1.35" font-size="3.8" font-family="Montserrat,Arial,sans-serif" font-weight="700" text-anchor="middle" letter-spacing=".25" fill="${tcol}" ${S.logo?'':'opacity=".75"'}>SE:DAL</text>`}}
+  // 4구: 고리 대신 본체 모서리를 가로지르는 끈 구멍. 모서리 둥근 면 양쪽에 구멍 입구가 보여요(그 면이 카메라를 향할 때만)
+  if(IN4&&v.taper){const ax=M.bw/2-M.br,ay=M.bl/2-M.br,hz=10.4,hr=1.15,hc=mix(C[b].hex,lum(C[b].hex)<90?0.3:-0.5);
+    for(const dg of [18,72]){const a=dg*Math.PI/180,n=[Math.cos(a),Math.sin(a)],c0=[ax+M.br*n[0],ay+M.br*n[1],hz];
+      if(!(v.cam.dp([c0[0]+n[0],c0[1]+n[1],hz])<v.cam.dp(c0)))continue;
+      const E=[];for(let k=0;k<24;k++){const t=k/24*2*Math.PI,u=hr*Math.cos(t),w2=hr*Math.sin(t);E.push([c0[0]+0.03*n[0]-n[1]*u,c0[1]+0.03*n[1]+n[0]*u,hz+w2])}
+      o+=poly(v,E,hc,bs,LW*0.8)}}
   // rounded lip: crest ring slightly inset, inner edge drops into the recess
   const Ct=rr(0,0,M.bw-1.4,M.bl-1.4,M.br-0.7,top),Oi=rr(0,0,M.bw-2*M.rim,M.bl-2*M.rim,M.br-M.rim,top-0.5);
   const lipBand=`<path d="M${pts(v,Ct).replace(/ /g,' L')} Z M${pts(v,Oi).replace(/ /g,' L')} Z" fill="${bf}" fill-rule="evenodd" stroke="${bs}" stroke-width="${LW}"/>`;
