@@ -513,7 +513,7 @@ function rimOf(){return S.rim?RIMS[S.rim]||RIMS.iv:null}
 // 제품 종류: 8구(2×4) · 4구 정사각(2×2) · 4구 세로(1×4). 가격(base)·테두리 추가금(rim)·스마트스토어 상품 주소(url)는 여기만 바꾸면 돼요.
 // mark 는 주문 코드에서 '크' 바로 뒤에 붙는 종류 표시예요(8구는 없음). 바꾸면 이미 나간 코드가 안 읽히니 바꾸지 말 것.
 const KINDS={'8':{n:8,cols:2,rows:4,name:'8구',full:'8구 크리스마스 클리커',lay:'2×4',base:18900,rim:2000,zoom:1,mark:'',url:'https://smartstore.naver.com/se_dal/products/13871663142'},
-  q:{n:4,cols:2,rows:2,name:'4구 정사각',full:'4구 정사각 크리스마스 클리커',lay:'2×2',base:9400,rim:1000,zoom:.82,mark:'+',url:''},
+  q:{n:4,cols:2,rows:2,logo:'y',name:'4구 정사각',full:'4구 정사각 크리스마스 클리커',lay:'2×2',base:9400,rim:1000,zoom:.82,mark:'+',url:''},
   v:{n:4,cols:1,rows:4,name:'4구 세로',full:'4구 세로 크리스마스 클리커',lay:'1×4',base:9400,rim:1000,zoom:1,mark:'=',url:''}};
 function K(){return KINDS[S.kind]||KINDS['8']}
 function NB(){return K().n}
@@ -609,8 +609,9 @@ function drawView(v,forExport){
     for(let k=1;k<=N;k++){const i=(st+k)%N;if(vis[i]||vis[(i-1+N)%N])seg.push(R[i]);else if(seg.length){segs.push(seg);seg=[]}}if(seg.length)segs.push(seg);
     for(const s of segs)if(s.length>1)o+=`<polyline points="${pts(v,s)}" fill="none" stroke="${bs}" stroke-width="${LW*0.6}" opacity=".45"/>`}
   // SE:DAL logo plate on the long side wall away from the loop (x = -bw/2), at the loop end; drawn only when that wall faces the camera
-  {const xw=-M.bw/2,yc=M.bl/2-21,zc=10.9,Lw=17,Lh=4.6;const facing=v.cam.dp([xw-1,yc,zc])<v.cam.dp([xw,yc,zc]);
-    if(facing&&v.taper){const lcol=S.logo?C[S.logo].hex:bs,P=(u,w)=>[xw-0.02,yc-u,zc+w];
+  {const LY=K().logo==='y',xw=-M.bw/2,yw=-M.bl/2,yc=M.bl/2-21,zc=10.9,Lw=17,Lh=4.6;   // 4구 정사각은 로고가 아래쪽 옆면(y = -bl/2) 가운데에 있어요
+    const facing=LY?v.cam.dp([0,yw-1,zc])<v.cam.dp([0,yw,zc]):v.cam.dp([xw-1,yc,zc])<v.cam.dp([xw,yc,zc]);
+    if(facing&&v.taper){const lcol=S.logo?C[S.logo].hex:bs,P=LY?(u,w)=>[u,yw-0.02,zc+w]:(u,w)=>[xw-0.02,yc-u,zc+w];
       const o0=v.cam.pr(P(0,0)),ou=v.cam.pr(P(1,0)),ow=v.cam.pr(P(0,1));const a=ou[0]-o0[0],b=ou[1]-o0[1],cc=-(ow[0]-o0[0]),d=-(ow[1]-o0[1]);
       const rect=[P(-Lw/2,-Lh/2),P(Lw/2,-Lh/2),P(Lw/2,Lh/2),P(-Lw/2,Lh/2)];
       const lum=(()=>{const[r,g,b]=rgb(lcol);return(0.299*r+0.587*g+0.114*b)/255})(),tcol=S.logo?mix(lcol,lum>0.55?-0.32:0.32):lcol,ecol=S.logo?mix(lcol,lum>0.55?-0.4:0.4):lcol;
@@ -1011,7 +1012,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.sw&&swAll&&t.classList.contains('sw')){const k=t.dataset.sw;S.sw=S.sw.map(()=>k);render();status(NB()+'개 버튼에 '+swName(k)+'을 적용했습니다');return}
   if(t.dataset.sw){S.sw[S.sel]=t.dataset.sw;if(t.classList.contains('sw')&&S.sel<NB()-1)S.sel++;render();return}
   if(t.dataset.rim){S.rim=t.dataset.rim==='0'?false:t.dataset.rim;render();status(S.rim?rimOf().name+' 테두리를 선택했습니다':'테두리를 뺐습니다');return}
-  if(t.dataset.logo){S.logo=t.dataset.logo==='0'?null:t.dataset.logo;if(!VIEW)S.view='iso';render();if(!VIEW)turnCam(CAM_LOGO);status('로고 색상: '+(S.logo?C[S.logo].name:'본체와 같은 색'));return}
+  if(t.dataset.logo){S.logo=t.dataset.logo==='0'?null:t.dataset.logo;if(!VIEW)S.view='iso';render();if(!VIEW)turnCam(K().logo==='y'?CAM0:CAM_LOGO);status('로고 색상: '+(S.logo?C[S.logo].name:'본체와 같은 색'));return}
   if(t.dataset.tone){S.tone[S.sel]=t.dataset.tone;render();return}
   if(t.dataset.sel){S.sel=+t.dataset.sel;lastPick=null;render();return}
   if(t.dataset.color){const id=t.dataset.color;lastPick=id;const scope=t.dataset.scope||(S.step==='body'?'body':'btn');
