@@ -558,10 +558,23 @@ function drawView(v,forExport){
   const nearSeg=(R)=>{const N=R.length,out=[];for(let i=0;i<N;i++){const p=R[i],q=R[(i+1)%N];let nx=q[1]-p[1],ny=-(q[0]-p[0]);const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;if(nx*mx+ny*my<0){nx=-nx;ny=-ny}const L=Math.hypot(nx,ny)||1;
     out.push(v.cam.dp([mx+nx/L,my+ny/L,p[2]])<v.cam.dp([mx,my,p[2]]))}return out};
   // loop (behind body)
-  const lc=[M.bw/2-M.br+(M.br+1.3)*0.7071,M.bl/2-M.br+(M.br+1.3)*0.7071];
-  const Lz=top-0.6;const Lo=ring(lc[0],lc[1],3.1,Lz),Li=ring(lc[0],lc[1],1.5,Lz);
-  const Lo2=ring(lc[0],lc[1],3.1,Lz-2.4);
-  const loopSvg=`<g data-part="body">`+hullPoly(v,Lo,Lo2,bf,bs,LW)+`<path d="M${pts(v,Lo).replace(/ /g,' L')} Z M${pts(v,Li).replace(/ /g,' L')} Z" fill="${bf}" fill-rule="evenodd" stroke="${bs}" stroke-width="${LW}"/></g>`;
+  // 4구는 고리가 본체 모서리 안쪽으로 들어가 있어서(Fusion '기존규격_4구_고리'), 모서리 밖으로는 초승달 모양만 보여요. 8구는 그대로 모서리 밖에 달린 고리예요.
+  const IN4=NB()===4,lc=IN4?[M.bw/2-2.2,M.bl/2-2.2]:[M.bw/2-M.br+(M.br+1.3)*0.7071,M.bl/2-M.br+(M.br+1.3)*0.7071];
+  const Lz=IN4?12.6:top-0.6,LR=IN4?4.2:3.1,Lr=IN4?2.9:1.5,LH=IN4?3.4:2.4;const Lo=ring(lc[0],lc[1],LR,Lz),Li=ring(lc[0],lc[1],Lr,Lz);
+  const Lo2=ring(lc[0],lc[1],LR,Lz-LH);
+  let loopSvg;
+  if(IN4){
+    // 원에서 본체 바깥에 있는 부분만 남기고, 안쪽은 본체 모서리 선을 따라 닫아요
+    const cres=(r,z)=>{const Ob=rr(0,0,M.bw,M.bl,M.br,z,10),inB=q=>{for(let i=0;i<Ob.length;i++){const a=Ob[i],c=Ob[(i+1)%Ob.length];if((c[0]-a[0])*(q[1]-a[1])-(c[1]-a[1])*(q[0]-a[0])<0)return false}return true};
+      const Cp=ring(lc[0],lc[1],r,z,56),N=Cp.length,out=Cp.map(q=>!inB(q));if(!out.some(x=>x))return[];
+      let s0=0;for(let i=0;i<N;i++)if(out[i]&&!out[(i-1+N)%N]){s0=i;break}
+      const arc=[];for(let k=0;k<N;k++){const i=(s0+k)%N;if(!out[i])break;arc.push(Cp[i])}
+      const inC=Ob.filter(q=>(q[0]-lc[0])**2+(q[1]-lc[1])**2<r*r);
+      if(inC.length){const e=arc[arc.length-1],dd=q=>(q[0]-e[0])**2+(q[1]-e[1])**2;if(dd(inC[0])>dd(inC[inC.length-1]))inC.reverse()}
+      return arc.concat(inC)};
+    const A=cres(LR,Lz),A2=A.map(q=>[q[0],q[1],Lz-LH]),Hh=cres(Lr,Lz);
+    loopSvg=`<g data-part="body">`+(A.length>2?extrude(v,A2,A,bf,bs,LW):'')+(Hh.length>2?poly(v,Hh,mix(C[b].hex,lum(C[b].hex)<90?0.22:-0.42),bs,LW*0.8):'')+`</g>`;
+  }else loopSvg=`<g data-part="body">`+hullPoly(v,Lo,Lo2,bf,bs,LW)+`<path d="M${pts(v,Lo).replace(/ /g,' L')} Z M${pts(v,Li).replace(/ /g,' L')} Z" fill="${bf}" fill-rule="evenodd" stroke="${bs}" stroke-width="${LW}"/></g>`;
   // the loop hangs off the top-right corner: behind the body when that corner faces away, in front when it faces the camera
   const loopFront=v.taper&&v.cam.dp([lc[0],lc[1],Lz])<v.cam.dp([M.bw/2-M.br,M.bl/2-M.br,Lz]);
   if(!loopFront)o+=loopSvg;
