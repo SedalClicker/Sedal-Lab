@@ -757,7 +757,8 @@ function addonGuide(){
   const ol=[];if(iconN())ol.push(['버튼 변경: 아이콘',iconN(),SH.H.price]);if(ringN())ol.push(['버튼 변경: 링',ringN(),SH.R.price]);if(S.rim)ol.push(['테두리 추가: '+(RIM_STORE[S.rim]||rimOf().name),1,PRICE.RIM]);
   return`<div class="addon-guide${ol.length?'':' none'}"><b>🛒 스마트스토어에서 함께 담아 주세요</b>${ol.length?`<ul>${ol.map(([n,q,p])=>`<li><span>${n}</span><b>${q}개</b><em>+${won(q*p)}원</em></li>`).join('')}</ul>`:'<p>추가로 담을 옵션이 없어요. 커스텀 클리커 상품만 주문하시면 됩니다.</p>'}<p class="ag-total">상품 금액 합계 <b>${won(customPrice())}원</b><small> · 배송비 별도</small></p></div>`}
 // 크리스마스 커스텀 상품 주소: 상품 등록 후 아래 따옴표 안에 넣으면 [주문하기] 버튼이 연결됩니다.
-function orderUrl(){return K().url}   // 상품 주소는 위 KINDS 의 url 에 있어요
+function orderUrl(){return K().url}
+function goUrl(){return isWhiteSet()?BASIC_URL:orderUrl()}   // 화이트 단색은 기본 상품, 그 외는 커스텀 상품   // 상품 주소는 위 KINDS 의 url 에 있어요
 function orderLabel(){return isWhiteSet()?`기본 상품으로 주문하기 · ${won(whitePrice())}원`:'코드 복사하고 스마트스토어에서 주문하기'}
 function twoCount(){return S.btn.filter((_,i)=>hasAcc(i)&&S.tone[i]==='2').length}
 function total(){return customPrice()}
@@ -994,14 +995,14 @@ function playSw(id){if(audio){audio.pause();audio=null}if(playing===id){playing=
 function markPlay(){document.querySelectorAll('[data-play]').forEach(b=>b.classList.toggle('on',b.dataset.play===playing))}
 // order 가 참이면 [주문하기] 버튼에서 온 것: 안내를 확인하면 코드를 복사하고 스마트스토어 상품 페이지를 열어요
 let noticeOrder=false;
-function openNotice(order){noticeOrder=!!order;const n=optN(),el=$('#notice-heart');if(el){el.hidden=!n;el.innerHTML=n?heartMsg():''}$('#notice-ok').textContent=noticeOrder?'확인했어요 · 주문하러 가기':'확인했어요 · 주문코드 복사';$('#notice').hidden=false;$('#notice-ok').focus()}
+function openNotice(order){noticeOrder=!!order;const n=optN(),el=$('#notice-heart');if(el){el.hidden=!n;el.innerHTML=n?heartMsg():''}$('#notice-ok').textContent=noticeOrder?'확인했어요 · 주문코드 복사하고 주문하러 가기':'확인했어요 · 주문코드 복사';$('#notice').hidden=false;$('#notice-ok').focus()}
 document.addEventListener('change',e=>{if(e.target.id!=='nomag')return;S.nomag=e.target.checked;render();status(S.nomag?'자석 없이 제작합니다':'자석을 넣어 제작합니다')});
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.step){go(t.dataset.step);return}
   if(t.dataset.preset!=null){const p=PRESETS[+t.dataset.preset],st=p&&presetState(p);if(st){Object.assign(S,structuredClone(st));S.sel=0;render();status('추천 디자인 「'+p.name+'」을 불러왔습니다. 원하는 부분을 바꿔 보세요')}return}
   if(t.id==='prev'){const i=stepIdx();if(i>0)go(STEPS[i-1].k);return}
-  if(t.id==='next'){const i=stepIdx();if(i<STEPS.length-1)go(STEPS[i+1].k);else openNotice(!isWhiteSet()&&!!orderUrl());return}
+  if(t.id==='next'){const i=stepIdx();if(i<STEPS.length-1)go(STEPS[i+1].k);else openNotice(!!goUrl());return}
   if(t.id==='apply-all'){const j=lastPick?lastI:S.sel,c=lastPick||S.btn[S.sel],a=S.acc[j];S.btn=S.btn.map(()=>c);S.acc=S.acc.map(()=>a);render();status(NB()+'개 버튼에 같은 색을 적용했습니다');return}
   if(t.id==='shape-all'){const k=S.shp[S.sel],tn=S.tone[S.sel];S.shp=S.shp.map(()=>k);S.tone=S.tone.map(()=>tn);render();status(NB()+'개 버튼을 '+SH[k].name+'으로 바꿨습니다');return}
   if(t.id==='shape-mode'){shapeAll=!shapeAll;render();status(shapeAll?'이제 모양을 고르면 '+NB()+'개 버튼 모두에 적용됩니다':'버튼별로 모양을 고릅니다');return}
@@ -1019,8 +1020,8 @@ document.addEventListener('click',e=>{
     if(scope==='body'){S.body=id}else{lastI=S.sel;S.btn[S.sel]=id;if(!hasAcc())S.sel=(S.sel+1)%NB()}render();return}
   if(t.dataset.acc){const id=t.dataset.acc;S.acc[S.sel]=id===PAIR[S.btn[S.sel]]?null:id;lastPick=null;S.sel=(S.sel+1)%NB();render();return}
   if(t.closest&&t.closest('[data-order]')){if(isWhiteSet()){copyOrder();window.open(BASIC_URL,'_blank','noopener')}else if(orderUrl())openNotice(true);else status('주문 페이지를 준비 중입니다. 잠시 후 다시 시도해 주세요.');return}
-  if(t.id==='copy'||t.id==='drawer-copy'){openNotice();return}
-  if(t.id==='notice-ok'){$('#notice').hidden=true;copyOrder();if(noticeOrder&&orderUrl())window.open(orderUrl(),'_blank','noopener');return}
+  if(t.id==='copy'||t.id==='drawer-copy'){openNotice(!!goUrl());return}
+  if(t.id==='notice-ok'){$('#notice').hidden=true;copyOrder();if(noticeOrder&&goUrl())window.open(goUrl(),'_blank','noopener');return}
   if(t.dataset.copycode){copyText(t.dataset.copycode);return}
   if(t.id==='notice-cancel'){$('#notice').hidden=true;return}
   if(t.dataset.play){playSw(t.dataset.play);return}
