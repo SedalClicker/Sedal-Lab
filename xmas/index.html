@@ -772,13 +772,21 @@ const PRESETS=[
   {code:"크KMYQ<4I!4VAR)PT",name:"레드 체크",desc:"빨강 본체에 빨강·초록 무지 버튼, 트리 하나로 포인트"},
   {code:"크5YRS}@_₩,4Z$]H:|",name:"화이트 트리",desc:"흰 본체에 초록·버건디 아이콘과 링 버튼"},
   {code:"크24Y0$I6TP-%]^T7N",name:"스노우 그린",desc:"초록 본체에 흰 테두리, 빨강·흰 아이콘 버튼"},
+  {code:"크+N+TAKA@9F0",name:"크리스마스 선물상자",desc:"버건디 본체에 줄무늬 테두리, 루돌프와 트리를 대각선으로, 크리스마스축",tag:'추천'},
+  {code:"크+6+FVUTL÷8-",name:"홀리데이 리스",desc:"흰 본체에 줄무늬 테두리, 버건디 링 두 개와 초록 트리·하트, 크리스마스축"},
+  {code:"크+B+A(7H+.(=",name:"별빛 트리",desc:"빨강 본체에 줄무늬 테두리, 초록 별과 트리를 대각선으로, 크리스마스축"},
+  {code:"크+JY]$|_,X7",name:"화이트 크리스마스",desc:"흰 본체에 줄무늬 테두리, 루돌프·트리·양말·눈사람 네 가지 아이콘, 크리스마스축"},
+  {code:"크=G8*/-2TKP",name:"숨은 루돌프",desc:"흰 본체에 줄무늬 테두리, 무지 버튼 사이 루돌프 하나와 크리스마스축",tag:'추천'},
+  {code:"크=X₩@_~%",name:"스노우 트리",desc:"버건디 본체에 흰 기본 버튼, 딸기라떼축"},
+  {code:"크=U÷%%P0[;.",name:"눈밭의 루돌프",desc:"흰 본체에 버건디 로고, 흰 무지 버튼 사이 버건디 루돌프 하나, 크리스마스축"},
+  {code:"크=0=ZQ*,1WY5B",name:"크리스마스 트리 타워",desc:"빨강 본체에 줄무늬 테두리, 빨강·초록 무지 버튼과 트리 하나, 크리스마스축"},
 ];
 const PRE_THUMB={};
 function presetState(p){const r=parseCode(p.code);return r&&!r.err?r.st:null}
 function withState(st,fn){const keep=structuredClone(S),kc=camS;Object.assign(S,structuredClone(st));S.step='code';camS={...CAM0};setCam();EXPORTING=true;let out;try{out=fn()}finally{EXPORTING=false;Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,keep);camS=kc;setCam()}return out}
 function presetCard(p,k){const st=presetState(p);if(!st)return'';if(!PRE_THUMB[p.code])PRE_THUMB[p.code]=withState(st,()=>({svg:drawView(VIEWS[1],true).replaceAll('vw-iso-px-','pre'+k+'-px-'),price:total()}));const t=PRE_THUMB[p.code],sw=st.sw.every(x=>x===st.sw[0])?swName(st.sw[0])+' 통일':'축 혼합';
   return`<button type="button" class="pre-card" data-preset="${k}">${p.tag?`<span class="pre-tag">${p.tag}</span>`:''}<span class="pre-img">${t.svg}</span><b>${p.name}</b>${p.desc?`<small>${p.desc}</small>`:''}<em><span>${won(t.price)}원</span><i>${sw}</i></em></button>`}
-function presetsHTML(){if(!PRESETS.length||VIEW||S.kind!=='8')return'';const n0=Object.keys(PRE_THUMB).length,cards=PRESETS.map(presetCard).join('');if(Object.keys(PRE_THUMB).length!==n0)draw(false);if(!cards)return'';
+function presetsHTML(){if(!PRESETS.length||VIEW)return'';const n0=Object.keys(PRE_THUMB).length,cards=PRESETS.map((p,k)=>{const st=presetState(p);return st&&(st.kind||'8')===S.kind?presetCard(p,k):''}).join('');if(Object.keys(PRE_THUMB).length!==n0)draw(false);if(!cards)return'';
   return`<div class="presets"><p class="tagline"><span class="tag pre">추천</span>추천 디자인에서 시작해 보세요 <small>누르면 불러온 뒤 자유롭게 바꿀 수 있습니다</small></p><div class="pre-row">${cards}</div></div>`}
 const ORDER=['iv','gn','rd','bg'];
 if(!STEPS.some(s=>s.k===S.step))S.step='body';if(!['iso','top'].includes(S.view))S.view='iso';if(typeof S.sel!=='number'||S.sel<0||S.sel>=NB())S.sel=0;
