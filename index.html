@@ -181,6 +181,7 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
 .logo-sw{appearance:none;border:1px solid var(--line-2);background:var(--bg);border-radius:6px;padding:7px 4px 6px;display:grid;justify-items:center;gap:4px;cursor:pointer;font:inherit}
 .logo-sw i{width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.15)}.logo-sw span{font-size:11px;color:var(--ink-2);white-space:nowrap}
 .logo-sw[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.shape-pick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.shape-pick button{appearance:none;border:1px solid var(--line-2);background:var(--bg);border-radius:4px;padding:8px 2px 6px;display:grid;justify-items:center;gap:2px;cursor:pointer;font:inherit;color:var(--ink)}.shape-pick button svg{width:30px;height:30px}.shape-pick b{font-size:12px}.shape-pick small{font-size:10.5px;color:var(--ink-3)}.shape-pick button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .shape-cards{grid-template-columns:repeat(5,minmax(0,1fr))}.shape-cards .card{padding-left:6px;padding-right:6px}@media (max-width:520px){.shape-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .main>*,.stage-col,.panel{min-width:0}
 .sw-group h4{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--ink-2);letter-spacing:.02em}
@@ -906,8 +907,9 @@ function renderPanel(){if(VIEW){renderViewPanel();return}let h='';const i=stepId
     if(SH[k].acc)h+=heartNote();
   }else if(S.step==='btn'){
     const id=S.btn[S.sel];
-    h+=`<h2 class="ptitle">버튼 색상</h2><p class="lead">색을 고르면 다음 번호로 넘어갑니다(투톤 버튼은 두 번째 색까지). 번호를 누르거나 미리보기의 버튼을 눌러 바꿀 수 있습니다.</p>
+    h+=`<h2 class="ptitle">버튼 색상</h2><p class="lead">미리보기의 버튼이나 번호를 눌러 고른 뒤, 그 버튼의 <b>모양과 색</b>을 여기서 함께 바꿀 수 있습니다. 색을 고르면 다음 번호로 넘어갑니다(투톤 버튼은 두 번째 색까지).</p>
     <div class="mini-wrap">${miniGrid()}<div class="mini-side"><p><b>${S.sel+1}번 버튼</b>을 고르는 중입니다.<br>${SH[S.shp[S.sel]].name} · ${C[id].name}</p><button type="button" class="link" id="apply-all">이 색을 8개 모두에 적용</button></div></div>
+    <div class="sec"><div class="sec-head"><h3>${S.sel+1}번 버튼 모양</h3><span class="sel">${SH[S.shp[S.sel]].name}</span></div><div class="shape-pick" role="group" aria-label="${S.sel+1}번 버튼 모양">${SHAPES.map(x=>`<button type="button" data-shape-one="${x.k}" aria-pressed="${S.shp[S.sel]===x.k}" title="${x.name} · ${optPrice(x.k)?'+'+won(optPrice(x.k))+'원':'추가금 없음'}">${shapeIcon(x.k)}<b>${x.name}</b><small>${optPrice(x.k)?'+'+won(optPrice(x.k)):'무료'}</small></button>`).join('')}</div></div>
     <div class="sec"><div class="sec-head"><h3>${S.sel+1}번 버튼 색상</h3><span class="sel">${C[id].name}</span></div>${swatchGrid('btn')}</div>`;
     if(hasAcc()){h+=`<div class="sec"><div class="sec-head"><h3>${S.sel+1}번 버튼 ${SH[S.shp[S.sel]].acc} 색</h3><span class="sel">${C[accOf(S.sel)].name}${S.acc[S.sel]?'':' (추천)'}</span></div><p class="help">투톤의 두 번째 색입니다. 버튼 색과 자유롭게 조합할 수 있고(같은 색도 가능), 고르면 다음 번호로 넘어갑니다.</p>${accGrid()}</div>`;h+=heartNote()}
   }else if(S.step==='sw'){
@@ -972,6 +974,7 @@ document.addEventListener('click',e=>{
   if(t.id==='apply-all'){const j=lastPick?(S.sel+7)%8:S.sel,c=lastPick||S.btn[S.sel],a=S.acc[j];S.btn=S.btn.map(()=>c);S.acc=S.acc.map(()=>a);render();status('8개 버튼에 같은 색을 적용했습니다');return}
   if(t.id==='shape-all'){const k=S.shp[S.sel],tn=S.tone[S.sel];S.shp=S.shp.map(()=>k);S.tone=S.tone.map(()=>tn);render();status('8개 버튼을 '+SH[k].name+'으로 바꿨습니다');return}
   if(t.id==='shape-mode'){shapeAll=!shapeAll;render();status(shapeAll?'이제 모양을 고르면 8개 버튼 모두에 적용됩니다':'버튼별로 모양을 고릅니다');return}
+  if(t.dataset.shapeOne){const k=t.dataset.shapeOne;S.shp[S.sel]=k;render();status((S.sel+1)+'번 버튼을 '+SH[k].name+'으로 바꿨습니다');return}
   if(t.dataset.shape){if(shapeAll){const k=t.dataset.shape;S.shp=S.shp.map(()=>k);render();status('8개 버튼을 '+SH[k].name+'으로 바꿨습니다');return}S.shp[S.sel]=t.dataset.shape;S.sel=(S.sel+1)%8;render();return}
   if(t.id==='sw-all'){const k=S.sw[S.sel];S.sw=S.sw.map(()=>k);render();status('8개 버튼에 '+swName(k)+'을 적용했습니다');return}
   if(t.id==='sw-mode'){swAll=!swAll;render();status(swAll?'이제 축을 고르면 8개 버튼 모두에 적용됩니다':'버튼별로 축을 고릅니다');return}
