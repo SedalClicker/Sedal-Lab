@@ -181,6 +181,8 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
 .logo-sw{appearance:none;border:1px solid var(--line-2);background:var(--bg);border-radius:6px;padding:7px 4px 6px;display:grid;justify-items:center;gap:4px;cursor:pointer;font:inherit}
 .logo-sw i{width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.15)}.logo-sw span{font-size:11px;color:var(--ink-2);white-space:nowrap}
 .logo-sw[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.dual{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}.dual .sec-head{flex-wrap:wrap;gap:2px 8px}.dual .sec-head h3{font-size:15px}.dual .swatches{max-height:min(380px,48vh);overflow-y:auto;overscroll-behavior:contain;padding:6px 4px 10px;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px;scrollbar-width:thin;-webkit-mask:linear-gradient(#000 calc(100% - 18px),transparent)}@media (max-width:520px){.dual{gap:10px}.dual .swatches{max-height:42vh;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.dual .sw{font-size:10.5px}}
+.shape-pick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.shape-pick button{appearance:none;border:1px solid var(--line-2);background:var(--bg);border-radius:4px;padding:8px 2px 6px;display:grid;justify-items:center;gap:2px;cursor:pointer;font:inherit;color:var(--ink)}.shape-pick button svg{width:30px;height:30px}.shape-pick b{font-size:12px}.shape-pick small{font-size:10.5px;color:var(--ink-3)}.shape-pick button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .shape-cards{grid-template-columns:repeat(5,minmax(0,1fr))}.shape-cards .card{padding-left:6px;padding-right:6px}@media (max-width:520px){.shape-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .main>*,.stage-col,.panel{min-width:0}
 .sw-group h4{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--ink-2);letter-spacing:.02em}
@@ -563,7 +565,7 @@ function drawView(v,forExport){
       const o0=v.cam.pr(P(0,0)),ou=v.cam.pr(P(1,0)),ow=v.cam.pr(P(0,1));const a=ou[0]-o0[0],b=ou[1]-o0[1],cc=-(ow[0]-o0[0]),d=-(ow[1]-o0[1]);
       const rect=[P(-Lw/2,-Lh/2),P(Lw/2,-Lh/2),P(Lw/2,Lh/2),P(-Lw/2,Lh/2)];
       const lum=(()=>{const[r,g,b]=rgb(lcol);return(0.299*r+0.587*g+0.114*b)/255})(),tcol=S.logo?mix(lcol,lum>0.55?-0.32:0.32):lcol,ecol=S.logo?mix(lcol,lum>0.55?-0.4:0.4):lcol;
-      o+=poly(v,rect,S.logo?lcol:'none',ecol,S.logo?0.45:0.35)+`<text transform="matrix(${a.toFixed(4)} ${b.toFixed(4)} ${cc.toFixed(4)} ${d.toFixed(4)} ${o0[0].toFixed(3)} ${o0[1].toFixed(3)})" x="0" y="1.35" font-size="3.8" font-family="Montserrat,Arial,sans-serif" font-weight="700" text-anchor="middle" letter-spacing=".25" fill="${tcol}" ${S.logo?'':'opacity=".75"'}>SE:DAL</text>`}}
+      o+=poly(v,rect,'none',S.logo?lcol:ecol,S.logo?0.6:0.35)+`<text transform="matrix(${a.toFixed(4)} ${b.toFixed(4)} ${cc.toFixed(4)} ${d.toFixed(4)} ${o0[0].toFixed(3)} ${o0[1].toFixed(3)})" x="0" y="1.35" font-size="3.8" font-family="Montserrat,Arial,sans-serif" font-weight="700" text-anchor="middle" letter-spacing=".25" fill="${S.logo?lcol:tcol}" ${S.logo?`stroke="${ecol}" stroke-width=".14" paint-order="stroke"`:'opacity=".75"'}>SE:DAL</text>`}}
   // rounded lip: crest ring slightly inset, inner edge drops into the recess
   const Ct=rr(0,0,M.bw-1.4,M.bl-1.4,M.br-0.7,top),Oi=rr(0,0,M.bw-2*M.rim,M.bl-2*M.rim,M.br-M.rim,top-0.5);
   const lipBand=`<path d="M${pts(v,Ct).replace(/ /g,' L')} Z M${pts(v,Oi).replace(/ /g,' L')} Z" fill="${bf}" fill-rule="evenodd" stroke="${bs}" stroke-width="${LW}"/>`;
@@ -906,10 +908,11 @@ function renderPanel(){if(VIEW){renderViewPanel();return}let h='';const i=stepId
     if(SH[k].acc)h+=heartNote();
   }else if(S.step==='btn'){
     const id=S.btn[S.sel];
-    h+=`<h2 class="ptitle">버튼 색상</h2><p class="lead">색을 고르면 다음 번호로 넘어갑니다(투톤 버튼은 두 번째 색까지). 번호를 누르거나 미리보기의 버튼을 눌러 바꿀 수 있습니다.</p>
+    h+=`<h2 class="ptitle">버튼 색상</h2><p class="lead">미리보기의 버튼이나 번호를 눌러 고른 뒤, 그 버튼의 <b>모양과 색</b>을 여기서 함께 바꿀 수 있습니다. 골라도 선택한 버튼이 그대로 유지되니, 다른 버튼은 직접 눌러 바꿔 주세요.</p>
     <div class="mini-wrap">${miniGrid()}<div class="mini-side"><p><b>${S.sel+1}번 버튼</b>을 고르는 중입니다.<br>${SH[S.shp[S.sel]].name} · ${C[id].name}</p><button type="button" class="link" id="apply-all">이 색을 8개 모두에 적용</button></div></div>
-    <div class="sec"><div class="sec-head"><h3>${S.sel+1}번 버튼 색상</h3><span class="sel">${C[id].name}</span></div>${swatchGrid('btn')}</div>`;
-    if(hasAcc()){h+=`<div class="sec"><div class="sec-head"><h3>${S.sel+1}번 버튼 ${SH[S.shp[S.sel]].acc} 색</h3><span class="sel">${C[accOf(S.sel)].name}${S.acc[S.sel]?'':' (추천)'}</span></div><p class="help">투톤의 두 번째 색입니다. 버튼 색과 자유롭게 조합할 수 있고(같은 색도 가능), 고르면 다음 번호로 넘어갑니다.</p>${accGrid()}</div>`;h+=heartNote()}
+    <div class="sec"><div class="sec-head"><h3>${S.sel+1}번 버튼 모양</h3><span class="sel">${SH[S.shp[S.sel]].name}</span></div><div class="shape-pick" role="group" aria-label="${S.sel+1}번 버튼 모양">${SHAPES.map(x=>`<button type="button" data-shape-one="${x.k}" aria-pressed="${S.shp[S.sel]===x.k}" title="${x.name} · ${optPrice(x.k)?'+'+won(optPrice(x.k))+'원':'추가금 없음'}">${shapeIcon(x.k)}<b>${x.name}</b><small>${optPrice(x.k)?'+'+won(optPrice(x.k)):'무료'}</small></button>`).join('')}</div></div>
+    ${hasAcc()?'<div class="dual">':''}<div class="sec"><div class="sec-head"><h3>${S.sel+1}번 버튼 색${hasAcc()?'':'상'}</h3><span class="sel">${C[id].name}</span></div>${swatchGrid('btn')}</div>`;
+    if(hasAcc()){h+=`<div class="sec"><div class="sec-head"><h3>${SH[S.shp[S.sel]].acc} 색</h3><span class="sel">${C[accOf(S.sel)].name}${S.acc[S.sel]?'':' (추천)'}</span></div>${accGrid()}</div></div>`;h+=heartNote()}
   }else if(S.step==='sw'){
     const cur=S.sw[S.sel],cx=SWM[cur];
     h+=`<h2 class="ptitle">스위치 축</h2><p class="lead">버튼마다 다른 축을 넣을 수 있습니다. 번호를 누르거나 미리보기의 버튼을 눌러 선택하세요.</p>
@@ -931,7 +934,7 @@ function renderPanel(){if(VIEW){renderViewPanel();return}let h='';const i=stepId
     <div class="sec"><div class="sec-head"><h3>내가 선택한 커스텀 확인하기</h3></div><p class="help">주문 코드를 넣으면 제작될 모습과 금액이 나타납니다.</p><div class="load"><input id="code-in" placeholder="CH7/}VBT}" aria-label="주문 코드 입력" maxlength="200" autocomplete="off"><button type="button" class="btn primary" id="my-check">확인하기</button></div></div>
     <div class="sec"><div class="sec-head"><h3>더 보기</h3></div><div class="load"><button type="button" class="btn" id="share">디자인 링크 공유</button><button type="button" class="btn" id="img">이미지로 저장</button><button type="button" class="btn" id="random">랜덤 조합</button><button type="button" class="btn ghost" id="example">초기 상태로</button></div></div>`;
   }
-  $('#panel-body').innerHTML=h;
+  const keepSc=[...document.querySelectorAll('#panel-body .dual .swatches')].map(x=>x.scrollTop);$('#panel-body').innerHTML=h;document.querySelectorAll('#panel-body .dual .swatches').forEach((x,k)=>{if(keepSc[k])x.scrollTop=keepSc[k]});
   $('#prev').disabled=i===0;const nx=$('#next');nx.textContent=i===STEPS.length-1?'주문코드 복사':'다음';
 }
 function renderPrice(){$('#price-total').textContent=won(total());const n=twoCount();$('#price-note').textContent=(n||S.rim)?breakdown():setOn()?`단색 세트 할인 (기본 ${won(PRICE.base)}원 → ${won(PRICE.SET)}원)`:'기본가 · 옵션 추가금 없음'}
@@ -972,7 +975,8 @@ document.addEventListener('click',e=>{
   if(t.id==='apply-all'){const j=lastPick?(S.sel+7)%8:S.sel,c=lastPick||S.btn[S.sel],a=S.acc[j];S.btn=S.btn.map(()=>c);S.acc=S.acc.map(()=>a);render();status('8개 버튼에 같은 색을 적용했습니다');return}
   if(t.id==='shape-all'){const k=S.shp[S.sel],tn=S.tone[S.sel];S.shp=S.shp.map(()=>k);S.tone=S.tone.map(()=>tn);render();status('8개 버튼을 '+SH[k].name+'으로 바꿨습니다');return}
   if(t.id==='shape-mode'){shapeAll=!shapeAll;render();status(shapeAll?'이제 모양을 고르면 8개 버튼 모두에 적용됩니다':'버튼별로 모양을 고릅니다');return}
-  if(t.dataset.shape){if(shapeAll){const k=t.dataset.shape;S.shp=S.shp.map(()=>k);render();status('8개 버튼을 '+SH[k].name+'으로 바꿨습니다');return}S.shp[S.sel]=t.dataset.shape;S.sel=(S.sel+1)%8;render();return}
+  if(t.dataset.shapeOne){const k=t.dataset.shapeOne;S.shp[S.sel]=k;render();status((S.sel+1)+'번 버튼을 '+SH[k].name+'으로 바꿨습니다');return}
+  if(t.dataset.shape){if(shapeAll){const k=t.dataset.shape;S.shp=S.shp.map(()=>k);render();status('8개 버튼을 '+SH[k].name+'으로 바꿨습니다');return}S.shp[S.sel]=t.dataset.shape;render();return}
   if(t.id==='sw-all'){const k=S.sw[S.sel];S.sw=S.sw.map(()=>k);render();status('8개 버튼에 '+swName(k)+'을 적용했습니다');return}
   if(t.id==='sw-mode'){swAll=!swAll;render();status(swAll?'이제 축을 고르면 8개 버튼 모두에 적용됩니다':'버튼별로 축을 고릅니다');return}
   if(t.dataset.sw&&swAll&&t.classList.contains('sw')){const k=t.dataset.sw;S.sw=S.sw.map(()=>k);render();status('8개 버튼에 '+swName(k)+'을 적용했습니다');return}
@@ -982,8 +986,8 @@ document.addEventListener('click',e=>{
   if(t.dataset.tone){S.tone[S.sel]=t.dataset.tone;render();return}
   if(t.dataset.sel){S.sel=+t.dataset.sel;lastPick=null;render();return}
   if(t.dataset.color){const id=t.dataset.color;lastPick=id;const scope=t.dataset.scope||(S.step==='body'?'body':'btn');
-    if(scope==='body'){S.body=id}else{S.btn[S.sel]=id;if(!hasAcc())S.sel=(S.sel+1)%8}render();return}
-  if(t.dataset.acc){const id=t.dataset.acc;S.acc[S.sel]=id===PAIR[S.btn[S.sel]]?null:id;lastPick=null;S.sel=(S.sel+1)%8;render();return}
+    if(scope==='body'){S.body=id}else{S.btn[S.sel]=id}render();return}
+  if(t.dataset.acc){const id=t.dataset.acc;S.acc[S.sel]=id===PAIR[S.btn[S.sel]]?null:id;lastPick=null;render();return}
   if(t.closest&&t.closest('[data-order]')){const url=altCheaper()?BASIC_URL:ORDER_URL;if(url){copyOrder();window.open(url,'_blank','noopener')}else status('주문 페이지를 준비 중입니다. 잠시 후 다시 시도해 주세요.');return}
   if(t.id==='copy'||t.id==='drawer-copy'){openNotice();return}
   if(t.id==='notice-ok'){$('#notice').hidden=true;copyOrder();if(noticeOrder){const url=altCheaper()?BASIC_URL:ORDER_URL;if(url)window.open(url,'_blank','noopener')}return}
