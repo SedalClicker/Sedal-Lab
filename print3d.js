@@ -68,8 +68,8 @@
       pl.rotation.y=-Math.PI/2;pl.position.set(...P(-M.bw/2-0.06,20,10.9));group.add(pl)}
     // optional rim frame
     if(S.rim&&typeof rimRings==='function'){const RM=rimOf(),R=rimRings(top),RR=[R.FoB,R.FoM,R.FoT,R.FiT,R.FiR,R.FiB];
-      if(RM.stripe){// 줄무늬: 경사면·윗면은 45° 사선, 바깥 옆면은 레드, 안쪽 옆면과 안쪽 얇은 띠(FiL~FiT)는 그린
-        const sm=std({map:stripeTex(hexOf(RM.stripe[0]),hexOf(RM.stripe[1]))}),g0=colMat(hexOf(RM.stripe[0])),sd=colMat(RM.hex);
+      if(RM.stripe){// 줄무늬: 경사면·윗면은 45° 사선, 바깥 옆면(하부층)은 그린(12/8 사용자 정정: 하부층은 초록으로 시작), 안쪽 옆면과 안쪽 얇은 띠(FiL~FiT)는 그린
+        const sm=std({map:stripeTex(hexOf(RM.stripe[0]),hexOf(RM.stripe[1]))}),g0=colMat(hexOf(RM.stripe[0])),sd=colMat(mix(hexOf(RM.stripe[0]),-0.16));
         bodies.push(add(new T.Mesh(ringsGeo([R.FoB,R.FoM]),sd),[]));
         bodies.push(add(new T.Mesh(ringsGeo([R.FoM,R.FoT,R.FiL],'stripe'),sm),[]));
         bodies.push(add(new T.Mesh(ringsGeo([R.FiL,R.FiT,R.FiR,R.FiB]),g0),[]));
