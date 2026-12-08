@@ -259,6 +259,8 @@ td.low input{border-color:#e3a33b;background:var(--amberbg)}
 .pc .pn{font-size:10pt;font-weight:700;line-height:1.3}
 .pc .pn .q{display:inline-block;margin-left:1.5mm;padding:0 2mm;border-radius:3mm;background:#1f5c3c;color:#fff;font-size:9pt}
 .pc .pn small{display:block;font-size:7.5pt;font-weight:500;color:#5d554d;word-break:break-all}
+.pc .pfig{display:block;width:93mm;flex:none;overflow:visible}
+.pc .psum{border-top:.3mm solid #e7e2d9;padding-top:2mm}
 .pc .pimg{width:100%;height:40mm;object-fit:contain;border:.3mm solid #e7e2d9;border-radius:2mm;flex:none}
 .pc .row{display:flex;gap:3mm;align-items:flex-start;min-height:0}
 .pc .pgrid{display:grid;gap:1mm;padding:1.3mm;border-radius:2mm;flex:none}
@@ -276,10 +278,6 @@ td.low input{border-color:#e3a33b;background:var(--amberbg)}
 .pc .swl{font-size:9.5pt;font-weight:700;line-height:1.45}
 .pc .swl span{font-weight:500;color:#5d554d;font-size:8.5pt}
 .pc .warn{color:#b42318;font-weight:700}
-.pc .pmemo{margin-top:auto;border-top:.3mm dashed #d8d1c5;padding-top:1.4mm;font-size:8pt;line-height:1.4}
-.pc .pmemo div{display:flex;gap:1.4mm}
-.pc .pmemo i{font-style:normal;flex:none;width:2.8mm;height:2.8mm;margin-top:.5mm;border:.3mm solid #5d554d;border-radius:.6mm;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:6.5pt;font-weight:700;line-height:1;color:#1f5c3c}
-.pc .pmemo .d span{color:#8d847a;text-decoration:line-through}
 .pc .pcalc{width:100%;height:auto;border:.3mm solid #e7e2d9;border-radius:2mm}
 </style>
 </head>
@@ -718,6 +716,8 @@ return{code,legacy:!!r.legacy,body:S.body,rim:S.rim||null,logo:S.logo||null,noma
 const snapLogo=(label,cb)=>{const th=CAM0.th;CAM0.th=th+Math.PI;try{snapImage(label,cb)}finally{CAM0.th=th}};
 window.__img=(raw,cb)=>{if(raw.startsWith('st:')){const v=JSON.parse(raw.slice(3));const keep=S;try{S={...structuredClone(S),rim:false,logo:null,nomag:false,body:v.body,btn:Array(8).fill(v.btn),shp:Array(8).fill(v.shp),tone:Array(8).fill('1'),acc:Array(8).fill(null),sw:Array(8).fill(v.sw||SW_DEF)};snapLogo(v.label,cb)}finally{S=keep;draw(false)}return}
 const r=parseCode(raw);if(r.err)return cb(null);const keep=S;try{S={...structuredClone(S),...structuredClone(r.st)};snapLogo(code(),cb)}finally{S=keep;draw(false)}};
+// 엽서 출력용: 로고 쪽에서 본 입체 그림(SVG)과 버튼 윗면 중심 좌표. 버튼마다 점·줄로 이름표를 달 때 써요
+window.__iso=raw=>{const r=parseCode(raw);if(r.err)return null;const th=CAM0.th;CAM0.th=th+Math.PI;try{return withState(r.st,()=>{const v=VIEWS[1],svg=drawView(v,true),pts=S.btn.map((_,i)=>v.cam.pr([...worldCap(i),M.capH])),c=[];for(const x of[-1,1])for(const y of[-1,1])for(const z of[0,M.capH+M.sqH])c.push(v.cam.pr([x*(M.bw/2+5),y*(M.bl/2+5),z]));const xs=c.map(p=>p[0]),ys=c.map(p=>p[1]),x0=Math.min(...xs),y0=Math.min(...ys);return{svg,vb:v.vb.slice(),bb:[x0,y0,Math.max(...xs)-x0,Math.max(...ys)-y0],pts}})}catch(e){return null}finally{CAM0.th=th;try{draw(false)}catch(e){}}};
 <\/script></body>`);
     const fr = document.createElement('iframe');
     fr.style.cssText = 'position:absolute;width:400px;height:400px;left:-9999px;top:0;border:0';
@@ -730,13 +730,15 @@ async function loadDecoder() {
   $('#dec-msg').textContent = '커스텀 코드 해석기를 불러오는 중…';
   try {
     const w = await openChecker(CHECK_URL), api = w.SEDAL;
+    let wX = null;
     const dec0 = api ? api.dec : w.__dec, cat0 = api ? api.cat() : w.__cat();
     const img0 = api ? (raw, cb) => api.img(raw, cb, true) : w.__img;   // 주문 관리는 로고가 보이는 쪽에서 찍어요
     if (!dec0 || !cat0) throw new Error('해석 함수를 찾지 못했어요');
     // 크리스마스 해석기를 못 불러와도 기존 주문은 그대로 볼 수 있어야 해요. 그때는 '크' 코드만 오류로 보여요
     let decX = null, imgX = null, xErr = '';
     try {
-      const x = (await openChecker(XMAS_URL)).SEDAL;
+      wX = await openChecker(XMAS_URL);
+      const x = wX.SEDAL;
       if (!x) throw new Error('해석 함수를 찾지 못했어요');
       const catX = x.cat();
       // 색·모양·테두리 목록을 합쳐요. 같은 번호(화이트, 기본형, 하트형 등)는 두 제품이 같은 것이라 하나로 봐요
@@ -745,6 +747,7 @@ async function loadDecoder() {
     } catch (e) { xErr = e.message; }
     CAT = cat0;
     DEC = raw => !isXmasCode(raw) ? dec0(raw) : decX ? decX(raw) : {err: '크리스마스 코드 해석기를 불러오지 못했어요. 새로고침해 보세요', code: String(raw)};
+    window.__isoFn = raw => { const cw = isXmasCode(raw) ? wX : w; return cw && cw.__iso ? cw.__iso(raw) : null; };
     window.__imgFn = (raw, cb) => (isXmasCode(raw) && imgX ? imgX : img0)(raw, cb);
     $('#dec-msg').innerHTML = xErr ? `<span class="msg err">크리스마스 코드 해석기를 불러오지 못했어요 (${esc(xErr)}). 새로고침해 보세요.</span>` : '';
   } catch (e) {
@@ -1698,37 +1701,59 @@ const dot = hex => `<span class="dot" style="background:${esc(hex)}"></span>`;
 function pcHead(o, i, n) {
   const who = o.anon ? '이름 정리됨' : esc(o.receiver || o.buyer);
   const sub = !o.anon && o.receiver && o.buyer && o.receiver !== o.buyer ? ` <small>(주문 ${esc(o.buyer)})</small>` : '';
-  return `<div class="ph"><div><div class="nm">${who}${sub}</div><div class="mt">주문 ${esc(o.no)} · ${esc(fmtAt(o.at))}${o.region && !o.anon ? ' · ' + esc(o.region) : ''}</div></div>
+  return `<div class="ph"><div><div class="nm">${who}${sub}</div><div class="mt">주문 ${esc(o.no)} · ${esc(fmtAt(o.at))}</div></div>
     <div class="pg"><b>SE:DAL</b>${n > 1 ? `${i + 1} / ${n}` : ''}</div></div>`;
 }
-function pcMemos(o) {
-  if (!o.memos.length) return '';
-  return `<div class="pmemo">${o.memos.slice(0, 6).map(m => `<div class="${m.done ? 'd' : ''}"><i>${m.done ? '✓' : ''}</i><span>${esc(m.t)}</span></div>`).join('')}${o.memos.length > 6 ? `<div>… 외 ${o.memos.length - 6}개</div>` : ''}</div>`;
+// 입체 그림 양옆에 버튼마다 이름표(번호·버튼 색·모양·스위치)를 달고, 버튼 윗면의 점까지 줄을 그어요 (커스텀 페이지 스위치 고르기 화면처럼)
+function pcFigure(raw, d) {
+  const iso = window.__isoFn && window.__isoFn(raw);
+  if (!iso || !iso.pts || iso.pts.length !== d.btn.length) return '';
+  const pad = 0, b = iso.bb || iso.vb, cx0 = b[0] - pad, cy0 = b[1] - pad, cw = b[2] + pad * 2, ch = b[3] + pad * 2;
+  // 이름표 칸(SIDE) 안쪽으로 그림을 조금(OV) 겹쳐 크게 그려요. 이름표는 그림보다 위아래로 조금 더 넓게 펼쳐요
+  const TW = 93, SIDE = 21, OV = 9, MW = TW - SIDE * 2 + OV * 2, k = MW / cw, MH = Math.max(ch * k + 26, d.btn.length / 2 * 13);
+  const my = (MH - ch * k) / 2;
+  const inner = iso.svg.replace(/viewBox="[^"]*"/, `viewBox="${cx0.toFixed(2)} ${cy0.toFixed(2)} ${cw.toFixed(2)} ${ch.toFixed(2)}" width="${(MW * 10).toFixed(0)}" height="${(ch * k * 10).toFixed(0)}"`);
+  const P = iso.pts.map(([x, y], i) => ({i, x: SIDE - OV + (x - cx0) * k, y: my + (y - cy0) * k}));
+  const mid = P.reduce((a, q) => a + q.x, 0) / P.length, L = P.filter(q => q.x < mid), R = P.filter(q => q.x >= mid);
+  const F = 'font-family="Noto Sans KR,Malgun Gothic,Apple SD Gothic Neo,sans-serif"';
+  let g = '';
+  for (const [arr, left] of [[L, true], [R, false]]) {
+    arr.sort((a, c) => a.y - c.y);
+    const n = arr.length, top = n > 2 ? 2.6 : MH * .16, span = n > 2 ? MH - 5.6 : MH * .62;
+    arr.forEach((q, j) => {
+      const ly = n > 1 ? top + span * j / (n - 1) : MH / 2, bt = d.btn[q.i], c = color(bt.color), sw = swOf(bt.sw);
+      const tx = left ? SIDE - 1.6 : TW - SIDE + 1.6, ex = left ? SIDE - .7 : TW - SIDE + .7, anc = left ? 'end' : 'start';
+      const nm = `${c.name}${bt.acc ? '+' + color(bt.acc).name : ''}`;
+      g += `<line x1="${ex.toFixed(2)}" y1="${ly.toFixed(2)}" x2="${q.x.toFixed(2)}" y2="${q.y.toFixed(2)}" stroke="#8E7A70" stroke-width=".22" stroke-dasharray=".9 .6"/>`;
+      g += `<circle cx="${q.x.toFixed(2)}" cy="${q.y.toFixed(2)}" r=".75" fill="#D95F7C" stroke="#fff" stroke-width=".25"/>`;
+      g += `<text x="${tx.toFixed(2)}" y="${(ly - .6).toFixed(2)}" text-anchor="${anc}" font-size="2.8" font-weight="700" fill="#1d1a16" paint-order="stroke" stroke="#fff" stroke-width=".7" stroke-linejoin="round" ${F}><tspan fill="#D95F7C">${q.i + 1}</tspan> ${esc(nm)}</text>`;
+      g += `<text x="${tx.toFixed(2)}" y="${(ly + 2.7).toFixed(2)}" text-anchor="${anc}" font-size="2.25" fill="#3a2e2a" paint-order="stroke" stroke="#fff" stroke-width=".7" stroke-linejoin="round" ${F}>${esc(shape(bt.shp).name)} · <tspan font-weight="700">${esc(sw.name)}</tspan></text>`;
+      g += `<circle cx="${ex.toFixed(2)}" cy="${ly.toFixed(2)}" r=".5" fill="#8E7A70"/>`;
+    });
+  }
+  return `<svg class="pfig" viewBox="0 0 ${TW} ${MH.toFixed(2)}" style="height:${MH.toFixed(2)}mm" xmlns="http://www.w3.org/2000/svg">
+    <image href="${esc('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(inner))}" x="${SIDE - OV}" y="${my.toFixed(2)}" width="${MW}" height="${(ch * k).toFixed(2)}"/>${g}</svg>`;
 }
 function pcCustom(l, img) {
   const raw = codeOf(l), d = decode(raw);
   if (!d || d.err) return `<div class="pn">${esc(l.product)}<span class="q">× ${esc(l.qty)}</span><small>코드 ${esc(raw)}</small></div><div class="warn">코드를 해석하지 못했어요${d && d.err ? ': ' + esc(d.err) : ''}</div>`;
-  const body = color(d.body), cols = d.kind === 'v' ? 1 : 2;
-  const cells = d.btn.map((b, i) => {
-    const c = color(b.color), s = swOf(b.sw);
-    return `<div class="pcell" style="background:${esc(c.hex)};color:${inkOn(c.hex)}"><span class="no">${i + 1}</span>${b.acc ? `<span class="a" style="background:${esc(color(b.acc).hex)}"></span>` : ''}
-      <span class="c">${esc(c.name)}${b.acc ? '+' + esc(color(b.acc).name) : ''}</span><span class="s">${esc(shape(b.shp).name)}</span><span class="w">${esc(s.name)}</span></div>`;
-  }).join('');
+  const body = color(d.body), fig = pcFigure(raw, d);
   const tally = {};
   d.btn.forEach(b => tally[b.sw] = (tally[b.sw] || 0) + 1);
   const total = d.btn.length * l.qty;
   return `<div class="pn">${esc(l.product)}<span class="q">× ${esc(l.qty)}</span><small>${d.kindName ? esc(d.kindName) + ' · ' : ''}코드 ${esc(d.code)}</small></div>
-    ${img ? `<img class="pimg" src="${esc(img)}" alt="">` : ''}
-    <div class="row">
-      <div class="pgrid" style="background:${esc(body.hex)};grid-template-columns:repeat(${cols},${cols === 1 ? '24mm' : '20mm'})">${cells}</div>
+    ${fig || (img ? `<img class="pimg" src="${esc(img)}" alt="">` : '')}
+    <div class="row psum">
       <div class="pspec">
         <span class="k">본체</span>${dot(body.hex)}<b>${esc(body.name)}</b>
         ${d.rim ? `<span class="k">테두리</span>${dot(rimOf(d.rim).hex)}<b>${esc(rimOf(d.rim).name)}</b>` : ''}
         <span class="k">로고</span>${d.logo ? `${dot(color(d.logo).hex)}<b>${esc(color(d.logo).name)}</b>` : '본체색'}
-        <span class="k">스위치${l.qty > 1 ? ` (${esc(l.qty)}개분 합계 ${total}개)` : ''}</span>
-        ${Object.entries(tally).map(([id, n]) => `<div class="swl">${dot(swOf(id).hex)}${esc(swOf(id).name)} <span>× ${n * l.qty}</span></div>`).join('')}
         ${noMagOf(l, d) ? '<div class="warn" style="margin-top:1.2mm">자석 없음</div>' : ''}
         ${unasmOf(l) ? '<div class="warn">미조립 발송</div>' : ''}
+      </div>
+      <div class="pspec">
+        <span class="k">스위치${l.qty > 1 ? ` (${esc(l.qty)}개분 합계 ${total}개)` : ''}</span>
+        ${Object.entries(tally).map(([id, n]) => `<div class="swl">${dot(swOf(id).hex)}${esc(swOf(id).name)} <span>× ${n * l.qty}</span></div>`).join('')}
       </div>
     </div>`;
 }
@@ -1755,8 +1780,8 @@ async function printOrder(no) {
   const btn = document.querySelector(`[data-print="${CSS.escape(no)}"]`);
   if (btn) { btn.disabled = true; btn.textContent = '준비 중…'; }
   try {
-    const imgs = await Promise.all(mains.map(l => kindOf(l) === 'custom' && decode(codeOf(l)) && !decode(codeOf(l)).err ? pvFor(codeOf(l)) : null));
-    const pages = mains.map((l, i) => `<section class="pc">${pcHead(o, i, mains.length)}${kindOf(l) === 'custom' ? pcCustom(l, imgs[i]) : pcOther(l)}${i === 0 ? pcMemos(o) : ''}</section>`);
+    const imgs = await Promise.all(mains.map(l => kindOf(l) === 'custom' && decode(codeOf(l)) && !decode(codeOf(l)).err && !window.__isoFn ? pvFor(codeOf(l)) : null));
+    const pages = mains.map((l, i) => `<section class="pc">${pcHead(o, i, mains.length)}${kindOf(l) === 'custom' ? pcCustom(l, imgs[i]) : pcOther(l)}</section>`);
     let area = $('#print-area');
     if (!area) { area = document.createElement('div'); area.id = 'print-area'; document.body.appendChild(area); }
     area.innerHTML = pages.join('');
