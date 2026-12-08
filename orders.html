@@ -225,6 +225,62 @@ td.low input{border-color:#e3a33b;background:var(--amberbg)}
   .line .info{min-width:0;flex-basis:100%}
   .form input{min-width:0;flex:1}
 }
+
+/* 주문 메모: 주문마다 여러 개, 체크하면 줄이 그어져요 */
+.memos{padding:8px 16px 10px;border-bottom:1px solid var(--line);background:#fffdf6}
+.memos + .line{border-top:0}
+.memo{display:flex;gap:8px;align-items:flex-start;padding:3px 0;font-size:14px}
+.memo input{width:17px;height:17px;margin:2px 0 0;accent-color:var(--brand);cursor:pointer;flex:none}
+.memo .mt{flex:1;white-space:pre-wrap;word-break:break-all;cursor:pointer}
+.memo .mat{color:var(--muted);font-size:12px;white-space:nowrap;padding-top:1px}
+.memo.done .mt{text-decoration:line-through;color:var(--muted)}
+.memo .mdel{border:0;background:none;color:var(--muted);cursor:pointer;font-size:16px;line-height:1;padding:1px 4px;border-radius:5px}
+.memo .mdel:hover{background:var(--warnbg);color:var(--warn)}
+.memo-add{display:flex;gap:6px;margin-top:4px}
+.memo-add input{flex:1;min-width:0;height:32px!important;font-size:13.5px}
+.memo-add .btn{height:32px;padding:0 12px;font-size:13px}
+.ohead .btn.print{height:36px}
+
+/* 엽서(A6, 105×148mm) 출력: 화면에서는 숨기고, 인쇄할 때는 이것만 보여요 */
+#print-area{display:none}
+@media print{
+  body.printing > *:not(#print-area){display:none!important}
+  body.printing{background:#fff;margin:0}
+  body.printing #print-area{display:block}
+}
+.pc{width:105mm;height:148mm;box-sizing:border-box;padding:6mm 6mm 5mm;overflow:hidden;break-after:page;page-break-after:always;display:flex;flex-direction:column;gap:2.4mm;font:9pt/1.4 var(--font);color:#3a2e2a;background:#fffdf9;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pc:last-child{break-after:auto;page-break-after:auto}
+.pc .ph{display:flex;align-items:center;gap:2.4mm}
+.pc .ph .moon{width:9mm;height:9mm;flex:none}
+.pc .ph .nm{font-size:14pt;font-weight:700;color:#3a2e2a;line-height:1.15}
+.pc .ph .nm small{font-size:8pt;font-weight:500;color:#8e7a70}
+.pc .ph .mt{font-size:7.2pt;color:#8e7a70;line-height:1.35;margin-top:.4mm}
+.pc .ph .pg{margin-left:auto;text-align:right;font-size:7pt;color:#8e7a70;white-space:nowrap;align-self:flex-start}
+.pc .ph .pg b{display:inline-block;font:800 7.5pt/1 Montserrat,var(--font);color:#fff;background:#d95f7c;border-radius:9mm;padding:1.1mm 2.4mm;letter-spacing:.06em;margin-bottom:1mm}
+.pc .pn{display:flex;align-items:center;gap:1.6mm;flex-wrap:wrap;background:#f7efe8;border-radius:3mm;padding:1.6mm 2.6mm;font-size:9.5pt;font-weight:700;line-height:1.3}
+.pc .pn .q{display:inline-block;padding:.2mm 2.2mm;border-radius:3mm;background:#d95f7c;color:#fff;font-size:8.5pt}
+.pc .pn small{flex-basis:100%;font-size:7pt;font-weight:500;color:#8e7a70;word-break:break-all}
+.pc .pfig{display:block;width:93mm;flex:none;overflow:visible}
+.pc .psum{display:flex;flex-wrap:wrap;gap:1.4mm;align-content:flex-start}
+.pc .chip{flex:none;display:inline-flex;align-items:center;gap:1.2mm;border:.3mm solid #eadfd6;background:#fff;border-radius:9mm;padding:.9mm 2.6mm .9mm 1.4mm;font-size:8pt;line-height:1.2;white-space:nowrap}
+.pc .chip i{font-style:normal;font-size:6.6pt;color:#a8968b}
+.pc .chip b{font-weight:700;color:#3a2e2a}
+.pc .chip.swc{background:#fdf3f5;border-color:#f3d3dc}
+.pc .chip.swc em{font-style:normal;font-weight:700;color:#d95f7c}
+.pc .chip.warn{background:#fdeceb;border-color:#f6cfcb;color:#b42318;font-weight:700}
+.pc .stl{width:100%;font-size:6.8pt;color:#a8968b;margin:.6mm 0 -.6mm}
+.pc .pimg{width:100%;height:46mm;object-fit:contain;flex:none}
+.pc .row{display:flex;gap:3mm;align-items:flex-start;min-height:0}
+.pc .pspec{flex:1;min-width:0;font-size:8.5pt;line-height:1.5}
+.pc .pspec .k{display:block;font-size:7pt;color:#a8968b;margin-top:1.2mm;line-height:1.2}
+.pc .pspec .k:first-child{margin-top:0}
+.pc .pspec b{font-weight:700}
+.pc .dot{display:inline-block;width:2.6mm;height:2.6mm;border-radius:50%;border:.2mm solid rgba(0,0,0,.22);vertical-align:-.35mm;margin-right:1mm;flex:none}
+.pc .chip .dot{margin:0}
+.pc .swl{font-size:9.5pt;font-weight:700;line-height:1.45}
+.pc .swl span{font-weight:500;color:#8e7a70;font-size:8.5pt}
+.pc .warn{color:#b42318;font-weight:700}
+.pc .pcalc{width:100%;height:auto;border-radius:3mm}
 </style>
 </head>
 <body>
@@ -320,6 +376,7 @@ td.low input{border-color:#e3a33b;background:var(--amberbg)}
 <script>
 // 로컬(localhost)에서 시험할 때는 같은 폴더의 check.html 을 써요
 const CHECK_URL = location.hostname === 'localhost' ? location.origin + '/check.html' : 'https://sedalclicker.github.io/Sedal-Lab/check.html';
+const PRINT3D_URL = location.hostname === 'localhost' ? location.origin + '/print3d.js' : 'https://sedalclicker.github.io/Sedal-Lab/print3d.js';
 const XMAS_URL = location.hostname === 'localhost' ? location.origin + '/xmas/check.html' : 'https://sedalclicker.github.io/Sedal-Lab/xmas/check.html';
 const STORE_KEY = 'sedal-orders-v1';
 const $ = s => document.querySelector(s);
@@ -662,7 +719,9 @@ return{code,legacy:!!r.legacy,body:S.body,rim:S.rim||null,logo:S.logo||null,noma
 const snapLogo=(label,cb)=>{const th=CAM0.th;CAM0.th=th+Math.PI;try{snapImage(label,cb)}finally{CAM0.th=th}};
 window.__img=(raw,cb)=>{if(raw.startsWith('st:')){const v=JSON.parse(raw.slice(3));const keep=S;try{S={...structuredClone(S),rim:false,logo:null,nomag:false,body:v.body,btn:Array(8).fill(v.btn),shp:Array(8).fill(v.shp),tone:Array(8).fill('1'),acc:Array(8).fill(null),sw:Array(8).fill(v.sw||SW_DEF)};snapLogo(v.label,cb)}finally{S=keep;draw(false)}return}
 const r=parseCode(raw);if(r.err)return cb(null);const keep=S;try{S={...structuredClone(S),...structuredClone(r.st)};snapLogo(code(),cb)}finally{S=keep;draw(false)}};
-<\/script></body>`);
+// 엽서 출력용: 로고 쪽에서 본 입체 그림(SVG)과 버튼 윗면 중심 좌표. 버튼마다 점·줄로 이름표를 달 때 써요
+window.__iso=raw=>{const r=parseCode(raw);if(r.err)return null;const th=CAM0.th;CAM0.th=th+Math.PI;try{return withState(r.st,()=>{const v=VIEWS[1],svg=drawView(v,true),pts=S.btn.map((_,i)=>v.cam.pr([...worldCap(i),M.capH])),c=[];for(const x of[-1,1])for(const y of[-1,1])for(const z of[0,M.capH+M.sqH])c.push(v.cam.pr([x*(M.bw/2+5),y*(M.bl/2+5),z]));const xs=c.map(p=>p[0]),ys=c.map(p=>p[1]),x0=Math.min(...xs),y0=Math.min(...ys);return{svg,vb:v.vb.slice(),bb:[x0,y0,Math.max(...xs)-x0,Math.max(...ys)-y0],pts}})}catch(e){return null}finally{CAM0.th=th;try{draw(false)}catch(e){}}};
+<\/script><script src="${PRINT3D_URL}"><\/script></body>`);
     const fr = document.createElement('iframe');
     fr.style.cssText = 'position:absolute;width:400px;height:400px;left:-9999px;top:0;border:0';
     fr.setAttribute('aria-hidden', 'true');
@@ -674,13 +733,15 @@ async function loadDecoder() {
   $('#dec-msg').textContent = '커스텀 코드 해석기를 불러오는 중…';
   try {
     const w = await openChecker(CHECK_URL), api = w.SEDAL;
+    let wX = null;
     const dec0 = api ? api.dec : w.__dec, cat0 = api ? api.cat() : w.__cat();
     const img0 = api ? (raw, cb) => api.img(raw, cb, true) : w.__img;   // 주문 관리는 로고가 보이는 쪽에서 찍어요
     if (!dec0 || !cat0) throw new Error('해석 함수를 찾지 못했어요');
     // 크리스마스 해석기를 못 불러와도 기존 주문은 그대로 볼 수 있어야 해요. 그때는 '크' 코드만 오류로 보여요
     let decX = null, imgX = null, xErr = '';
     try {
-      const x = (await openChecker(XMAS_URL)).SEDAL;
+      wX = await openChecker(XMAS_URL);
+      const x = wX.SEDAL;
       if (!x) throw new Error('해석 함수를 찾지 못했어요');
       const catX = x.cat();
       // 색·모양·테두리 목록을 합쳐요. 같은 번호(화이트, 기본형, 하트형 등)는 두 제품이 같은 것이라 하나로 봐요
@@ -689,6 +750,8 @@ async function loadDecoder() {
     } catch (e) { xErr = e.message; }
     CAT = cat0;
     DEC = raw => !isXmasCode(raw) ? dec0(raw) : decX ? decX(raw) : {err: '크리스마스 코드 해석기를 불러오지 못했어요. 새로고침해 보세요', code: String(raw)};
+    window.__print3dFn = async raw => { const cw = isXmasCode(raw) ? wX : w; return cw && cw.SEDAL_PRINT3D ? cw.SEDAL_PRINT3D(raw) : null; };
+    window.__isoFn = raw => { const cw = isXmasCode(raw) ? wX : w; return cw && cw.__iso ? cw.__iso(raw) : null; };
     window.__imgFn = (raw, cb) => (isXmasCode(raw) && imgX ? imgX : img0)(raw, cb);
     $('#dec-msg').innerHTML = xErr ? `<span class="msg err">크리스마스 코드 해석기를 불러오지 못했어요 (${esc(xErr)}). 새로고침해 보세요.</span>` : '';
   } catch (e) {
@@ -1001,6 +1064,7 @@ function groups() {
     o.issues = issuesOf(o);
     // 확인 필요 후속 처리(연락 완료·해결). 해결은 그때의 확인 사항이 그대로일 때만 유지돼요 (다른 문제가 생기면 다시 확인 필요로)
     o.fu = (lines.find(l => l.fu) || {}).fu || null;
+    o.memos = memosOf(lines);
     o.resolved = !!(o.issues.length && o.fu && o.fu.done && o.fu.for === o.issues.join(' | '));
     o.stage =o.cancelled ? 'cancel' : o.shipped ? 'done' : o.produced ? 'ship' : 'make';
     return o;
@@ -1093,9 +1157,12 @@ function render() {
   // 완료·전체처럼 긴 목록은 PAGE 건씩 보여주고 "더 보기"로 늘려요 (탭이나 검색어가 바뀌면 처음부터)
   const lk = filter + '|' + q;
   if (lk !== listKey) { listKey = lk; shown = PAGE; }
+  const fe = document.activeElement, keepNo = refocusMemo || (fe && fe.dataset && fe.dataset.memoin), keepSel = fe && fe.dataset && fe.dataset.memoin ? fe.selectionStart : null;
+  refocusMemo = null;
   $('#list').innerHTML = (list.length ? list.slice(0, shown).map(orderHTML).join('')
     : `<div class="empty">${Object.keys(DB.orders).length ? '해당하는 주문이 없어요' : '스마트스토어에서 내려받은 주문 엑셀을 불러와 주세요'}</div>`)
     + (list.length > shown ? `<div class="empty" style="padding:14px 0 24px"><button class="btn" id="more">더 보기 (${list.length - shown}건 남음)</button></div>` : '');
+  if (keepNo) { const el = document.querySelector(`[data-memoin="${CSS.escape(keepNo)}"]`); if (el) { el.focus({preventScroll: true}); if (keepSel != null) el.setSelectionRange(keepSel, keepSel); } }
   renderBackupNag();
   renderProd(visible);
   renderBatch(visible);
@@ -1386,7 +1453,7 @@ $('#side').onclick = e => {
   el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1500);
 };
 // 검색은 이름·받는 분·ID·주문번호·상품명·옵션(코드)·보정 코드·상태만 봐요 (체크 시각 같은 내부 기록은 안 봐요)
-const searchText = o => o.lines.map(l => [l.buyer, l.receiver, l.buyerId, l.region, l.orderNo, l.id, l.product, l.option, DB.fixes[l.id], l.status, l.claim].join(' ')).join(' ').toLowerCase();
+const searchText = o => (o.lines.map(l => [l.buyer, l.receiver, l.buyerId, l.region, l.orderNo, l.id, l.product, l.option, DB.fixes[l.id], l.status, l.claim].join(' ')).join(' ') + ' ' + o.memos.map(m => m.t).join(' ')).toLowerCase();
 function match(o, f) {
   if (f === 'all') return !o.old;
   if (f === 'issue') return o.issues.length > 0 && !o.resolved;
@@ -1394,6 +1461,43 @@ function match(o, f) {
 }
 const fmtDay = s => { const d = new Date(s); return isNaN(d) ? '' : `${d.getMonth() + 1}/${d.getDate()}`; };
 const fmtAt = s => { if (!s) return ''; const d = new Date(s); return isNaN(d) ? s : `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+
+// ---- 주문 메모 ----
+// 메모는 주문의 첫 줄(l.memos)에 [{id, t: 내용, at: 쓴 시각, done: 체크한 시각 또는 null}] 로 둬요.
+// 주문 줄은 클라우드에 항목 하나씩 올라가므로 메모도 같이 동기화되고, 엑셀을 다시 불러와도 지워지지 않아요
+const memoHost = lines => lines.find(l => Array.isArray(l.memos)) || [...lines].sort((a, b) => isAddon(a) - isAddon(b) || a.id.localeCompare(b.id))[0];
+const memosOf = lines => (lines.find(l => Array.isArray(l.memos)) || {}).memos || [];
+const memoDraft = Object.create(null);   // 쓰다 만 메모 (화면을 다시 그려도 남게)
+function memoHTML(o) {
+  const rows = o.memos.map(m => `<div class="memo ${m.done ? 'done' : ''}">
+      <input type="checkbox" data-memo="${esc(o.no)}" data-mid="${esc(m.id)}" ${m.done ? 'checked' : ''} aria-label="메모 완료">
+      <span class="mt" title="누르면 체크">${esc(m.t)}</span>
+      <span class="mat" title="${m.done ? '체크 ' + esc(fmtAt(m.done)) : ''}">${esc(fmtAt(m.at))}${m.done ? ' · ✓' + esc(fmtDay(m.done)) : ''}</span>
+      <button class="mdel" data-memodel="${esc(o.no)}" data-mid="${esc(m.id)}" title="메모 지우기" aria-label="메모 지우기">×</button>
+    </div>`).join('');
+  return `<div class="memos">${rows}
+    <div class="memo-add"><input data-memoin="${esc(o.no)}" value="${esc(memoDraft[o.no] || '')}" placeholder="메모 추가 (Enter)" maxlength="300" autocomplete="off"><button class="btn" data-memoadd="${esc(o.no)}">추가</button></div>
+  </div>`;
+}
+function memoLines(no) { return Object.values(DB.orders).filter(l => l.orderNo === no); }
+function addMemo(no) {
+  const inp = document.querySelector(`[data-memoin="${CSS.escape(no)}"]`), t = (inp ? inp.value : '').trim();
+  if (!t) { if (inp) inp.focus(); return; }
+  const lines = memoLines(no);
+  if (!lines.length) return;
+  const h = memoHost(lines);
+  h.memos = [...(h.memos || []), {id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: t.slice(0, 300), at: new Date().toISOString(), done: null}];
+  delete memoDraft[no];
+  refocusMemo = no;
+  save(); render();
+}
+function editMemo(no, id, fn) {
+  const lines = memoLines(no), h = lines.find(l => Array.isArray(l.memos));
+  if (!h) return;
+  h.memos = fn(h.memos.map(m => Object.assign({}, m)), id);
+  save(); render();
+}
+let refocusMemo = null;
 
 function orderHTML(o) {
   // 상태 배지는 살아 있는 줄 기준. 일부 줄만 취소됐으면 '일부 취소' 하나로 알려요 (취소된 줄은 카드 맨 아래 줄무늬로)
@@ -1412,8 +1516,10 @@ function orderHTML(o) {
       <span class="acts">${o.issues.length ? `
         <label class="check ${o.fu && o.fu.contact ? 'mid' : ''}"><input type="checkbox" data-fu="${esc(o.no)}" data-kind="contact" ${o.fu && o.fu.contact ? 'checked' : ''}> 연락 완료${o.fu && o.fu.contact ? ' ' + fmtDay(o.fu.contact) : ''}</label>
         <label class="check ${o.resolved ? 'done' : ''}"><input type="checkbox" data-fu="${esc(o.no)}" data-kind="done" ${o.resolved ? 'checked' : ''}> 해결${o.resolved ? ' ' + fmtDay(o.fu.done) : ''}</label>` : ''}
+      ${o.cancelled ? '' : `<button class="btn print" data-print="${esc(o.no)}" title="구성과 스위치 종류를 엽서 크기(A6)로 출력해요">출력</button>`}
       ${o.cancelled ? '' : `<label class="check ${o.shipped ? 'done' : ''}"><input type="checkbox" data-ship="${esc(o.no)}" ${o.shipped ? 'checked' : ''}> 발송 완료</label>`}</span>
     </div>
+    ${memoHTML(o)}
     ${o.msg && !o.anon ? `<div class="line" style="padding-top:8px;padding-bottom:8px"><div class="info"><span class="meta">배송메시지</span> ${esc(o.msg)}</div></div>` : ''}
     ${[...o.live, ...o.lines.filter(isCancel)].map(lineHTML).join('')}
   </div>`;
@@ -1578,6 +1684,150 @@ function calcHTML(l) {
     </div>`;
 }
 
+// ---- 엽서(A6, 105×148mm) 출력 ----
+// 주문의 제품 한 줄마다 엽서 한 장: 받는 분·주문번호, 미리보기 그림, 버튼 배치(색·모양·스위치), 스위치 종류별 개수, 메모.
+// 화면 아래에 숨긴 #print-area 에 그린 뒤 인쇄하고, 인쇄 창이 닫히면 지워요. 용지 크기는 인쇄하는 동안만 A6 로 바꿔요
+function pvFor(raw) {
+  if (raw in pvCache) return Promise.resolve(pvCache[raw] || null);
+  return new Promise(ok => {
+    const timer = setTimeout(() => ok(null), 12000);
+    const fin = u => { clearTimeout(timer); if (u) pvCache[raw] = u; ok(u || null); };
+    pvGet(raw).then(hit => {
+      if (hit) return fin(hit);
+      if (!window.__imgFn) return fin(null);
+      const d = !raw.startsWith('st:') && decode(raw);
+      try { window.__imgFn(raw, url => url ? packPreview(url, d && d.nomag, u => { pvPut(raw, u); fin(u); }) : fin(null)); } catch (e) { fin(null); }
+    }, () => fin(null));
+  });
+}
+const inkOn = hex => { const h = String(hex || '#ddd'); return parseInt(h.slice(1, 3), 16) * .3 + parseInt(h.slice(3, 5), 16) * .59 + parseInt(h.slice(5, 7), 16) * .11 < 120 ? '#fff' : '#2b2621'; };
+const dot = hex => `<span class="dot" style="background:${esc(hex)}"></span>`;
+const MOON = '<svg class="moon" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#f7efe8"/><path d="M24.5 9.5a11 11 0 1 0 6 18.6A12.5 12.5 0 0 1 24.5 9.5z" fill="#f3c86b"/><circle cx="16.5" cy="21" r="1.3" fill="#3a2e2a"/><circle cx="22.5" cy="23.2" r="1.3" fill="#3a2e2a"/><path d="M17.8 25.3q1.6 1.4 3.2.3" fill="none" stroke="#3a2e2a" stroke-width="1.1" stroke-linecap="round"/><circle cx="14.6" cy="24.2" r="1.6" fill="#f4a3b5" opacity=".8"/></svg>';
+function pcHead(o, i, n) {
+  const who = o.anon ? '이름 정리됨' : esc(o.receiver || o.buyer);
+  const sub = !o.anon && o.receiver && o.buyer && o.receiver !== o.buyer ? ` <small>(주문 ${esc(o.buyer)})</small>` : '';
+  return `<div class="ph">${MOON}<div><div class="nm">${who}${sub}</div><div class="mt">주문 ${esc(o.no)} · ${esc(fmtAt(o.at))}</div></div>
+    <div class="pg"><b>SE:DAL</b>${n > 1 ? `<br>${i + 1} / ${n}` : ''}</div></div>`;
+}
+// 엽서 그림: 버튼마다 이름표(번호·버튼 색, 모양·스위치). 그림은 3D 모델(print3d.js), 못 그리면 예전 선 그림(__iso)을 써요
+function isoShot(raw) {
+  const iso = window.__isoFn && window.__isoFn(raw);
+  if (!iso || !iso.pts) return null;
+  const b = iso.bb || iso.vb, sc = 10;
+  const inner = iso.svg.replace(/viewBox="[^"]*"/, `viewBox="${b[0].toFixed(2)} ${b[1].toFixed(2)} ${b[2].toFixed(2)} ${b[3].toFixed(2)}" width="${(b[2] * sc).toFixed(0)}" height="${(b[3] * sc).toFixed(0)}"`);
+  return {url: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(inner), w: b[2], h: b[3], pts: iso.pts.map(([x, y]) => [x - b[0], y - b[1]])};
+}
+function pcFigure(shot, d) {
+  if (!shot || shot.pts.length !== d.btn.length) return '';
+  // 이름표를 버튼 가까이에 둬요: 뒷줄 버튼은 그림 위쪽, 앞줄 버튼은 그림 아래쪽, 가로 위치는 버튼 바로 옆.
+  // 줄은 버튼에서 짧게 비스듬히 나와 꺾여 가로줄이 되고, 글자는 그 가로줄 위에 놓여요
+  const many = d.btn.length > 4, fN = many ? 2.45 : 2.7, fS = many ? 2.0 : 2.2;
+  const TW = 93, OUT = many ? 4.5 : 3, W = many ? 24.6 : 26, TOPB = 9.5, BOTB = 8.5, IX = 4, IW = TW - IX * 2, k = IW / shot.w, IH = shot.h * k;
+  const MH = TOPB + IH + BOTB, iy = TOPB;
+  const P = shot.pts.map(([x, y], i) => ({i, x: IX + x * k, y: iy + y * k}));
+  // 줄(열) 나누기: 2열이면 열마다, 1열이면 번갈아. 화면에서 더 위(뒤)에 있는 줄이 위쪽 이름표
+  const cols = d.kind === 'v' || d.btn.length < 4 ? 1 : 2;
+  let g0, g1;
+  if (cols === 2) { g0 = P.filter(q => q.i % 2 === 0); g1 = P.filter(q => q.i % 2 === 1); }
+  else { const s = [...P].sort((a, b) => a.x - b.x); g0 = s.filter((_, j) => j % 2 === 0); g1 = s.filter((_, j) => j % 2 === 1); }
+  const avg = g => g.reduce((a, q) => a + q.y, 0) / g.length;
+  const [up, down] = avg(g0) <= avg(g1) ? [g0, g1] : [g1, g0];
+  const F = 'font-family="Noto Sans KR,Malgun Gothic,Apple SD Gothic Neo,sans-serif"', halo = 'paint-order="stroke" stroke="#fffdf9" stroke-width=".8" stroke-linejoin="round"';
+  let lines = '', dots = '', text = '';
+  for (const [arr, top] of [[up, true], [down, false]]) {
+    arr.sort((a, b) => a.x - b.x);
+    // 원하는 시작 위치(버튼 바로 왼쪽)에서 겹치지 않게 밀고, 오른쪽 끝을 넘으면 되돌려요
+    const lx = arr.map(q => q.x - (top ? 3 : -1.2));
+    for (let j = 0; j < lx.length; j++) lx[j] = Math.max(lx[j], j ? lx[j - 1] + W : -OUT);
+    const over = lx[lx.length - 1] + W - (TW + OUT);
+    if (over > 0) { for (let j = lx.length - 1; j >= 0; j--) lx[j] = Math.min(lx[j], (j < lx.length - 1 ? lx[j + 1] : TW + OUT) - W); }
+    arr.forEach((q, j) => {
+      const x0 = lx[j], ly = top ? TOPB - 1.2 : MH - .6, bt = d.btn[q.i], c = color(bt.color), sw = swOf(bt.sw);
+      const nm = `${c.name}${bt.acc ? ' + ' + color(bt.acc).name : ''}`;
+      // 꺾이는 점은 가로줄 왼쪽 끝. 가로줄 길이는 글자 길이만큼
+      const tw = Math.min(W - 1.5, 5.2 + Math.max([...nm].length * fN * .98, [...(shape(bt.shp).name + ' · ' + sw.name)].length * fS * .92));
+      lines += `<path d="M${q.x.toFixed(2)} ${q.y.toFixed(2)} L${x0.toFixed(2)} ${ly.toFixed(2)} L${(x0 + tw).toFixed(2)} ${ly.toFixed(2)}" fill="none" stroke="#c9a99a" stroke-width=".32" stroke-linecap="round" stroke-linejoin="round"/>`;
+      dots += `<circle cx="${q.x.toFixed(2)}" cy="${q.y.toFixed(2)}" r=".85" fill="#d95f7c" stroke="#fff" stroke-width=".4"/>`;
+      const tx = x0 + .6;
+      text += `<circle cx="${(tx + 1.9).toFixed(2)}" cy="${(ly - 2.75).toFixed(2)}" r="1.9" fill="${esc(c.hex)}" stroke="rgba(0,0,0,.22)" stroke-width=".2"/>`
+        + `<text x="${(tx + 1.9).toFixed(2)}" y="${(ly - 1.95).toFixed(2)}" text-anchor="middle" font-size="2.35" font-weight="700" fill="${inkOn(c.hex)}" ${F}>${q.i + 1}</text>`
+        + `<text x="${(tx + 4.7).toFixed(2)}" y="${(ly - 3.25).toFixed(2)}" font-size="${fN}" font-weight="700" fill="#3a2e2a" ${halo} ${F}>${esc(nm)}</text>`
+        + `<text x="${(tx + 4.7).toFixed(2)}" y="${(ly - .8).toFixed(2)}" font-size="${fS}" fill="#8e7a70" ${halo} ${F}>${esc(shape(bt.shp).name)} · <tspan fill="#d95f7c" font-weight="700">${esc(sw.name)}</tspan></text>`;
+    });
+  }
+  return `<svg class="pfig" viewBox="0 0 ${TW} ${MH.toFixed(2)}" style="height:${MH.toFixed(2)}mm" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="${TW / 2}" cy="${(iy + IH * .55).toFixed(2)}" rx="${(IW * .5).toFixed(2)}" ry="${(IH * .46).toFixed(2)}" fill="#f7efe8"/>
+    <image href="${esc(shot.url)}" x="${IX}" y="${iy.toFixed(2)}" width="${IW}" height="${IH.toFixed(2)}"/>${lines}${dots}${text}</svg>`;
+}
+function pcCustom(l, shot, img) {
+  const raw = codeOf(l), d = decode(raw);
+  if (!d || d.err) return `<div class="pn">${esc(l.product)}<span class="q">× ${esc(l.qty)}</span><small>코드 ${esc(raw)}</small></div><div class="warn">코드를 해석하지 못했어요${d && d.err ? ': ' + esc(d.err) : ''}</div>`;
+  const body = color(d.body), fig = pcFigure(shot, d);
+  const tally = {};
+  d.btn.forEach(b => tally[b.sw] = (tally[b.sw] || 0) + 1);
+  const total = d.btn.length * l.qty;
+  return `<div class="pn">${esc(l.product)}<span class="q">× ${esc(l.qty)}</span><small>${d.kindName ? esc(d.kindName) + ' · ' : ''}코드 ${esc(d.code)}</small></div>
+    ${fig || (img ? `<img class="pimg" src="${esc(img)}" alt="">` : '')}
+    <div class="psum">
+      <span class="chip"><i>본체</i>${dot(body.hex)}<b>${esc(body.name)}</b></span>
+      ${d.rim ? `<span class="chip"><i>테두리</i>${dot(rimOf(d.rim).hex)}<b>${esc(rimOf(d.rim).name)}</b></span>` : ''}
+      <span class="chip"><i>로고</i>${d.logo ? `${dot(color(d.logo).hex)}<b>${esc(color(d.logo).name)}</b>` : '<b>본체색</b>'}</span>
+      ${noMagOf(l, d) ? '<span class="chip warn">자석 없음</span>' : ''}
+      ${unasmOf(l) ? '<span class="chip warn">미조립 발송</span>' : ''}
+      <div class="stl">스위치${l.qty > 1 ? ` · ${esc(l.qty)}개분 합계 ${total}개` : ''}</div>
+      ${Object.entries(tally).map(([id, n]) => `<span class="chip swc">${dot(swOf(id).hex)}<b>${esc(swOf(id).name)}</b><em>× ${n * l.qty}</em></span>`).join('')}
+    </div>`;
+}
+
+function pcOther(l) {
+  let spec = `<div class="pspec"><span class="k">옵션</span>${esc(l.option)}</div>`;
+  if (/키링/.test(l.product) && keyringOf(l)) {
+    const v = keyringOf(l), c = color(v.color);
+    spec = `<div class="pspec"><span class="k">색상 (본체·버튼 모두)</span>${dot(c.hex)}<b>${esc(c.name)}</b>
+      <span class="k">버튼 모양</span><b>${esc(shape(v.shp).name)}</b>
+      <span class="k">스위치</span>${v.sw ? `<div class="swl">${dot(swOf(v.sw).hex)}${esc(swOf(v.sw).name)} <span>× ${8 * l.qty}</span></div>` : '<span class="warn">축 이름 확인 필요</span>'}</div>`;
+  } else if (/계산기/.test(l.product) && calcOf(l)) {
+    const v = calcOf(l);
+    spec = `<img class="pcalc" src="${esc('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(calcSVG(v)))}" alt="">
+      <div class="pspec"><span class="k">컬러</span>${v.pal ? dot(v.pal.body) : ''}<b>${esc(v.color || '?')}</b>
+      <span class="k">스위치 (열마다 3개)</span>${v.cols.map((c, i) => `<div class="swl">${c.sw ? dot(swOf(c.sw).hex) + esc(swOf(c.sw).name) : `<span class="warn">${esc(c.raw || '축')} 확인 필요</span>`} <span>${i + 1}열 (${CALC_COLS[i]})</span></div>`).join('')}</div>`;
+  }
+  return `<div class="pn">${esc(l.product)}<span class="q">× ${esc(l.qty)}</span></div>${spec}${reqOf(l) ? `<div class="warn">${esc(reqNames(reqOf(l)))}</div>` : ''}`;
+}
+async function printOrder(no) {
+  const o = groups().find(g => g.no === no);
+  if (!o) return;
+  const mains = o.mains.length ? o.mains : o.live;
+  if (!mains.length) { alert('출력할 제품이 없어요'); return; }
+  const btn = document.querySelector(`[data-print="${CSS.escape(no)}"]`);
+  if (btn) { btn.disabled = true; btn.textContent = '준비 중…'; }
+  try {
+    const okCode = l => kindOf(l) === 'custom' && decode(codeOf(l)) && !decode(codeOf(l)).err;
+    // 3D 그림은 한 장씩 차례로 찍어요 (같은 캔버스를 써요). 못 찍으면 선 그림, 그것도 안 되면 미리보기 그림
+    const shots = [];
+    for (const l of mains) {
+      let sh = null;
+      if (okCode(l)) { try { sh = window.__print3dFn ? await window.__print3dFn(codeOf(l)) : null; } catch (e) { sh = null; } if (!sh) sh = isoShot(codeOf(l)); }
+      shots.push(sh);
+    }
+    const imgs = await Promise.all(mains.map((l, i) => okCode(l) && !shots[i] ? pvFor(codeOf(l)) : null));
+    const pages = mains.map((l, i) => `<section class="pc">${pcHead(o, i, mains.length)}${kindOf(l) === 'custom' ? pcCustom(l, shots[i], imgs[i]) : pcOther(l)}</section>`);
+    let area = $('#print-area');
+    if (!area) { area = document.createElement('div'); area.id = 'print-area'; document.body.appendChild(area); }
+    area.innerHTML = pages.join('');
+    await Promise.all([...area.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(ok => { im.onload = im.onerror = ok; })));
+    const pageCss = document.createElement('style');
+    pageCss.textContent = '@page{size:105mm 148mm;margin:0}';
+    document.head.appendChild(pageCss);
+    document.body.classList.add('printing');
+    const done = () => { document.body.classList.remove('printing'); pageCss.remove(); area.innerHTML = ''; window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    window.print();
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '출력'; }
+  }
+}
+
 // check.html 확인창과 같은 미리보기 이미지를 화면 가까이 온 주문부터 차례로 그려요.
 // 한 번 만든 그림은 가로 1000px 로 줄여 메모리와 IndexedDB(코드별)에 두고, 다음에 열 때 다시 그리지 않아요.
 // 그림에는 디자인만 있고 이름 같은 개인정보는 없어요. 로그아웃·연결 해제 때 같이 지워요
@@ -1665,6 +1915,9 @@ document.addEventListener('change', e => {
     if (!l) return;
     setStage(l, t.dataset.stage, t.checked);
     save(); render();
+  } else if (t.dataset.memo) {
+    const on = t.checked;
+    editMemo(t.dataset.memo, t.dataset.mid, (ms, id) => ms.map(m => m.id === id ? Object.assign(m, {done: on ? new Date().toISOString() : null}) : m));
   } else if (t.dataset.fu) {
     // 확인 필요 후속 처리: 주문의 모든 줄에 같이 적어 두면 다른 기기와도 동기화돼요
     const o = groups().find(g => g.no === t.dataset.fu);
@@ -1704,6 +1957,13 @@ document.addEventListener('change', e => {
 document.addEventListener('click', e => {
   const t = e.target;
   if (t.classList.contains('pv')) t.classList.toggle('big');
+  else if (t.dataset.memoadd) addMemo(t.dataset.memoadd);
+  else if (t.dataset.memodel) {
+    if (!confirm('이 메모를 지울까요?')) return;
+    editMemo(t.dataset.memodel, t.dataset.mid, (ms, id) => ms.filter(m => m.id !== id));
+  }
+  else if (t.classList.contains('mt') && t.closest('.memo')) t.closest('.memo').querySelector('input').click();
+  else if (t.dataset.print) printOrder(t.dataset.print);
   else if (t.id === 'more') { shown += PAGE; render(); }
   else if (t.id === 'bk') $('nav button[data-tab="settings"]').click();
   else if (t.dataset.batch) {
@@ -1734,6 +1994,8 @@ document.addEventListener('click', e => {
   }
 });
 $('#q').oninput = render;
+document.addEventListener('input', e => { const n = e.target.dataset && e.target.dataset.memoin; if (n) memoDraft[n] = e.target.value; });
+document.addEventListener('keydown', e => { const n = e.target.dataset && e.target.dataset.memoin; if (n && e.key === 'Enter' && !e.isComposing) { e.preventDefault(); addMemo(n); } });
 $('#filters').onclick = e => { const b = e.target.closest('button'); if (b) { filter = b.dataset.f; render(); } };
 
 // ---- 화면: 재고 ----
