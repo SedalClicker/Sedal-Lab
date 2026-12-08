@@ -126,8 +126,9 @@
     scene.add(dirL);const fill=new T.DirectionalLight(0xfff1e6,0.3);fill.position.set(80,60,-60);scene.add(fill);
     const ground=new T.Mesh(new T.PlaneGeometry(600,600),new T.ShadowMaterial({opacity:0.13}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
     group=new T.Group();scene.add(group)}
-  // 로고가 있는 옆면이 보이게(주문 관리 미리보기와 같은 방향) 비스듬히 위에서 찍어요
-  function placeCam(){const th=CAM0.th+Math.PI,ph=CAM0.ph,ct=Math.cos(th),st=Math.sin(th),cp=Math.cos(ph),sp=Math.sin(ph);
+  // 로고가 있는 옆면이 보이게 비스듬히 위에서 찍어요. TURN 만큼 오른쪽으로 더 돌려요(12/9 사용자 요청 45°, 커스텀 페이지 → 버튼과 같은 방향)
+  const TURN=Math.PI/4;
+  function placeCam(){const th=CAM0.th+Math.PI+TURN,ph=CAM0.ph,ct=Math.cos(th),st=Math.sin(th),cp=Math.cos(ph),sp=Math.sin(ph);
     const span=Math.max(M.bl,M.bw*1.6)+18,dist=span/(2*Math.tan(camera.fov*Math.PI/360))*1.02;
     const d=[-st*cp,-ct*cp,sp],tgt=P(0,0,9);camera.position.set(tgt[0]+d[0]*dist,tgt[1]+d[2]*dist,tgt[2]-d[1]*dist);camera.up.set(0,1,0);camera.lookAt(...tgt);camera.updateMatrixWorld()}
   const px=v=>{const p=v.clone().project(camera);return[(p.x+1)/2*CW,(1-p.y)/2*CH]};
