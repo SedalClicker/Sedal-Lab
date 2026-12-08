@@ -1709,8 +1709,7 @@ function pcHead(o, i, n) {
   return `<div class="ph">${MOON}<div><div class="nm">${who}${sub}</div><div class="mt">주문 ${esc(o.no)} · ${esc(fmtAt(o.at))}</div></div>
     <div class="pg"><b>SE:DAL</b>${n > 1 ? `<br>${i + 1} / ${n}` : ''}</div></div>`;
 }
-// 입체 그림 양옆에 버튼마다 이름표를 달아요. 버튼 윗면의 점에서 대각선으로 나온 줄이 중간에 꺾여 가로줄이 되고,
-// 그 가로줄 위에 번호·버튼 색, 모양·스위치를 적어요. 그림은 3D 모델(print3d.js), 못 그리면 예전 선 그림(__iso)을 써요
+// 엽서 그림: 버튼마다 이름표(번호·버튼 색, 모양·스위치). 그림은 3D 모델(print3d.js), 못 그리면 예전 선 그림(__iso)을 써요
 function isoShot(raw) {
   const iso = window.__isoFn && window.__isoFn(raw);
   if (!iso || !iso.pts) return null;
@@ -1720,30 +1719,44 @@ function isoShot(raw) {
 }
 function pcFigure(shot, d) {
   if (!shot || shot.pts.length !== d.btn.length) return '';
-  const TW = 93, OUT = 4, SIDE = 23, IX = 9, IW = TW - IX * 2, k = IW / shot.w, IH = shot.h * k;
-  const MH = Math.max(IH + 22, d.btn.length / 2 * 15), iy = (MH - IH) / 2 + 1.5;
+  // 이름표를 버튼 가까이에 둬요: 뒷줄 버튼은 그림 위쪽, 앞줄 버튼은 그림 아래쪽, 가로 위치는 버튼 바로 옆.
+  // 줄은 버튼에서 짧게 비스듬히 나와 꺾여 가로줄이 되고, 글자는 그 가로줄 위에 놓여요
+  const many = d.btn.length > 4, fN = many ? 2.45 : 2.7, fS = many ? 2.0 : 2.2;
+  const TW = 93, OUT = many ? 4.5 : 3, W = many ? 24.6 : 26, TOPB = 9.5, BOTB = 8.5, IX = 4, IW = TW - IX * 2, k = IW / shot.w, IH = shot.h * k;
+  const MH = TOPB + IH + BOTB, iy = TOPB;
   const P = shot.pts.map(([x, y], i) => ({i, x: IX + x * k, y: iy + y * k}));
-  const mid = P.reduce((a, q) => a + q.x, 0) / P.length, L = P.filter(q => q.x < mid), R = P.filter(q => q.x >= mid);
+  // 줄(열) 나누기: 2열이면 열마다, 1열이면 번갈아. 화면에서 더 위(뒤)에 있는 줄이 위쪽 이름표
+  const cols = d.kind === 'v' || d.btn.length < 4 ? 1 : 2;
+  let g0, g1;
+  if (cols === 2) { g0 = P.filter(q => q.i % 2 === 0); g1 = P.filter(q => q.i % 2 === 1); }
+  else { const s = [...P].sort((a, b) => a.x - b.x); g0 = s.filter((_, j) => j % 2 === 0); g1 = s.filter((_, j) => j % 2 === 1); }
+  const avg = g => g.reduce((a, q) => a + q.y, 0) / g.length;
+  const [up, down] = avg(g0) <= avg(g1) ? [g0, g1] : [g1, g0];
   const F = 'font-family="Noto Sans KR,Malgun Gothic,Apple SD Gothic Neo,sans-serif"', halo = 'paint-order="stroke" stroke="#fffdf9" stroke-width=".8" stroke-linejoin="round"';
   let lines = '', dots = '', text = '';
-  for (const [arr, left] of [[L, true], [R, false]]) {
-    arr.sort((a, c) => a.y - c.y);
-    const n = arr.length, top = n > 2 ? 6.2 : MH * .3, span = n > 2 ? MH - 7.4 : MH * .5;
+  for (const [arr, top] of [[up, true], [down, false]]) {
+    arr.sort((a, b) => a.x - b.x);
+    // 원하는 시작 위치(버튼 바로 왼쪽)에서 겹치지 않게 밀고, 오른쪽 끝을 넘으면 되돌려요
+    const lx = arr.map(q => q.x - (top ? 3 : -1.2));
+    for (let j = 0; j < lx.length; j++) lx[j] = Math.max(lx[j], j ? lx[j - 1] + W : -OUT);
+    const over = lx[lx.length - 1] + W - (TW + OUT);
+    if (over > 0) { for (let j = lx.length - 1; j >= 0; j--) lx[j] = Math.min(lx[j], (j < lx.length - 1 ? lx[j + 1] : TW + OUT) - W); }
     arr.forEach((q, j) => {
-      const ly = n > 1 ? top + span * j / (n - 1) : MH / 2, bt = d.btn[q.i], c = color(bt.color), sw = swOf(bt.sw);
-      const x0 = left ? -OUT : TW - SIDE, x1 = left ? SIDE : TW + OUT, ex = left ? x1 : x0, tx = x0 + .4;
-      // 버튼 → 꺾이는 점(대각선), 꺾이는 점 → 바깥(가로줄)
-      lines += `<path d="M${q.x.toFixed(2)} ${q.y.toFixed(2)} L${ex.toFixed(2)} ${ly.toFixed(2)} L${(left ? x0 : x1).toFixed(2)} ${ly.toFixed(2)}" fill="none" stroke="#c9a99a" stroke-width=".3" stroke-dasharray=".2 .75" stroke-linecap="round" stroke-linejoin="round"/>`;
-      dots += `<circle cx="${q.x.toFixed(2)}" cy="${q.y.toFixed(2)}" r=".85" fill="#d95f7c" stroke="#fff" stroke-width=".4"/><circle cx="${ex.toFixed(2)}" cy="${ly.toFixed(2)}" r=".55" fill="#c9a99a"/>`;
+      const x0 = lx[j], ly = top ? TOPB - 1.2 : MH - .6, bt = d.btn[q.i], c = color(bt.color), sw = swOf(bt.sw);
       const nm = `${c.name}${bt.acc ? ' + ' + color(bt.acc).name : ''}`;
+      // 꺾이는 점은 가로줄 왼쪽 끝. 가로줄 길이는 글자 길이만큼
+      const tw = Math.min(W - 1.5, 5.2 + Math.max([...nm].length * fN * .98, [...(shape(bt.shp).name + ' · ' + sw.name)].length * fS * .92));
+      lines += `<path d="M${q.x.toFixed(2)} ${q.y.toFixed(2)} L${x0.toFixed(2)} ${ly.toFixed(2)} L${(x0 + tw).toFixed(2)} ${ly.toFixed(2)}" fill="none" stroke="#c9a99a" stroke-width=".32" stroke-linecap="round" stroke-linejoin="round"/>`;
+      dots += `<circle cx="${q.x.toFixed(2)}" cy="${q.y.toFixed(2)}" r=".85" fill="#d95f7c" stroke="#fff" stroke-width=".4"/>`;
+      const tx = x0 + .6;
       text += `<circle cx="${(tx + 1.9).toFixed(2)}" cy="${(ly - 2.75).toFixed(2)}" r="1.9" fill="${esc(c.hex)}" stroke="rgba(0,0,0,.22)" stroke-width=".2"/>`
         + `<text x="${(tx + 1.9).toFixed(2)}" y="${(ly - 1.95).toFixed(2)}" text-anchor="middle" font-size="2.35" font-weight="700" fill="${inkOn(c.hex)}" ${F}>${q.i + 1}</text>`
-        + `<text x="${(tx + 4.7).toFixed(2)}" y="${(ly - 3.25).toFixed(2)}" font-size="2.8" font-weight="700" fill="#3a2e2a" ${halo} ${F}>${esc(nm)}</text>`
-        + `<text x="${(tx + 4.7).toFixed(2)}" y="${(ly - .8).toFixed(2)}" font-size="2.35" fill="#8e7a70" ${halo} ${F}>${esc(shape(bt.shp).name)} · <tspan fill="#d95f7c" font-weight="700">${esc(sw.name)}</tspan></text>`;
+        + `<text x="${(tx + 4.7).toFixed(2)}" y="${(ly - 3.25).toFixed(2)}" font-size="${fN}" font-weight="700" fill="#3a2e2a" ${halo} ${F}>${esc(nm)}</text>`
+        + `<text x="${(tx + 4.7).toFixed(2)}" y="${(ly - .8).toFixed(2)}" font-size="${fS}" fill="#8e7a70" ${halo} ${F}>${esc(shape(bt.shp).name)} · <tspan fill="#d95f7c" font-weight="700">${esc(sw.name)}</tspan></text>`;
     });
   }
   return `<svg class="pfig" viewBox="0 0 ${TW} ${MH.toFixed(2)}" style="height:${MH.toFixed(2)}mm" xmlns="http://www.w3.org/2000/svg">
-    <ellipse cx="${TW / 2}" cy="${(iy + IH * .55).toFixed(2)}" rx="${(IW * .56).toFixed(2)}" ry="${(IH * .5).toFixed(2)}" fill="#f7efe8"/>
+    <ellipse cx="${TW / 2}" cy="${(iy + IH * .55).toFixed(2)}" rx="${(IW * .5).toFixed(2)}" ry="${(IH * .46).toFixed(2)}" fill="#f7efe8"/>
     <image href="${esc(shot.url)}" x="${IX}" y="${iy.toFixed(2)}" width="${IW}" height="${IH.toFixed(2)}"/>${lines}${dots}${text}</svg>`;
 }
 function pcCustom(l, shot, img) {
