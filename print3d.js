@@ -62,27 +62,29 @@
       const tor=new T.Mesh(new T.TorusGeometry(2.3,0.85,14,40),bm);tor.rotation.x=Math.PI/2;tor.scale.set(1,1,1.35);tor.position.set(...P(lc[0],lc[1],Lz-1.25));bodies.push(add(tor,[]))}
     // SE:DAL logo on the long wall
     {const cv=document.createElement('canvas');cv.width=512;cv.height=140;const g=cv.getContext('2d'),lc=S.logo?hexOf(S.logo):mix(hexOf(b),lum(hexOf(b))<120?0.22:-0.18);
-      g.fillStyle=lc;g.font='700 96px Montserrat, Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('SE:DAL',256,76);
+      if(S.logo){g.strokeStyle=lc;g.lineWidth=12;g.strokeRect(10,10,492,120)}// 실물: 로고 색 = 글자 + 테두리 사각
+      g.fillStyle=lc;g.font='700 90px Montserrat, Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('SE:DAL',256,76);
       const t=new T.CanvasTexture(cv);t.encoding=T.sRGBEncoding;t.anisotropy=4;
       const pl=new T.Mesh(new T.PlaneGeometry(17,4.6),new T.MeshStandardMaterial({map:t,transparent:true,roughness:0.6,depthWrite:false}));
-      pl.rotation.y=-Math.PI/2;pl.position.set(...P(-M.bw/2-0.06,20,10.9));group.add(pl)}
+      const LY=typeof K==='function'&&K().logo==='y';if(LY){pl.position.set(...P(0,-M.bl/2-0.06,10.9))}else{pl.rotation.y=-Math.PI/2;pl.position.set(...P(-M.bw/2-0.06,typeof K==='function'?M.bl/2-21:20,10.9))}group.add(pl)}
     // optional rim frame
     if(S.rim&&typeof rimRings==='function'){const RM=rimOf(),R=rimRings(top),RR=[R.FoB,R.FoM,R.FoT,R.FiT,R.FiR,R.FiB];
-      if(RM.stripe){// 줄무늬: 경사면·윗면은 45° 사선, 바깥 옆면(하부층)은 그린(12/8 사용자 정정: 하부층은 초록으로 시작), 안쪽 옆면과 안쪽 얇은 띠(FiL~FiT)는 그린
-        const sm=std({map:stripeTex(hexOf(RM.stripe[0]),hexOf(RM.stripe[1]))}),g0=colMat(hexOf(RM.stripe[0])),sd=colMat(mix(hexOf(RM.stripe[0]),-0.16));
-        bodies.push(add(new T.Mesh(ringsGeo([R.FoB,R.FoM]),sd),[]));
-        bodies.push(add(new T.Mesh(ringsGeo([R.FoM,R.FoT,R.FiL],'stripe'),sm),[]));
+      if(RM.stripe){// 줄무늬: 경사면·윗면은 45° 사선, 맨 아래층은 그린, 안쪽 옆면과 안쪽 얇은 띠(FiL~FiT)는 그린
+        const sm=std({map:stripeTex(hexOf(RM.stripe[0]),hexOf(RM.stripe[1]))}),g0=colMat(hexOf(RM.stripe[0])),sd=g0;
+        const G=R.FoB.map((p,k)=>p.map((u,d)=>u+(R.FoM[k][d]-u)*0.35));// 맨 아래 몇 층만 그린, 옆면부터 사선 줄무늬
+        bodies.push(add(new T.Mesh(ringsGeo([R.FoB,G]),sd),[]));
+        bodies.push(add(new T.Mesh(ringsGeo([G,R.FoM,R.FoT,R.FiL],'stripe'),sm),[]));
         bodies.push(add(new T.Mesh(ringsGeo([R.FiL,R.FiT,R.FiR,R.FiB]),g0),[]));
       }else{const rm=RM.col&&C[RM.col]?matFor(RM.col):colMat(RM.hex);bodies.push(add(new T.Mesh(ringsGeo(RR),rm),[]))}}
     // buttons
     const selOn=S.part==='btn'&&S.step!=='code';
     for(let i=0;i<NBn();i++){const[x,y]=worldCap(i),id=dispBtn(i),m=matFor(id),list=[];
-      const z0=fz-1.4,z1=top+0.2,zt=M.capH,wt=M.capTopIso,rt=4.2,R=[rr(x,y,M.capW,M.capW,M.capR,z0,10),rr(x,y,M.capW,M.capW,M.capR,z1,10)];
+      const z0=fz-1.4,z1=top+0.2,zt=M.capH,wt=15.8,rt=4.4,R=[rr(x,y,M.capW,M.capW,M.capR,z0,10),rr(x,y,M.capW,M.capW,M.capR,z1,10)];
       // 곧은 테이퍼: 바닥 폭에서 윗면 폭까지 일정하게 좁아지고, 윗모서리만 살짝 둥글게
-      const sl=t=>[M.capW-(M.capW-wt)*t,M.capR-(M.capR-rt)*t,z1+(zt-z1)*t];
+      const PW=2.0,sl=t=>[M.capW-(M.capW-wt)*Math.pow(t,PW),M.capR-(M.capR-rt)*t,z1+(zt-z1)*t]; // 옆면은 살짝 볼록(실물처럼)
       // 옆면은 곧게 좁아지다가 윗면과 큰 라운드(RF)로 부드럽게 이어져요. 윗면 평평한 부분 폭은 WF
-      const zs=zt-RF,ts=(zs-z1)/(zt-z1),[ws,rs]=sl(ts);[0.5*ts,ts].forEach(t=>{const[w,r,z]=sl(t);R.push(rr(x,y,w,w,r,z,10))});
-      for(let k=1;k<=10;k++){const u=k/10,A=(1-u)*(1-u),B=2*u*(1-u),Cq=u*u,w=A*ws+B*wt+Cq*WF,z=A*zs+B*zt+Cq*zt,r=Math.max(1.6,rs-(ws-w)*0.45);R.push(rr(x,y,w,w,r,z,10))}
+      const zs=zt-RF,ts=(zs-z1)/(zt-z1),[ws,rs]=sl(ts),wc=Math.max(WF+0.2,ws-(M.capW-wt)*PW*Math.pow(ts,PW-1)/(zt-z1)*RF);[0.2,0.4,0.6,0.8,1].map(k=>k*ts).forEach(t=>{const[w,r,z]=sl(t);R.push(rr(x,y,w,w,r,z,10))});
+      for(let k=1;k<=10;k++){const u=k/10,A=(1-u)*(1-u),B=2*u*(1-u),Cq=u*u,w=A*ws+B*wc+Cq*WF,z=A*zs+B*zt+Cq*zt,r=Math.max(3.2,rs-(ws-w)*0.45);R.push(rr(x,y,w,w,r,z,10))}
       list.push(new T.Mesh(ringsGeo(R.slice(0,2)),m),new T.Mesh(ringsGeo(R.slice(1)),m));list.push(new T.Mesh(shapeGeo(R[R.length-1],null,zt),m));
       relief(i,x,y,zt,m,list);
       const g=new T.Group();list.forEach(o=>{o.castShadow=true;o.receiveShadow=true;o.userData.i=i;g.add(o)});
@@ -92,12 +94,12 @@
   }
   function relief(i,x,y,z,m,list){const sh=S.shp[i],h=0.7;
     if(sh==='P')return;
-    if(sh==='B'){const g=rr(x,y,WF-0.3,WF-0.3,2.0,0,10);list.push(new T.Mesh(ringsGeo([g.map(p=>[p[0],p[1],z+0.01]),g.map(p=>[x+(p[0]-x)*0.9,y+(p[1]-y)*0.9,z+0.01])]),colMat(mix(C[dispBtn(i)].hex,-0.22))));
+    if(sh==='B'){const g=rr(x,y,WF-0.3,WF-0.3,3.0,0,10);list.push(new T.Mesh(ringsGeo([g.map(p=>[p[0],p[1],z+0.01]),g.map(p=>[x+(p[0]-x)*0.9,y+(p[1]-y)*0.9,z+0.01])]),colMat(mix(C[dispBtn(i)].hex,-0.22))));
       prism(rr(x,y,6.2,6.2,1.1,0,8),z,z+h,m,list,i);return}
     const a=accOf(i),am=matFor(a),wt=M.capTopIso,ri=1.4,bw=0.6;
-    const o=rr(x,y,WF-0.15,WF-0.15,2.1,0,10),n=rr(x,y,WF-2.15,WF-2.15,1.3,0,10);
+    const o=rr(x,y,WF-0.2,WF-0.2,3.1,0,10),n=rr(x,y,WF-2.2,WF-2.2,2.2,0,10);
     list.push(new T.Mesh(shapeGeo(o,[n],z+0.25),am),new T.Mesh(ringsGeo([o.map(p=>[p[0],p[1],z]),o.map(p=>[p[0],p[1],z+0.25])]),am),new T.Mesh(ringsGeo([n.map(p=>[p[0],p[1],z]),n.map(p=>[p[0],p[1],z+0.25])]),am));
-    const hs=6.0;let pts=null;
+    const hs=7.6;let pts=null;
     if(typeof iconPts==='function'&&SH[sh]&&SH[sh].icon)pts=iconPts(sh,x,y,hs*0.68,0);
     else if(sh==='H'&&typeof heart==='function')pts=heart(x,y,hs,0);
     else if(sh==='S'&&typeof star==='function')pts=star(x,y+hs*0.03,hs*1.12,0);
