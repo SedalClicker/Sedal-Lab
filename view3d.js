@@ -126,13 +126,15 @@ let T,renderer,scene,camera,group,ground,dirL,canvas,stage,on=false,key='',caps=
       const LY=typeof K==='function'&&K().logo==='y';if(LY){pl.position.set(...P(0,-M.bl/2-0.06,10.9))}else{pl.rotation.y=-Math.PI/2;pl.position.set(...P(-M.bw/2-0.06,typeof K==='function'?M.bl/2-21:20,10.9))}group.add(pl)}
     // optional rim frame
     if(S.rim&&typeof rimRings==='function'){const RM=rimOf(),R=rimRings(top),RR=[R.FoB,R.FoM,R.FoT,R.FiT,R.FiR,R.FiB];
+      // 실물처럼 각진 테두리: 면(옆면·사선 모따기·윗면·안쪽)마다 따로 만들어 모서리가 또렷하게 보여요
+      const hard=(L,m,uv)=>{for(let k=0;k<L.length-1;k++)bodies.push(add(new T.Mesh(ringsGeo([L[k],L[k+1]],uv),m),[]))};
       if(RM.stripe){// 줄무늬: 경사면·윗면은 45° 사선, 맨 아래층은 그린, 안쪽 옆면과 안쪽 얇은 띠(FiL~FiT)는 그린
         const sm=std({map:stripeTex(hexOf(RM.stripe[0]),hexOf(RM.stripe[1]))}),g0=colMat(hexOf(RM.stripe[0])),sd=g0;
         const G=R.FoB.map((p,k)=>p.map((u,d)=>u+(R.FoM[k][d]-u)*0.35));// 맨 아래 몇 층만 그린, 옆면부터 사선 줄무늬
         bodies.push(add(new T.Mesh(ringsGeo([R.FoB,G]),sd),[]));
-        bodies.push(add(new T.Mesh(ringsGeo([G,R.FoM,R.FoT,R.FiL],'stripe'),sm),[]));
-        bodies.push(add(new T.Mesh(ringsGeo([R.FiL,R.FiT,R.FiR,R.FiB]),g0),[]));
-      }else{const rm=RM.col&&C[RM.col]?matFor(RM.col):colMat(RM.hex);bodies.push(add(new T.Mesh(ringsGeo(RR),rm),[]))}}
+        hard([G,R.FoM,R.FoT,R.FiL],sm,'stripe');
+        hard([R.FiL,R.FiT,R.FiR,R.FiB],g0);
+      }else{const rm=RM.col&&C[RM.col]?matFor(RM.col):colMat(RM.hex);hard(RR,rm)}}
     // buttons
     const selOn=S.part==='btn'&&S.step!=='code';
     for(let i=0;i<NBn();i++){const[x,y]=worldCap(i),id=dispBtn(i),m=matFor(id),list=[];

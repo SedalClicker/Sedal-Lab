@@ -131,6 +131,9 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
 .best .tagline{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;margin:0}
 .tag{display:inline-block;background:var(--best);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:2px;letter-spacing:.02em}
 .presets{display:grid;gap:12px}
+.fixed-card .pre-img{display:block;width:100%;aspect-ratio:4/3;background:#fff;border-radius:6px;overflow:hidden;margin:4px 0 10px}.fixed-card .pre-img svg{width:100%;height:100%;transform:scale(1.1)}.fixed-go{display:flex;justify-content:center;width:100%;margin:4px 0 8px;text-decoration:none;box-sizing:border-box}.fixed-go[aria-disabled]{opacity:.45;pointer-events:none}.pre-card em s{color:var(--ink-3);font-weight:400;margin-right:4px}
+.fx-link{display:flex;justify-content:center;margin-top:10px;text-decoration:none;font-size:13px}.fx-link[aria-disabled]{opacity:.45;pointer-events:none}.fx-list{display:grid;gap:8px;margin-top:10px}.fx-item{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:10px;background:#fff;border-radius:6px;padding:6px 8px}.fx-img{width:64px;aspect-ratio:4/3;display:block;overflow:hidden}.fx-img svg{width:100%;height:100%;transform:scale(1.15)}.fx-tx{display:grid;color:var(--ink)}.fx-tx small{color:#7A1F2B;font-weight:700}.fx-item .fx-link{margin-top:0;padding:6px 10px;white-space:nowrap}
+.pre-note{margin:0;padding:10px 12px;border-radius:6px;background:#FBEFEF;border:1px solid #EFC9C9;color:#7A1F2B;font-size:13px;line-height:1.5}.pre-note b{font-weight:700}
 .tag.pre{background:#2F6B3A;margin-right:6px}
 .presets .tagline small{display:block;margin-top:4px;font-size:12px;color:var(--ink-3);font-weight:400}
 .pre-row{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
@@ -454,8 +457,17 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
   <div class="modal-card notice-card" role="dialog" aria-modal="true" aria-labelledby="notice-t">
     <h3 id="notice-t">주문 전 안내</h3>
     <p id="notice-heart" class="heart-alert" hidden></p>
+    <p id="notice-fixed" class="pre-note"></p>
     <p>커스텀 클리커는 주문 후 제작까지 일정 시간이 소요됩니다.<br>기본 클리커 주문 시보다 <span class="em">3일 정도 더 소요</span>될 수 있는 점 양해 바라며, <span class="em">(최대 5~7일)</span> 주문 시 이 점 유념해 주세요.</p>
     <div class="row2"><button class="btn" id="notice-cancel" type="button">다시 보기</button><button class="btn primary" id="notice-ok" type="button">확인했어요 · 주문코드 복사</button></div>
+  </div>
+</div>
+<div class="modal" id="fixed" hidden>
+  <div class="modal-card notice-card fixed-card" role="dialog" aria-modal="true" aria-labelledby="fixed-t">
+    <h3 id="fixed-t">고정제품</h3>
+    <div id="fixed-body"></div>
+    <a class="btn primary fixed-go" id="fixed-go" target="_blank" rel="noopener">고정제품 구매하러 가기 ↗</a>
+    <div class="row2"><button class="btn" id="fixed-close" type="button">닫기</button><button class="btn" id="fixed-load" type="button">불러와서 커스텀하기</button></div>
   </div>
 </div>
 <div class="modal" id="verify" hidden>
@@ -777,7 +789,7 @@ function normTone(){if(!KINDS[S.kind])S.kind='8';if(!(S.sel>=0&&S.sel<NB()))S.se
 const PRESETS=[
   {code:"크8J;V@I!SAU[B6MU9",name:"캔디 스트라이프",desc:"버건디 본체에 흰 무지 버튼과 빨강·초록 아이콘",tag:'추천'},
   {code:"크KMYQ<4I!4VAR)PT",name:"레드 체크",desc:"빨강 본체에 빨강·초록 무지 버튼, 트리 하나로 포인트"},
-  {code:"크6TP6.IW)O~_:*^,-",name:"화이트 트리",desc:"흰 본체에 줄무늬 테두리, 초록·버건디 링과 네 가지 아이콘, 크리스마스축"},
+  {code:"크2(,.1C)-T9!GG{*3",name:"화이트 트리",fixed:20900,desc:"흰 본체에 줄무늬 테두리, 버건디 링 버튼 사이 초록 트리·루돌프·양말·종, 크리스마스축"},
   {code:"크+N+TAKA@9F0",name:"크리스마스 선물상자",desc:"버건디 본체에 줄무늬 테두리, 루돌프와 트리를 대각선으로, 크리스마스축",tag:'추천'},
   {code:"크+6+FVUTL÷8-",name:"홀리데이 트리",desc:"흰 본체에 줄무늬 테두리, 버건디 링 두 개와 초록 트리·하트, 크리스마스축"},
   {code:"크+B+A(7H+.(=",name:"레드벨벳",desc:"빨강 본체에 줄무늬 테두리, 초록 별과 트리를 대각선으로, 크리스마스축"},
@@ -788,12 +800,25 @@ const PRESETS=[
   {code:"크=0=ZQ*,1WY5B",name:"크리스마스 트리 타워",desc:"빨강 본체에 줄무늬 테두리, 빨강·초록 무지 버튼과 트리 하나, 크리스마스축"},
 ];
 const PRE_THUMB={};
+// 추천 디자인 = 크리스마스 고정제품(더 저렴). 추천 화면과 주문 전 안내에 같은 안내를 보여요
+// 고정제품 가격(구 수별, 모르면 비움)과 구매 링크. 추천 디자인마다 url을 따로 줄 수도 있어요(PRESETS의 url)
+const FIXED_PRICE={'8':19900},FIXED_LINK='';
+function fixedPrice(kind,p){return(p&&p.fixed)||FIXED_PRICE[kind||S.kind]||0}
+function fixedFrom(){const v=PRESETS.map(p=>{const st=presetState(p);return st&&(st.kind||'8')===S.kind?fixedPrice(st.kind,p):null}).filter(x=>x!==null);if(!v.length||v.includes(0))return'';const m=Math.min(...v);return won(m)+'원'+(v.some(x=>x!==m)?'부터':'')}
+function fixedUrl(p){return(p&&p.url)||FIXED_LINK}
+function fixedNote(){const fp=fixedFrom();return`🎄 추천 디자인은 <b>크리스마스 고정제품</b>으로 판매해요. 디자인을 바꾸지 않고 그대로 사시면 커스텀보다 ${!fp?'저렴하게':fp.endsWith('부터')?`저렴하게 <b>${fp}</b>`:`저렴한 <b>${fp}</b>에`} 구입할 수 있어요. 추천 디자인을 누르면 고정제품 구매 링크로 안내해 드려요.`}
+function fixedBtn(p,label){const u=fixedUrl(p);return u?`<a class="btn primary fx-link" href="${u}" target="_blank" rel="noopener">${label} ↗</a>`:`<a class="btn primary fx-link" aria-disabled="true">구매 링크 준비 중</a>`}
+// 주문 전 안내: 추천 디자인과 같으면 그 고정제품 구매 링크, 아니면 같은 구 수의 추천 디자인을 고정제품 링크와 함께 권해요
+function fixedMsg(){const c=code(),p=PRESETS.find(q=>q.code===c),jo=n=>(c=>c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'과':'와')(n.charCodeAt(n.length-1));
+  if(p){const fp=fixedPrice(null,p);return`🎄 지금 디자인은 추천 디자인 <b>「${p.name}」</b>${jo(p.name)} 같아요. <b>크리스마스 고정제품</b>으로 주문하시면 커스텀보다 저렴${fp?`한 <b>${won(fp)}원</b>에`:'하게'} 구입할 수 있어요.${fixedUrl(p)?' 아래 버튼을 누르면 고정제품 판매 페이지로 이동해요.':fixedBtn(p,'')}`}
+  const L=PRESETS.map((q,k)=>({q,k,st:presetState(q)})).filter(o=>o.st&&(o.st.kind||'8')===S.kind);if(!L.length)return'';L.forEach(({q,k})=>{if(!PRE_THUMB[q.code])presetCard(q,k)});
+  return`🎄 추천 디자인은 <b>크리스마스 고정제품</b>으로 판매해요. 마음에 드는 추천 디자인이 있다면 고정제품으로 더 저렴하게 구입할 수 있어요.<span class="fx-list">${L.map(({q,st})=>{const fp=fixedPrice(st.kind,q),t=PRE_THUMB[q.code];return`<span class="fx-item">${t?`<span class="fx-img">${t.svg.replace(/pre(\d+)-px-/g,'fxn$1-px-')}</span>`:''}<span class="fx-tx"><b>${q.name}</b>${fp?`<small>${won(fp)}원</small>`:''}</span>${fixedBtn(q,'구매하기')}</span>`}).join('')}</span>`}
 function presetState(p){const r=parseCode(p.code);return r&&!r.err?r.st:null}
 function withState(st,fn){const keep=structuredClone(S),kc=camS;Object.assign(S,structuredClone(st));S.step='code';camS={...CAM0};setCam();EXPORTING=true;let out;try{out=fn()}finally{EXPORTING=false;Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,keep);camS=kc;setCam()}return out}
 function presetCard(p,k){const st=presetState(p);if(!st)return'';if(!PRE_THUMB[p.code])PRE_THUMB[p.code]=withState(st,()=>({svg:drawView(VIEWS[1],true).replaceAll('vw-iso-px-','pre'+k+'-px-'),price:total()}));const t=PRE_THUMB[p.code],sw=st.sw.every(x=>x===st.sw[0])?swName(st.sw[0])+' 통일':'축 혼합';
-  return`<button type="button" class="pre-card" data-preset="${k}">${p.tag?`<span class="pre-tag">${p.tag}</span>`:''}<span class="pre-img">${t.svg}</span><b>${p.name}</b>${p.desc?`<small>${p.desc}</small>`:''}<em><span>${won(t.price)}원</span><i>${sw}</i></em></button>`}
+  return`<button type="button" class="pre-card" data-preset="${k}">${p.tag?`<span class="pre-tag">${p.tag}</span>`:''}<span class="pre-img">${t.svg}</span><b>${p.name}</b>${p.desc?`<small>${p.desc}</small>`:''}<em>${fixedPrice(st.kind,p)?`<span><s>${won(t.price)}원</s> ${won(fixedPrice(st.kind,p))}원</span>`:`<span>${won(t.price)}원</span>`}<i>${sw}</i></em></button>`}
 function presetsHTML(){if(!PRESETS.length||VIEW)return'';const n0=Object.keys(PRE_THUMB).length,cards=PRESETS.map((p,k)=>{const st=presetState(p);return st&&(st.kind||'8')===S.kind?presetCard(p,k):''}).join('');if(Object.keys(PRE_THUMB).length!==n0)draw(false);if(!cards)return'';
-  return`<div class="presets"><p class="tagline"><span class="tag pre">추천</span>추천 디자인에서 시작해 보세요 <small>누르면 불러온 뒤 자유롭게 바꿀 수 있습니다</small></p><div class="pre-row">${cards}</div></div>`}
+  return`<div class="presets"><p class="tagline"><span class="tag pre">추천</span>추천 디자인에서 시작해 보세요 <small>누르면 고정제품으로 바로 사거나, 불러와서 자유롭게 바꿀 수 있습니다</small></p><p class="pre-note">${fixedNote()}</p><div class="pre-row">${cards}</div></div>`}
 const ORDER=['iv','gn','rd','bg'];
 if(!STEPS.some(s=>s.k===S.step))S.step='body';if(!['iso','top'].includes(S.view))S.view='iso';if(typeof S.sel!=='number'||S.sel<0||S.sel>=NB())S.sel=0;
 function stepIdx(){return STEPS.findIndex(s=>s.k===S.step)}
@@ -1009,12 +1034,20 @@ function playSw(id){if(audio){audio.pause();audio=null}if(playing===id){playing=
 function markPlay(){document.querySelectorAll('[data-play]').forEach(b=>b.classList.toggle('on',b.dataset.play===playing))}
 // order 가 참이면 [주문하기] 버튼에서 온 것: 안내를 확인하면 코드를 복사하고 스마트스토어 상품 페이지를 열어요
 let noticeOrder=false;
-function openNotice(order){noticeOrder=!!order;const n=optN(),el=$('#notice-heart');if(el){el.hidden=!n;el.innerHTML=n?heartMsg():''}$('#notice-ok').textContent=noticeOrder?'확인했어요 · 주문하러 가기':'확인했어요 · 주문코드 복사';$('#notice').hidden=false;$('#notice-ok').focus()}
+let fixedK=-1,noticeFixed='';
+function openFixed(k){const p=PRESETS[k],st=p&&presetState(p);if(!st)return;fixedK=k;const fp=fixedPrice(st.kind,p),url=fixedUrl(p),cp=PRE_THUMB[p.code]?PRE_THUMB[p.code].price:0;
+  $('#fixed-t').textContent='「'+p.name+'」 고정제품';
+  $('#fixed-body').innerHTML=`<span class="pre-img">${PRE_THUMB[p.code]?PRE_THUMB[p.code].svg.replaceAll('pre'+k+'-px-','fx-px-'):''}</span><p>이 추천 디자인은 <b>크리스마스 고정제품</b>으로 판매해요.${fp?` 커스텀으로 주문하면 ${won(cp)}원이지만, 고정제품은 <b class="em">${won(fp)}원</b>이에요.`:' 그대로 사시면 커스텀보다 저렴해요.'}</p>`;
+  const a=$('#fixed-go');if(url){a.href=url;a.removeAttribute('aria-disabled');a.textContent='고정제품 구매하러 가기 ↗'}else{a.removeAttribute('href');a.setAttribute('aria-disabled','true');a.textContent='구매 링크 준비 중'}
+  $('#fixed').hidden=false;(url?a:$('#fixed-load')).focus()}
+function openNotice(order){noticeOrder=!!order;const n=optN(),el=$('#notice-heart');if(el){el.hidden=!n;el.innerHTML=n?heartMsg():''}const fx=$('#notice-fixed');if(fx)fx.innerHTML=fixedMsg();const mp=PRESETS.find(q=>q.code===code());noticeFixed=mp&&fixedUrl(mp)||'';$('#notice-ok').textContent=noticeFixed?'고정제품 구매하러 가기 ↗':noticeOrder?'확인했어요 · 주문하러 가기':'확인했어요 · 주문코드 복사';$('#notice').hidden=false;$('#notice-ok').focus()}
 document.addEventListener('change',e=>{if(e.target.id!=='nomag')return;S.nomag=e.target.checked;render();status(S.nomag?'자석 없이 제작합니다':'자석을 넣어 제작합니다')});
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.step){go(t.dataset.step);return}
-  if(t.dataset.preset!=null){const p=PRESETS[+t.dataset.preset],st=p&&presetState(p);if(st){Object.assign(S,structuredClone(st));S.sel=0;render();status('추천 디자인 「'+p.name+'」을 불러왔습니다. 원하는 부분을 바꿔 보세요')}return}
+  if(t.dataset.preset!=null){openFixed(+t.dataset.preset);return}
+  if(t.id==='fixed-load'){const p=PRESETS[fixedK],st=p&&presetState(p);$('#fixed').hidden=true;if(st){Object.assign(S,structuredClone(st));S.sel=0;render();status('추천 디자인 「'+p.name+'」을 불러왔습니다. 원하는 부분을 바꿔 보세요')}return}
+  if(t.id==='fixed-close'){$('#fixed').hidden=true;return}
   if(t.id==='prev'){const i=stepIdx();if(i>0)go(STEPS[i-1].k);return}
   if(t.id==='next'){const i=stepIdx();if(i<STEPS.length-1)go(STEPS[i+1].k);else openNotice(!isWhiteSet()&&!!orderUrl());return}
   if(t.id==='apply-all'){const j=lastPick?lastI:S.sel,c=lastPick||S.btn[S.sel],a=S.acc[j];S.btn=S.btn.map(()=>c);S.acc=S.acc.map(()=>a);render();status(NB()+'개 버튼에 같은 색을 적용했습니다');return}
@@ -1036,7 +1069,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.acc){const id=t.dataset.acc;S.acc[S.sel]=id===PAIR[S.btn[S.sel]]?null:id;lastPick=null;render();return}
   if(t.closest&&t.closest('[data-order]')){if(isWhiteSet()){copyOrder();window.open(BASIC_URL,'_blank','noopener')}else if(orderUrl())openNotice(true);else status('주문 페이지를 준비 중입니다. 잠시 후 다시 시도해 주세요.');return}
   if(t.id==='copy'||t.id==='drawer-copy'){openNotice();return}
-  if(t.id==='notice-ok'){$('#notice').hidden=true;copyOrder();if(noticeOrder&&orderUrl())window.open(orderUrl(),'_blank','noopener');return}
+  if(t.id==='notice-ok'){$('#notice').hidden=true;if(noticeFixed){window.open(noticeFixed,'_blank','noopener');return}copyOrder();if(noticeOrder&&orderUrl())window.open(orderUrl(),'_blank','noopener');return}
   if(t.dataset.copycode){copyText(t.dataset.copycode);return}
   if(t.id==='notice-cancel'){$('#notice').hidden=true;return}
   if(t.dataset.play){playSw(t.dataset.play);return}
@@ -1113,6 +1146,6 @@ let rzT;window.addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout((
 </script>
 
 <script>if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))}</script>
-<script src="../view3d.js?v=1" defer></script>
+<script src="../view3d.js?v=2" defer></script>
 </body>
 </html>
