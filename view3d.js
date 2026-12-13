@@ -100,11 +100,45 @@ let T,renderer,scene,camera,group,ground,dirL,canvas,stage,on=false,key='',caps=
     const side=[];for(let k=0;k<=12;k++){const z=zw*k/12,o=insAt(z);side.push(rr(0,0,M.bw-2*o,M.bl-2*o,Math.max(2.5,M.br-o*0.6),z,10))}
     side.push(ins(0,top-1.6),ins(0.12,top-0.55),ins(0.45,top-0.12),ins(0.9,top),ins(1.6,top-0.04),ins(2.3,top-0.2),ins(2.8,top-0.6),ins(2.8,fz));
     bodies.push(add(new T.Mesh(ringsGeo(side),bm),[]));
+    // 버튼 칸: 실물처럼 버튼 사이에는 곧은 벽이 없고, 버튼 모서리가 만나는 곳만 본체가 별 모양으로 채워요
     const pocket=i=>{const[x,y]=worldCap(i);return rr(x,y,M.capW+2*M.gap,M.capW+2*M.gap,M.capR+M.gap,0,10)};
-    const holes=[];for(let i=0;i<NBn();i++)holes.push(pocket(i));
-    bodies.push(add(new T.Mesh(shapeGeo(ins(2.8,0),holes,fz),bm),[]));
+    const CC=[];for(let i=0;i<NBn();i++)CC.push(worldCap(i));
+    const ux=[...new Set(CC.map(c=>+c[0].toFixed(2)))].sort((a,b)=>a-b),uy=[...new Set(CC.map(c=>+c[1].toFixed(2)))].sort((a,b)=>a-b);
+    const pitch=Math.max(ux.length>1?ux[1]-ux[0]:0,uy.length>1?uy[1]-uy[0]:0)||M.capP,ha=pitch/2,cr=Math.min(M.capR+M.gap,ha-0.5),AN=8;
+    const arc=(cx,cy,a0,a1,out)=>{out.push({c:[cx,cy],a0,a1});return out};
+    // 호들을 이어 점 목록으로: 두 호가 맞닿아 뾰족해지는 곳(서로 접하는 원)은 작은 필렛(FL)으로 둥글게
+    const FL=0.5,build=(A)=>{const n=A.length,pt=(o,t)=>[o.c[0]+cr*Math.cos(t),o.c[1]+cr*Math.sin(t)],near=(t,ref)=>{while(t-ref>Math.PI)t-=2*Math.PI;while(ref-t>Math.PI)t+=2*Math.PI;return t},fil=[];
+      for(let k=0;k<n;k++){const o=A[k],q=A[(k+1)%n],e=pt(o,o.a1),st=pt(q,q.a0),dx=q.c[0]-o.c[0],dy=q.c[1]-o.c[1],dd=Math.hypot(dx,dy);fil[k]=null;
+        if(Math.hypot(e[0]-st[0],e[1]-st[1])<1e-3&&Math.abs(dd-2*cr)<1e-3){const T=e,pr=pt(o,o.a1-(o.a1-o.a0)*0.05);let ux=-dy/dd,uy=dx/dd;if((pr[0]-T[0])*ux+(pr[1]-T[1])*uy<0){ux=-ux;uy=-uy}
+          const L=Math.sqrt(2*cr*FL+FL*FL),F=[T[0]+ux*L,T[1]+uy*L];o.a1=near(Math.atan2(F[1]-o.c[1],F[0]-o.c[0]),o.a1);q.a0=near(Math.atan2(F[1]-q.c[1],F[0]-q.c[0]),q.a0);
+          const t1=Math.atan2(o.c[1]-F[1],o.c[0]-F[0])+Math.PI,t2=Math.atan2(q.c[1]-F[1],q.c[0]-F[0])+Math.PI,tm=Math.atan2(-uy,-ux);let b1=near(t1,tm),b2=near(t2,tm);fil[k]={F,b1,b2}}}
+      const out=[];for(let k=0;k<n;k++){const o=A[k];for(let j=0;j<=AN;j++){const t=o.a0+(o.a1-o.a0)*j/AN;out.push([o.c[0]+cr*Math.cos(t),o.c[1]+cr*Math.sin(t),0])}
+        const f=fil[k];if(f)for(let j=1;j<6;j++){const t=f.b1+(f.b2-f.b1)*j/6;out.push([f.F[0]+FL*Math.cos(t),f.F[1]+FL*Math.sin(t),0])}}
+      return out.filter((p,k)=>k===0||Math.hypot(p[0]-out[k-1][0],p[1]-out[k-1][1])>1e-4)};
+    const wall=(L)=>{const c=L.concat([L[0]]);bodies.push(add(new T.Mesh(ringsGeo([c.map(p=>[p[0],p[1],fz]),c.map(p=>[p[0],p[1],fz-1.6])]),dark),[]))};
+    if(ux.length*uy.length===NBn()&&ux.length&&uy.length){
+      const X0=ux[0]-ha,X1=ux[ux.length-1]+ha,Y0=uy[0]-ha,Y1=uy[uy.length-1]+ha,H=[],PI=Math.PI;
+      // 칸 전체 바깥선(반시계): 아래 → 오른쪽 → 위 → 왼쪽, 버튼 사이 이음매마다 두 모서리 호가 만나 안쪽으로 파인 홈
+      arc(X0+cr,Y0+cr,PI,1.5*PI,H);
+      for(let c=0;c<ux.length-1;c++){const jx=(ux[c]+ux[c+1])/2;arc(jx-cr,Y0+cr,1.5*PI,2*PI,H);arc(jx+cr,Y0+cr,PI,1.5*PI,H)}
+      arc(X1-cr,Y0+cr,1.5*PI,2*PI,H);
+      for(let r=0;r<uy.length-1;r++){const jy=(uy[r]+uy[r+1])/2;arc(X1-cr,jy-cr,0,0.5*PI,H);arc(X1-cr,jy+cr,1.5*PI,2*PI,H)}
+      arc(X1-cr,Y1-cr,0,0.5*PI,H);
+      for(let c=ux.length-2;c>=0;c--){const jx=(ux[c]+ux[c+1])/2;arc(jx+cr,Y1-cr,0.5*PI,PI,H);arc(jx-cr,Y1-cr,0,0.5*PI,H)}
+      arc(X0+cr,Y1-cr,0.5*PI,PI,H);
+      for(let r=uy.length-2;r>=0;r--){const jy=(uy[r]+uy[r+1])/2;arc(X0+cr,jy+cr,PI,1.5*PI,H);arc(X0+cr,jy-cr,0.5*PI,PI,H)}
+      const HH=build(H);
+      bodies.push(add(new T.Mesh(shapeGeo(ins(2.8,0),[HH],fz),bm),[]));wall(HH);
+      // 안쪽 이음매(버튼 4개가 만나는 곳): 오목한 네 갈래 별
+      for(let c=0;c<ux.length-1;c++)for(let r=0;r<uy.length-1;r++){const jx=(ux[c]+ux[c+1])/2,jy=(uy[r]+uy[r+1])/2,St=[];
+        arc(jx+cr,jy-cr,PI,0.5*PI,St);arc(jx+cr,jy+cr,1.5*PI,PI,St);arc(jx-cr,jy+cr,2*PI,1.5*PI,St);arc(jx-cr,jy-cr,0.5*PI,0,St);
+        const SS=build(St);
+        bodies.push(add(new T.Mesh(shapeGeo(SS,null,fz),bm),[]));wall(SS)}
+    }else{
+      const holes=[];for(let i=0;i<NBn();i++)holes.push(pocket(i));
+      bodies.push(add(new T.Mesh(shapeGeo(ins(2.8,0),holes,fz),bm),[]));
+      for(let i=0;i<NBn();i++){const pk=pocket(i);bodies.push(add(new T.Mesh(ringsGeo([pk.map(p=>[p[0],p[1],fz]),pk.map(p=>[p[0],p[1],fz-1.6])]),dark),[]))}}
     bodies.push(add(new T.Mesh(shapeGeo(ins(2.8,0),null,fz-1.6),dark),[]));
-    for(let i=0;i<NBn();i++){const pk=pocket(i);bodies.push(add(new T.Mesh(ringsGeo([pk.map(p=>[p[0],p[1],fz]),pk.map(p=>[p[0],p[1],fz-1.6])]),dark),[]))}
     bodies.push(add(new T.Mesh(shapeGeo(side[0],null,0.02),bm),[]));
     // key-ring loop on the corner
     {const lc=[M.bw/2-M.br+(M.br+1.3)*0.7071,M.bl/2-M.br+(M.br+1.3)*0.7071],Lz=top-0.6;
