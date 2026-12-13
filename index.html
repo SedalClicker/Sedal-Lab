@@ -393,7 +393,7 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
         <p class="disclaim">실제 제품은 이미지와 다를 수 있습니다.</p>
       </div>
       <div class="stage-foot">
-        <p class="note">* 미리보기는 실제 치수를 바탕으로 그린 일러스트입니다. 드래그하면 돌려 볼 수 있고, 버튼을 누르면 바로 선택됩니다.<br>&nbsp;&nbsp;화면 색은 실제 필라멘트 색과 조금 다를 수 있습니다.</p>
+        <p class="note">* 미리보기는 실제 치수로 만든 3D 모델입니다. 드래그하면 돌려 볼 수 있고, 버튼을 누르면 바로 선택됩니다.<br>&nbsp;&nbsp;화면 색은 실제 필라멘트 색과 조금 다를 수 있습니다.</p>
         <div class="seg" id="view-seg"><button type="button" data-view="iso" aria-pressed="true">입체</button><button type="button" data-view="top" aria-pressed="false">평면</button></div>
       </div>
     </section>
@@ -751,8 +751,8 @@ stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;ca
 stage.addEventListener('pointermove',e=>{if(!drag||S.view!=='iso')return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.abs(dx)+Math.abs(dy)<5)return;drag.moved=true;stage.classList.add('grabbing');stage.classList.remove('hint');
   camS.th=drag.th+dx*0.008;camS.ph=Math.min(72*Math.PI/180,Math.max(16*Math.PI/180,drag.ph-dy*0.006));setCam();if(!rotRAF)rotRAF=requestAnimationFrame(()=>{rotRAF=0;drawView(VIEWS[1],false)})});
 function endDrag(e){if(!drag)return;const d=drag;drag=null;stage.classList.remove('grabbing');if(d.moved||VIEW)return;
-  const g=d.target.closest&&d.target.closest('[data-i]');if(g){S.sel=+g.dataset.i;if(S.step==='body'||S.step==='code')S.step='btn';syncPart();lastPick=null;render();return}
-  if(d.target.closest&&d.target.closest('[data-part="body"]')){S.step='body';syncPart();lastPick=null;render()}}
+  const pk=window.pick3D?pick3D(e):null;const g=(pk&&pk.i!=null)?{dataset:{i:pk.i}}:(d.target.closest&&d.target.closest('[data-i]'));if(g){S.sel=+g.dataset.i;if(S.step==='body'||S.step==='code')S.step='btn';syncPart();lastPick=null;render();return}
+  if(pk==='body'||(d.target.closest&&d.target.closest('[data-part="body"]'))){S.step='body';syncPart();lastPick=null;render()}}
 stage.addEventListener('pointerup',endDrag);stage.addEventListener('pointercancel',()=>{drag=null;stage.classList.remove('grabbing')});
 $('#cam-reset').onclick=()=>{cancelAnimationFrame(camAnim);camS={...CAM0};setCam();drawView(VIEWS[1],false)};
 $('#view-seg').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;S.view=b.dataset.view;applyView();save()});
@@ -1085,5 +1085,6 @@ let rzT;window.addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout((
 </script>
 
 <script>if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))}</script>
+<script src="view3d.js?v=1" defer></script>
 </body>
 </html>
