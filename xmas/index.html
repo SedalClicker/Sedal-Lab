@@ -132,6 +132,7 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
 .tag{display:inline-block;background:var(--best);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:2px;letter-spacing:.02em}
 .presets{display:grid;gap:12px}
 .fixed-card .pre-img{display:block;width:100%;aspect-ratio:4/3;background:#fff;border-radius:6px;overflow:hidden;margin:4px 0 10px}.fixed-card .pre-img svg{width:100%;height:100%;transform:scale(1.1)}.fixed-go{display:flex;justify-content:center;width:100%;margin:4px 0 8px;text-decoration:none;box-sizing:border-box}.fixed-go[aria-disabled]{opacity:.45;pointer-events:none}.pre-card em s{color:var(--ink-3);font-weight:400;margin-right:4px}
+.fx-link{display:flex;justify-content:center;margin-top:10px;text-decoration:none;font-size:13px}.fx-link[aria-disabled]{opacity:.45;pointer-events:none}.fx-list{display:grid;gap:8px;margin-top:10px}.fx-item{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:10px;background:#fff;border-radius:6px;padding:6px 8px}.fx-img{width:64px;aspect-ratio:4/3;display:block;overflow:hidden}.fx-img svg{width:100%;height:100%;transform:scale(1.15)}.fx-tx{display:grid;color:var(--ink)}.fx-tx small{color:#7A1F2B;font-weight:700}.fx-item .fx-link{margin-top:0;padding:6px 10px;white-space:nowrap}
 .pre-note{margin:0;padding:10px 12px;border-radius:6px;background:#FBEFEF;border:1px solid #EFC9C9;color:#7A1F2B;font-size:13px;line-height:1.5}.pre-note b{font-weight:700}
 .tag.pre{background:#2F6B3A;margin-right:6px}
 .presets .tagline small{display:block;margin-top:4px;font-size:12px;color:var(--ink-3);font-weight:400}
@@ -806,7 +807,12 @@ function fixedPrice(kind,p){return(p&&p.fixed)||FIXED_PRICE[kind||S.kind]||0}
 function fixedFrom(){const v=PRESETS.map(p=>{const st=presetState(p);return st&&(st.kind||'8')===S.kind?fixedPrice(st.kind,p):null}).filter(x=>x!==null);if(!v.length||v.includes(0))return'';const m=Math.min(...v);return won(m)+'원'+(v.some(x=>x!==m)?'부터':'')}
 function fixedUrl(p){return(p&&p.url)||FIXED_LINK}
 function fixedNote(){const fp=fixedFrom();return`🎄 추천 디자인은 <b>크리스마스 고정제품</b>으로 판매해요. 디자인을 바꾸지 않고 그대로 사시면 커스텀보다 ${!fp?'저렴하게':fp.endsWith('부터')?`저렴하게 <b>${fp}</b>`:`저렴한 <b>${fp}</b>에`} 구입할 수 있어요. 추천 디자인을 누르면 고정제품 구매 링크로 안내해 드려요.`}
-function fixedMsg(){const c=code(),p=PRESETS.find(q=>q.code===c);const fp=p?fixedPrice(null,p):0;return p?`🎄 지금 디자인은 추천 디자인 <b>「${p.name}」</b>${(c=>c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'과':'와')(p.name.charCodeAt(p.name.length-1))} 같아요. <b>크리스마스 고정제품</b>으로 주문하시면 커스텀보다 저렴${fp?`한 <b>${won(fp)}원</b>에`:'하게'} 구입할 수 있어요.`:fixedNote().replace(' 추천 디자인을 누르면 고정제품 구매 링크로 안내해 드려요.','')}
+function fixedBtn(p,label){const u=fixedUrl(p);return u?`<a class="btn primary fx-link" href="${u}" target="_blank" rel="noopener">${label} ↗</a>`:`<a class="btn primary fx-link" aria-disabled="true">구매 링크 준비 중</a>`}
+// 주문 전 안내: 추천 디자인과 같으면 그 고정제품 구매 링크, 아니면 같은 구 수의 추천 디자인을 고정제품 링크와 함께 권해요
+function fixedMsg(){const c=code(),p=PRESETS.find(q=>q.code===c),jo=n=>(c=>c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'과':'와')(n.charCodeAt(n.length-1));
+  if(p){const fp=fixedPrice(null,p);return`🎄 지금 디자인은 추천 디자인 <b>「${p.name}」</b>${jo(p.name)} 같아요. <b>크리스마스 고정제품</b>으로 주문하시면 커스텀보다 저렴${fp?`한 <b>${won(fp)}원</b>에`:'하게'} 구입할 수 있어요.${fixedUrl(p)?' 아래 버튼을 누르면 고정제품 판매 페이지로 이동해요.':fixedBtn(p,'')}`}
+  const L=PRESETS.map((q,k)=>({q,k,st:presetState(q)})).filter(o=>o.st&&(o.st.kind||'8')===S.kind);if(!L.length)return'';L.forEach(({q,k})=>{if(!PRE_THUMB[q.code])presetCard(q,k)});
+  return`🎄 추천 디자인은 <b>크리스마스 고정제품</b>으로 판매해요. 마음에 드는 추천 디자인이 있다면 고정제품으로 더 저렴하게 구입할 수 있어요.<span class="fx-list">${L.map(({q,st})=>{const fp=fixedPrice(st.kind,q),t=PRE_THUMB[q.code];return`<span class="fx-item">${t?`<span class="fx-img">${t.svg.replace(/pre(\d+)-px-/g,'fxn$1-px-')}</span>`:''}<span class="fx-tx"><b>${q.name}</b>${fp?`<small>${won(fp)}원</small>`:''}</span>${fixedBtn(q,'구매하기')}</span>`}).join('')}</span>`}
 function presetState(p){const r=parseCode(p.code);return r&&!r.err?r.st:null}
 function withState(st,fn){const keep=structuredClone(S),kc=camS;Object.assign(S,structuredClone(st));S.step='code';camS={...CAM0};setCam();EXPORTING=true;let out;try{out=fn()}finally{EXPORTING=false;Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,keep);camS=kc;setCam()}return out}
 function presetCard(p,k){const st=presetState(p);if(!st)return'';if(!PRE_THUMB[p.code])PRE_THUMB[p.code]=withState(st,()=>({svg:drawView(VIEWS[1],true).replaceAll('vw-iso-px-','pre'+k+'-px-'),price:total()}));const t=PRE_THUMB[p.code],sw=st.sw.every(x=>x===st.sw[0])?swName(st.sw[0])+' 통일':'축 혼합';
@@ -1028,13 +1034,13 @@ function playSw(id){if(audio){audio.pause();audio=null}if(playing===id){playing=
 function markPlay(){document.querySelectorAll('[data-play]').forEach(b=>b.classList.toggle('on',b.dataset.play===playing))}
 // order 가 참이면 [주문하기] 버튼에서 온 것: 안내를 확인하면 코드를 복사하고 스마트스토어 상품 페이지를 열어요
 let noticeOrder=false;
-let fixedK=-1;
+let fixedK=-1,noticeFixed='';
 function openFixed(k){const p=PRESETS[k],st=p&&presetState(p);if(!st)return;fixedK=k;const fp=fixedPrice(st.kind,p),url=fixedUrl(p),cp=PRE_THUMB[p.code]?PRE_THUMB[p.code].price:0;
   $('#fixed-t').textContent='「'+p.name+'」 고정제품';
   $('#fixed-body').innerHTML=`<span class="pre-img">${PRE_THUMB[p.code]?PRE_THUMB[p.code].svg.replaceAll('pre'+k+'-px-','fx-px-'):''}</span><p>이 추천 디자인은 <b>크리스마스 고정제품</b>으로 판매해요.${fp?` 커스텀으로 주문하면 ${won(cp)}원이지만, 고정제품은 <b class="em">${won(fp)}원</b>이에요.`:' 그대로 사시면 커스텀보다 저렴해요.'}</p>`;
   const a=$('#fixed-go');if(url){a.href=url;a.removeAttribute('aria-disabled');a.textContent='고정제품 구매하러 가기 ↗'}else{a.removeAttribute('href');a.setAttribute('aria-disabled','true');a.textContent='구매 링크 준비 중'}
   $('#fixed').hidden=false;(url?a:$('#fixed-load')).focus()}
-function openNotice(order){noticeOrder=!!order;const n=optN(),el=$('#notice-heart');if(el){el.hidden=!n;el.innerHTML=n?heartMsg():''}const fx=$('#notice-fixed');if(fx)fx.innerHTML=fixedMsg();$('#notice-ok').textContent=noticeOrder?'확인했어요 · 주문하러 가기':'확인했어요 · 주문코드 복사';$('#notice').hidden=false;$('#notice-ok').focus()}
+function openNotice(order){noticeOrder=!!order;const n=optN(),el=$('#notice-heart');if(el){el.hidden=!n;el.innerHTML=n?heartMsg():''}const fx=$('#notice-fixed');if(fx)fx.innerHTML=fixedMsg();const mp=PRESETS.find(q=>q.code===code());noticeFixed=mp&&fixedUrl(mp)||'';$('#notice-ok').textContent=noticeFixed?'고정제품 구매하러 가기 ↗':noticeOrder?'확인했어요 · 주문하러 가기':'확인했어요 · 주문코드 복사';$('#notice').hidden=false;$('#notice-ok').focus()}
 document.addEventListener('change',e=>{if(e.target.id!=='nomag')return;S.nomag=e.target.checked;render();status(S.nomag?'자석 없이 제작합니다':'자석을 넣어 제작합니다')});
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
@@ -1063,7 +1069,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.acc){const id=t.dataset.acc;S.acc[S.sel]=id===PAIR[S.btn[S.sel]]?null:id;lastPick=null;render();return}
   if(t.closest&&t.closest('[data-order]')){if(isWhiteSet()){copyOrder();window.open(BASIC_URL,'_blank','noopener')}else if(orderUrl())openNotice(true);else status('주문 페이지를 준비 중입니다. 잠시 후 다시 시도해 주세요.');return}
   if(t.id==='copy'||t.id==='drawer-copy'){openNotice();return}
-  if(t.id==='notice-ok'){$('#notice').hidden=true;copyOrder();if(noticeOrder&&orderUrl())window.open(orderUrl(),'_blank','noopener');return}
+  if(t.id==='notice-ok'){$('#notice').hidden=true;if(noticeFixed){window.open(noticeFixed,'_blank','noopener');return}copyOrder();if(noticeOrder&&orderUrl())window.open(orderUrl(),'_blank','noopener');return}
   if(t.dataset.copycode){copyText(t.dataset.copycode);return}
   if(t.id==='notice-cancel'){$('#notice').hidden=true;return}
   if(t.dataset.play){playSw(t.dataset.play);return}
