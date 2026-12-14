@@ -802,7 +802,7 @@ const PRESETS=[
 const PRE_THUMB={};
 // 추천 디자인 = 크리스마스 고정제품(더 저렴). 추천 화면과 주문 전 안내에 같은 안내를 보여요
 // 고정제품 가격(구 수별, 모르면 비움)과 구매 링크. 추천 디자인마다 url을 따로 줄 수도 있어요(PRESETS의 url)
-const FIXED_PRICE={'8':19900},FIXED_LINK='';
+const FIXED_PRICE={'8':19900},FIXED_LINK='https://smartstore.naver.com/se_dal/products/13949975004';
 function fixedPrice(kind,p){return(p&&p.fixed)||FIXED_PRICE[kind||S.kind]||0}
 function fixedFrom(){const v=PRESETS.map(p=>{const st=presetState(p);return st&&(st.kind||'8')===S.kind?fixedPrice(st.kind,p):null}).filter(x=>x!==null);if(!v.length||v.includes(0))return'';const m=Math.min(...v);return won(m)+'원'+(v.some(x=>x!==m)?'부터':'')}
 function fixedUrl(p){return(p&&p.url)||FIXED_LINK}
@@ -1040,7 +1040,7 @@ function openFixed(k){const p=PRESETS[k],st=p&&presetState(p);if(!st)return;fixe
   $('#fixed-body').innerHTML=`<span class="pre-img">${PRE_THUMB[p.code]?PRE_THUMB[p.code].svg.replaceAll('pre'+k+'-px-','fx-px-'):''}</span><p>이 추천 디자인은 <b>크리스마스 고정제품</b>으로 판매해요.${fp?` 커스텀으로 주문하면 ${won(cp)}원이지만, 고정제품은 <b class="em">${won(fp)}원</b>이에요.`:' 그대로 사시면 커스텀보다 저렴해요.'}</p>`;
   const a=$('#fixed-go');if(url){a.href=url;a.removeAttribute('aria-disabled');a.textContent='고정제품 구매하러 가기 ↗'}else{a.removeAttribute('href');a.setAttribute('aria-disabled','true');a.textContent='구매 링크 준비 중'}
   $('#fixed').hidden=false;(url?a:$('#fixed-load')).focus()}
-function openNotice(order){noticeOrder=!!order;const n=optN(),el=$('#notice-heart');if(el){el.hidden=!n;el.innerHTML=n?heartMsg():''}const fx=$('#notice-fixed');if(fx)fx.innerHTML=fixedMsg();const mp=PRESETS.find(q=>q.code===code());noticeFixed=mp&&fixedUrl(mp)||'';$('#notice-ok').textContent=noticeFixed?'고정제품 구매하러 가기 ↗':noticeOrder?'확인했어요 · 주문하러 가기':'확인했어요 · 주문코드 복사';$('#notice').hidden=false;$('#notice-ok').focus()}
+function openNotice(order){noticeOrder=!!order;const n=optN(),el=$('#notice-heart');if(el){el.hidden=!n;el.innerHTML=n?heartMsg():''}const fx=$('#notice-fixed');if(fx)fx.innerHTML=fixedMsg();const mp=PRESETS.find(q=>q.code===code());noticeFixed=mp&&fixedUrl(mp)||'';if(noticeFixed&&el)el.hidden=true;$('#notice-ok').textContent=noticeFixed?'고정제품 구매하러 가기 ↗':noticeOrder?'확인했어요 · 주문하러 가기':'확인했어요 · 주문코드 복사';$('#notice').hidden=false;$('#notice-ok').focus()}
 document.addEventListener('change',e=>{if(e.target.id!=='nomag')return;S.nomag=e.target.checked;render();status(S.nomag?'자석 없이 제작합니다':'자석을 넣어 제작합니다')});
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
