@@ -825,7 +825,7 @@ function miniDeco(i){const k=S.shp[i],a=C[accOf(i)].hex,l='rgba(0,0,0,.35)';let 
   if(k==='R')g=`<rect x="7" y="6" width="38" height="30" rx="7" fill="none" stroke="${a}" stroke-width="3.2"/><rect x="5.4" y="4.4" width="41.2" height="33.2" rx="8.5" fill="none" stroke="${l}" stroke-width=".7"/><rect x="8.6" y="7.6" width="34.8" height="26.8" rx="5.5" fill="none" stroke="${l}" stroke-width=".7"/>`;
   return`<svg class="deco" viewBox="0 0 52 42" aria-hidden="true">${g}</svg>`}
 function miniGrid(){return`<div class="mini${K().cols===1?' one':''}" aria-label="버튼 선택">${S.btn.map((_,i)=>{const id=dispBtn(i);return`<button type="button" aria-pressed="${S.sel===i}" data-sel="${i}" style="${swatchBg(C[id])}" aria-label="${i+1}번 버튼 ${SH[S.shp[i]].name} ${C[id].name}">${miniDeco(i)}<span class="n">${i+1}</span></button>`}).join('')}</div>`}
-function swatchGrid(scope){const cur=curColor();const L=ORDER.filter(id=>C[id]&&(!C[id].only||C[id].only===scope)&&!(scope==='body'&&C[id].nobody));
+function swatchGrid(scope){const cur=curColor();const L=ORDER.filter(id=>C[id]);   // 2026-12-15~ 본체·버튼 모두 전체 색 선택 가능
   return`<div class="swatches">${L.map(id=>{const c=C[id];return`<button type="button" class="sw" aria-pressed="${cur===id}" data-color="${id}" title="${c.name}"><i style="${swatchBg(c)}"></i>${c.name}${c.gl?'<small class="gl">광택</small>':''}</button>`}).join('')}</div>${glossNote(L)}`}
 // 무광이 아닌 색(gl) 안내: 목록에 그런 색이 있을 때만 보여요
 function glossNote(ids){const g=ids.map(id=>C[id]||C[String(id).slice(2)]).filter(c=>c&&c.gl);return g.length?`<p class="help gl-note">✦ ${g.map(c=>c.name).join('·')}${/[가-힣]$/.test(g[g.length-1].name)&&((g[g.length-1].name.charCodeAt(g[g.length-1].name.length-1)-0xAC00)%28)?'은':'는'} 무광이 아니라 약간 광이 있어요.</p>`:''}
@@ -880,7 +880,7 @@ function dec7(v,nb=8,salt=0n,CC=K7.C,x8=false){if(!(x8?is7(v.slice(1)):is7(v)))r
   const legacy=n===0n&&nb===8&&C===K7.C;   // 확인 글자 없는 예전 코드는 8구만 있어요
   if(!legacy){const M=x8?room8x(P):room7(P);if(n===0n||n>=M||n!==chk7(n0%P+salt,M))return{err:'코드 중 글자가 빠졌거나 바뀐 것 같습니다. 디자인 화면의 [주문코드 복사]로 다시 복사해 붙여 넣어 주세요'}}
   const shp=sa.map(x=>x<2?K7.SK[x]:K7.SK[2+Math.floor((x-2)/(C+1))]),ac=sa.map(x=>x<2?0:(x-2)%(C+1));
-  if(!COLORS[bd]||COLORS[bd].only||(lg&&(!COLORS[lg-1]||COLORS[lg-1].only))||bt.some(i=>!COLORS[i])||sw.some(i=>!SW[i])||ac.some(i=>i&&!COLORS[i-1])||rm>rimCode(nb,C===C16).length)return{err:'코드가 맞지 않습니다. 복사한 코드를 그대로 붙여 넣어 주세요'};
+  if(!COLORS[bd]||(lg&&!COLORS[lg-1])||bt.some(i=>!COLORS[i])||sw.some(i=>!SW[i])||ac.some(i=>i&&!COLORS[i-1])||rm>rimCode(nb,C===C16).length)return{err:'코드가 맞지 않습니다. 복사한 코드를 그대로 붙여 넣어 주세요'};
   return{st:{rim:rm?rimCode(nb,C===C16)[rm-1]:false,logo:lg?COLORS[lg-1].id:null,body:COLORS[bd].id,btn:bt.map(i=>COLORS[i].id),shp,tone:shp.map(k=>SH[k].acc?'2':'1'),acc:ac.map((i,j)=>i&&SH[shp[j]].acc?COLORS[i-1].id:null),sw:sw.map(i=>SW[i].id),nomag:nm===1},legacy}}
 function code(){return code7()}
 function codeSD(){const K=CK5,ci=id=>COLORS.findIndex(c=>c.id===id),si=id=>SW.findIndex(x=>x.id===id),hi=k=>K.h.indexOf(k==='T'?'H':k);
@@ -964,7 +964,7 @@ function renderPanel(){if(VIEW){renderViewPanel();return}let h='';const i=stepId
     <div class="logo-row rim-row"><button type="button" class="logo-sw" data-rim="0" aria-pressed="${!S.rim}" title="본체와 같은 색"><i style="${swatchBg(C[S.body])}"></i><span>기본</span></button>${rimKeysFor(S.kind).map(k=>[k,rimDef(k)]).map(([k,r])=>`<button type="button" class="logo-sw" data-rim="${k}" aria-pressed="${S.rim===k}" title="${r.name} 테두리 +${won(PRICE.RIM)}원"><i style="${r.col&&C[r.col]?swatchBg(C[r.col]):'background:'+r.hex}"></i><span>${r.name}</span></button>`).join('')}</div>${glossNote(rimKeysFor(S.kind))}</div>
     <div class="sec"><div class="sec-head"><h3>로고(SE:DAL) 색상</h3><span class="sel">${S.logo?C[S.logo].name:'본체와 같은 색'}</span></div>
     <p class="help">본체 옆면의 SE:DAL 로고 색입니다. 추가금 없음.</p>
-    <div class="logo-row"><button type="button" class="logo-sw" data-logo="0" aria-pressed="${!S.logo}" title="본체와 같은 색"><i style="${swatchBg(C[S.body])}"></i><span>본체색</span></button>${COLORS.filter(c=>!c.only&&!c.nobody).map(c=>`<button type="button" class="logo-sw" data-logo="${c.id}" aria-pressed="${S.logo===c.id}" title="${c.name}"><i style="${swatchBg(c)}"></i><span>${c.name}</span></button>`).join('')}</div>${glossNote(COLORS.filter(c=>!c.only&&!c.nobody).map(c=>c.id))}</div>`;
+    <div class="logo-row"><button type="button" class="logo-sw" data-logo="0" aria-pressed="${!S.logo}" title="본체와 같은 색"><i style="${swatchBg(C[S.body])}"></i><span>본체색</span></button>${COLORS.map(c=>`<button type="button" class="logo-sw" data-logo="${c.id}" aria-pressed="${S.logo===c.id}" title="${c.name}"><i style="${swatchBg(c)}"></i><span>${c.name}</span></button>`).join('')}</div>${glossNote(COLORS.map(c=>c.id))}</div>`;
   }else if(S.step==='shape'){
     const k=S.shp[S.sel];
     h+=`<h2 class="ptitle">버튼 모양</h2><p class="lead">버튼마다 다른 모양을 고를 수 있습니다. 번호를 누르거나 미리보기의 버튼을 눌러 선택하세요.</p>

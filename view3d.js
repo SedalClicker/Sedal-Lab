@@ -1,12 +1,12 @@
 /* 새달랩 커스텀 · 실시간 3D 미리보기 (시험판)
    기존 입체 SVG(#vw-iso) 위에 three.js 캔버스를 겹쳐 그려요. 치수·색·모양은 페이지의 M, S, C, SH, rr(), worldCap() 등을 그대로 씁니다.
    돌리기·선택은 기존 코드(camS, endDrag)를 그대로 따르고, 버튼 고르기는 window.pick3D 로 연결해요.
-   스위치 축 단계는 이름표 때문에 기존 SVG를 보여 줍니다. WebGL이 안 되면 아무것도 바꾸지 않아요. */
+   스위치 축 단계도 3D로 보여 주고, 버튼별 축 이름표는 3D 위에 겹친 SVG(swLab3d)로 그려요. WebGL이 안 되면 아무것도 바꾸지 않아요. */
 (function(){
   if(window.SEDAL_VIEW)return;
   const SRC='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
   const RF=1.7,WF=13.4;// 실물 초콜릿 버튼: 폭 19.5 중 평평한 윗면 약 13(0.67배)
-let T,renderer,scene,camera,group,ground,dirL,canvas,stage,on=false,key='',caps=[],bodies=[],texCache={},matCache={},raf=0;
+let lab=null,T,renderer,scene,camera,group,ground,dirL,canvas,stage,on=false,key='',caps=[],bodies=[],texCache={},matCache={},raf=0;
   const NBn=()=>typeof NB==='function'?NB():8;
   const P=(x,y,z)=>[x,z,-y]; // world (z up) -> three (y up)
 
@@ -17,10 +17,11 @@ let T,renderer,scene,camera,group,ground,dirL,canvas,stage,on=false,key='',caps=
   function init(){
     T=window.THREE;if(!T)return;stage=document.getElementById('stage');if(!stage)return;
     const css=document.createElement('style');
-    css.textContent='.stage canvas.gl3d{position:absolute;inset:0;width:100%;height:100%;z-index:1;cursor:grab;display:none;touch-action:pan-y}.stage.gl canvas.gl3d{display:block}.stage.grabbing canvas.gl3d{cursor:grabbing}.stage.gl #vw-iso{visibility:hidden}.stage.gl .floor{display:none}'+(typeof K==='function'?'':'.stage.gl{background:radial-gradient(ellipse 75% 70% at 50% 42%,#E8E1D7 0%,#DAD1C5 55%,#CABFB1 100%)}');
+    css.textContent='.stage canvas.gl3d{position:absolute;inset:0;width:100%;height:100%;z-index:1;cursor:grab;display:none;touch-action:pan-y}.stage.gl canvas.gl3d{display:block}.stage.grabbing canvas.gl3d{cursor:grabbing}.stage.gl #vw-iso{visibility:hidden}.stage.gl .floor{display:none}.stage svg.sw3d{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;display:none}.stage.gl svg.sw3d{display:block}'+(typeof K==='function'?'':'.stage.gl{background:radial-gradient(ellipse 75% 70% at 50% 42%,#E8E1D7 0%,#DAD1C5 55%,#CABFB1 100%)}');
     document.head.appendChild(css);
     canvas=document.createElement('canvas');canvas.className='gl3d';canvas.setAttribute('aria-label','클리커 3D 미리보기');
     stage.insertBefore(canvas,document.getElementById('vw-iso'));
+    lab=document.createElementNS('http://www.w3.org/2000/svg','svg');lab.setAttribute('class','sw3d');lab.setAttribute('aria-hidden','true');stage.insertBefore(lab,document.getElementById('vw-iso'));
     renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:false});
     renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
     renderer.outputEncoding=T.sRGBEncoding;if(typeof K!=='function'){renderer.toneMapping=T.LinearToneMapping;renderer.toneMappingExposure=0.92}renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
@@ -210,13 +211,32 @@ let T,renderer,scene,camera,group,ground,dirL,canvas,stage,on=false,key='',caps=
     const d=[-st*cp,-ct*cp,sp],tgt=P(0,0,9);camera.position.set(tgt[0]+d[0]*dist,tgt[1]+d[2]*dist,tgt[2]-d[1]*dist);camera.up.set(0,1,0);camera.lookAt(...tgt)}
 
   function update(){
-    const iso=document.getElementById('vw-iso'),want=!iso.hidden&&S.step!=='sw';
+    const iso=document.getElementById('vw-iso'),want=!iso.hidden;
     if(want!==on){on=want;stage.classList.toggle('gl',on)}
     if(!on)return;
     const k=JSON.stringify([S.body,S.btn,S.shp,S.tone,S.acc,S.rim,S.logo,S.kind,S.step==='shape',S.part==='btn'&&S.step!=='code'?S.sel:-1]);
     if(k!==key){key=k;build()}
     placeCam();paint()}
-  function paint(){if(!on||raf)return;raf=requestAnimationFrame(()=>{raf=0;renderer.render(scene,camera)})}
+  function paint(){if(!on||raf)return;raf=requestAnimationFrame(()=>{raf=0;renderer.render(scene,camera);try{swLab3d()}catch(err){console.warn('3D labels',err)}})}
+  // 스위치 축 단계: 2D 화면의 swLabels 와 같은 모양의 이름표를 3D 화면 좌표(px)로 그려요
+  function swLab3d(){if(!lab)return;if(S.step!=='sw'||typeof SWM==='undefined'){lab.innerHTML='';return}
+    const W=stage.clientWidth,H=stage.clientHeight;lab.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    // 오른쪽 돌리기 버튼(cam-pad)과 겹치지 않게 이름표 오른쪽 끝을 그 앞에서 멈춰요
+    const pd=stage.querySelector('.cam-pad'),pr0=pd&&pd.offsetParent?pd.getBoundingClientRect().left-stage.getBoundingClientRect().left-8:W,WR=Math.min(W,pr0);
+    const pr=(x,y,z)=>{const v=new T.Vector3(...P(x,y,z)).project(camera);return[(v.x+1)/2*W,(1-v.y)/2*H]};
+    const box=[];for(const x of [-M.bw/2,M.bw/2])for(const y of [-M.bl/2,M.bl/2])for(const z of [0,M.capH])box.push(pr(x,y,z));
+    const xs=box.map(p=>p[0]),fs=12,gap=fs*1.6,mx0=Math.min(...xs),mx1=Math.max(...xs),cx=(mx0+mx1)/2,L=[],R=[];
+    for(let i=0;i<NBn();i++){const[x,y]=worldCap(i),p=pr(x,y,M.capH);(p[0]<cx?L:R).push({i,p,y:p[1]})}
+    const lay=a=>{a.sort((u,v)=>u.y-v.y);for(let k=1;k<a.length;k++)if(a[k].y<a[k-1].y+gap)a[k].y=a[k-1].y+gap;const lim=H-fs*1.2;if(a.length&&a[a.length-1].y>lim){const d=a[a.length-1].y-lim;a.forEach(q=>q.y-=d)}};
+    lay(L);lay(R);
+    const tw=t=>[...t].reduce((w,ch)=>w+(/[ㄱ-힝]/.test(ch)?fs:fs*0.62),0);let g='';
+    const one=(it,left)=>{const x=SWM[S.sw[it.i]];if(!x)return;const sel=S.sel===it.i,nm=(it.i+1)+' '+x.name,Wd=tw(nm)+fs*1.1;
+      const edge=left?Math.max(mx0-fs*0.8,fs*0.6+Wd):Math.min(mx1+fs*0.8,WR-fs*0.6-Wd),col=sel?'#D95F7C':'#8E7A70',dotX=left?edge-fs*0.35:edge+fs*0.35,txtX=left?edge-fs*0.95:edge+fs*0.95;
+      g+=`<line x1="${(left?edge+fs*0.2:edge-fs*0.2).toFixed(1)}" y1="${it.y.toFixed(1)}" x2="${it.p[0].toFixed(1)}" y2="${it.p[1].toFixed(1)}" stroke="${col}" stroke-width="${sel?1.4:0.9}" ${sel?'':'stroke-dasharray="3 2.5"'}/>`
+        +`<circle cx="${it.p[0].toFixed(1)}" cy="${it.p[1].toFixed(1)}" r="2.2" fill="${col}"/>`
+        +`<circle cx="${dotX.toFixed(1)}" cy="${it.y.toFixed(1)}" r="${(fs*0.36).toFixed(1)}" fill="${x.hex}" stroke="#6E5A52" stroke-width=".6"/>`
+        +`<text x="${txtX.toFixed(1)}" y="${(it.y+fs*0.36).toFixed(1)}" font-size="${fs}" font-weight="${sel?700:500}" fill="${sel?'#D95F7C':'#3A2E2A'}" text-anchor="${left?'end':'start'}" paint-order="stroke" stroke="#FBF8F5" stroke-width="3" stroke-linejoin="round">${nm}</text>`};
+    L.forEach(it=>one(it,true));R.forEach(it=>one(it,false));lab.innerHTML=g}
   function hit(e){if(!on)return null;const r=canvas.getBoundingClientRect(),x=((e.clientX-r.left)/r.width)*2-1,y=-((e.clientY-r.top)/r.height)*2+1;
     const rc=new T.Raycaster();rc.setFromCamera({x,y},camera);const ob=[];caps.forEach(g=>g.traverse(o=>{if(o.isMesh)ob.push(o)}));bodies.forEach(o=>ob.push(o));
     const h=rc.intersectObjects(ob,false)[0];if(!h)return null;let o=h.object;while(o&&o.userData.i==null&&o.parent)o=o.parent;return o&&o.userData.i!=null?{i:o.userData.i}:'body'}
