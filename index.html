@@ -164,6 +164,8 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
 .sw[aria-pressed="true"] i::after{content:"";position:absolute;right:-7px;top:-7px;width:20px;height:20px;border-radius:50%;background:var(--check);border:2px solid var(--bg);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-size:12px;background-position:center;background-repeat:no-repeat}
 .mini-wrap{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
 .mini{display:grid;grid-template-columns:repeat(2,56px);gap:6px;padding:8px;border-radius:6px;background:var(--sunken)}
+.mini.one{grid-template-columns:56px}
+.kind-cards .card .ico{width:44px;height:52px}
 .mini button{position:relative;width:56px;height:46px;border-radius:7px;border:2px solid transparent;cursor:pointer;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12);padding:0}
 .mini button[aria-pressed="true"]{border-color:var(--ink)}
 .mini button .deco{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -362,7 +364,7 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
 <body>
 <div class="app">
   <header class="topbar">
-    <div class="brand"><span class="wordmark">SE:DAL</span><span class="div"></span><span class="model">초콜릿 클리커<small>8구 · 마그넷 키링</small></span></div>
+    <div class="brand"><span class="wordmark">SE:DAL</span><span class="div"></span><span class="model">초콜릿 클리커<small><span id="kind-short">8구</span> · 마그넷 키링</small></span></div>
     <div class="topbar-actions">
       <button class="btn" id="reset" type="button">처음부터</button>
       <button class="btn" id="verify-open" type="button">코드 확인</button>
@@ -371,7 +373,7 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
   </header>
 
   <nav class="steps" aria-label="진행 단계">
-    <div class="step"><span class="num">01</span><span class="name">제품 선택</span><span class="val">8구 초콜릿 클리커</span></div>
+    <div class="step"><span class="num">01</span><span class="name">제품 선택</span><span class="val" id="kind-val">8구 초콜릿 클리커</span></div>
     <div class="step on"><span class="num">02</span><span class="name">내 클리커 만들기</span>
       <ol class="substeps" id="substeps"></ol>
     </div>
@@ -380,7 +382,7 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
   <main class="main">
     <section class="stage-col">
       <div class="stage-head">
-        <div><h1>초콜릿 클리커 <span>- 커스텀</span></h1><p class="sub">새달랩 마그넷 초콜릿 클리커 키링 · 누름 버튼 8개 · 바닥 자석</p></div>
+        <div><h1>초콜릿 클리커 <span>- 커스텀</span></h1><p class="sub">새달랩 마그넷 초콜릿 클리커 키링 · 누름 버튼 <span id="kind-n">8</span>개 · 바닥 자석</p></div>
         <div class="price"><span class="lbl">총 금액</span><strong><span id="price-total">18,900</span> <small>원</small></strong><em id="price-note">기본가 · 옵션 추가금 없음</em></div>
       </div>
       <div class="stage" id="stage">
@@ -458,7 +460,7 @@ const COLORS=[
 ];
 const PARTS=[
   {k:'body',name:'본체',desc:'받침, 테두리, 버튼 사이 채움 면과 고리까지 한 색'},
-  {k:'btn',name:'버튼',desc:'2열 4행 누름 버튼 8개를 하나씩 선택'}
+  {k:'btn',name:'버튼',desc:'누름 버튼을 하나씩 선택'}
 ];
 const C=Object.fromEntries(COLORS.map(c=>[c.id,c]));
 const SHAPES=[{k:'B',name:'기본형',desc:'네모+테두리',acc:false},{k:'P',name:'무지형',desc:'무지',acc:false},{k:'H',name:'하트형',desc:'하트 · 투톤',acc:'테두리·하트',price:500},{k:'S',name:'별형',desc:'별 · 투톤',acc:'테두리·별',price:500},{k:'R',name:'링형',desc:'테두리만 · 투톤',acc:'테두리',price:300}];
@@ -485,9 +487,17 @@ function swName(id){const n=SWM[id].name;return n.endsWith('축')?n:n+'축'}
 const SWM=Object.fromEntries(SW.map(x=>[x.id,x]));const SW_DEF='y2',SW_START='sl';
 const RIMS={ch:{name:'초코',hex:'#6E5A48',col:'wd'},pk:{name:'핑크',hex:'#EAA6C8',col:'sk'},iv:{name:'화이트',hex:'#F5F2EA',col:'iv'}};const RIMKEYS=Object.keys(RIMS);
 function rimOf(){return S.rim?RIMS[S.rim]||RIMS.ch:null}
-const EXAMPLE={rim:false,nomag:false,logo:null,body:'iv',btn:Array(8).fill('iv'),shp:Array(8).fill('B'),tone:Array(8).fill('2'),acc:Array(8).fill(null),sw:Array(8).fill(SW_START),part:'body',sel:0,step:'body',view:'iso'};
+// 제품 종류: 8구(2×4) · 4구 정사각(2×2) · 4구 세로(1×4). 4구 가격(base)·테두리 추가금(rim)·스마트스토어 상품 주소(url)는 여기만 바꾸면 돼요. (8구 주소는 아래 ORDER_URL)
+// mark 는 4구 주문 코드에서 '사' 바로 뒤에 붙는 종류 표시예요(8구는 없음). 바꾸면 이미 나간 코드가 안 읽히니 바꾸지 말 것. index.html·check.html 두 파일을 같이 바꿉니다.
+const KINDS={'8':{n:8,cols:2,rows:4,name:'8구',full:'8구 초콜릿 클리커',lay:'2×4',base:18900,rim:2000,zoom:1,mark:''},
+  q:{n:4,cols:2,rows:2,logo:'y',name:'4구 정사각',full:'4구 정사각 초콜릿 클리커',lay:'2×2',base:8900,rim:1000,zoom:.82,mark:'+',url:''},
+  v:{n:4,cols:1,rows:4,name:'4구 세로',full:'4구 세로 초콜릿 클리커',lay:'1×4',base:8900,rim:1000,zoom:1,mark:'=',url:''}};
+function K(){return KINDS[S.kind]||KINDS['8']}
+function NB(){return K().n}
+function mkExample(kind){const k=KINDS[kind]?kind:'8',n=KINDS[k].n;return{kind:k,rim:false,nomag:false,logo:null,body:'iv',btn:Array(n).fill('iv'),shp:Array(n).fill('B'),tone:Array(n).fill('2'),acc:Array(n).fill(null),sw:Array(n).fill(SW_START),part:'body',sel:0,step:'kind',view:'iso'}}
+const EXAMPLE=mkExample('8');
 let S=load()||structuredClone(EXAMPLE);
-function load(){try{const v=JSON.parse(localStorage.getItem('sedal-choco-v3')||'null');if(v&&v.btn&&v.btn.length===8&&v.btn.every(x=>C[x])&&C[v.body]){if(v.shp)v.shp=v.shp.map(x=>x==='R'?'B':x);if(!(v.shp&&v.shp.length===8&&v.shp.every(x=>SH[x])))v.shp=Array(8).fill(SH[v.shape]?v.shape:'B');delete v.shape;if(!(v.tone&&v.tone.length===8&&v.tone.every(x=>x==='1'||x==='2')))v.tone=v.btn.map((b,i)=>v.acc&&v.acc[i]===b?'1':'2');delete v.acc;delete v.layer;v.tone=v.shp.map(k=>SH[k].acc?'2':'1');if(!(v.acc&&v.acc.length===8))v.acc=Array(8).fill(null);v.acc=v.acc.map(x=>C[x]&&!C[x].nobodyAcc?x:null);v.rim=v.rim===true?'ch':(RIMS[v.rim]?v.rim:false);if(!(v.logo&&C[v.logo]))v.logo=null;v.nomag=v.nomag===true;if(v.sw)v.sw=v.sw.map(x=>x==='rw'?'lp':x);if(!(v.sw&&v.sw.length===8&&v.sw.every(x=>SWM[x])))v.sw=Array(8).fill(SW_START);return v}}catch(e){}return null}
+function load(){try{const v=JSON.parse(localStorage.getItem('sedal-choco-v3')||'null');if(v&&!KINDS[v.kind])v.kind='8';const n=v?KINDS[v.kind].n:8;if(v&&v.btn&&v.btn.length===n&&v.btn.every(x=>C[x])&&C[v.body]){if(v.shp)v.shp=v.shp.map(x=>x==='R'?'B':x);if(!(v.shp&&v.shp.length===n&&v.shp.every(x=>SH[x])))v.shp=Array(n).fill(SH[v.shape]?v.shape:'B');delete v.shape;if(!(v.tone&&v.tone.length===n&&v.tone.every(x=>x==='1'||x==='2')))v.tone=v.btn.map((b,i)=>v.acc&&v.acc[i]===b?'1':'2');delete v.acc;delete v.layer;v.tone=v.shp.map(k=>SH[k].acc?'2':'1');if(!(v.acc&&v.acc.length===n))v.acc=Array(n).fill(null);v.acc=v.acc.map(x=>C[x]&&!C[x].nobodyAcc?x:null);v.rim=v.rim===true?'ch':(RIMS[v.rim]?v.rim:false);if(!(v.logo&&C[v.logo]))v.logo=null;v.nomag=v.nomag===true;if(v.sw)v.sw=v.sw.map(x=>x==='rw'?'lp':x);if(!(v.sw&&v.sw.length===n&&v.sw.every(x=>SWM[x])))v.sw=Array(n).fill(SW_START);return v}}catch(e){}return null}
 function save(){try{localStorage.setItem('sedal-choco-v3',JSON.stringify(S))}catch(e){}}
 function rgb(h){const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]}
 function mix(hex,amt){const[r,g,b]=rgb(hex),t=amt<0?0:255,p=Math.abs(amt);return'#'+[r,g,b].map(v=>Math.round(v+(t-v)*p).toString(16).padStart(2,'0')).join('')}
@@ -520,7 +530,9 @@ function hull(P){P=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=
 function cam(th,ph){const ct=Math.cos(th),st=Math.sin(th),sp=Math.sin(ph),cp=Math.cos(ph);
   return{pr:([x,y,z])=>{const x1=x*ct-y*st,y1=x*st+y*ct;return[x1,-(y1*sp+z*cp)]},dp:([x,y,z])=>{const y1=x*st+y*ct;return y1*cp-z*sp}}}
 const VIEWS=[{id:'vw-top',cam:cam(0,Math.PI/2),taper:false},{id:'vw-iso',cam:cam(-58*Math.PI/180,38*Math.PI/180),taper:true}];
-function capCenters(){const c=[];for(let r=0;r<4;r++)for(let k=0;k<2;k++)c.push([(k?1:-1)*M.capP/2,((r-1.5)*M.capP)]);return c}
+// 본체 크기는 종류에 따라 정해요: 버튼 간격 × 줄 수 + 가장자리 여유 (8구 44×82 그대로)
+function setM(){const k=K();M.bw=k.cols*M.capP+7.1;M.bl=k.rows*M.capP+(k.rows===4?8.2:7.1)}
+function capCenters(){setM();const k=K(),c=[];for(let r=0;r<k.rows;r++)for(let q=0;q<k.cols;q++)c.push([(q-(k.cols-1)/2)*M.capP,(r-(k.rows-1)/2)*M.capP]);return c}
 // top-image y goes down: row 0 at top => world y positive (far). convert:
 function worldCap(i){const[x,y]=capCenters()[i];return[x,-y]}
 function fillOf(id){return C[id].dots?`url(#px-${id})`:C[id].hex}
@@ -536,16 +548,17 @@ function patterns(){let d='';COLORS.forEach((c,ci)=>{if(!c.dots)return;let s='';
 // 바깥 벽 → 45° 경사(실물 폭 1.39) → 평평한 윗면(2.31) → 둥근 안쪽 모서리 → 안쪽 벽. 오프셋은 바깥 가장자리에서 안쪽으로 잰 mm
 function rimRings(top){const r=(o,z)=>rr(0,0,M.bw-2*o,M.bl-2*o,Math.max(0.5,M.br-o),z),zt=top+1.6,zm=zt-1.11;return{zt,FoB:r(0,top-0.3),FoM:r(0,zm),FoT:r(1.11,zt),FiT:r(2.96,zt),FiR:r(3.12,zt-0.3),FiB:r(2.84,top-0.5),FiL:r(2.51,zt)}}
 function drawView(v,forExport){
-  const host=document.getElementById(v.id);const b=S.body,bf=fillOf(b),bs=strokeOf(b),LW=0.32;
+  setM();const host=document.getElementById(v.id);const b=S.body,bf=fillOf(b),bs=strokeOf(b),LW=0.32;
   const top=M.bh;let o='';
   // segments of a ring that face the camera (used to draw the near rim after the buttons so it hides their bases)
   const nearSeg=(R)=>{const N=R.length,out=[];for(let i=0;i<N;i++){const p=R[i],q=R[(i+1)%N];let nx=q[1]-p[1],ny=-(q[0]-p[0]);const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;if(nx*mx+ny*my<0){nx=-nx;ny=-ny}const L=Math.hypot(nx,ny)||1;
     out.push(v.cam.dp([mx+nx/L,my+ny/L,p[2]])<v.cam.dp([mx,my,p[2]]))}return out};
   // loop (behind body)
-  const lc=[M.bw/2-M.br+(M.br+1.3)*0.7071,M.bl/2-M.br+(M.br+1.3)*0.7071];
-  const Lz=top-0.6;const Lo=ring(lc[0],lc[1],3.1,Lz),Li=ring(lc[0],lc[1],1.5,Lz);
-  const Lo2=ring(lc[0],lc[1],3.1,Lz-2.4);
-  const loopSvg=`<g data-part="body">`+hullPoly(v,Lo,Lo2,bf,bs,LW)+`<path d="M${pts(v,Lo).replace(/ /g,' L')} Z M${pts(v,Li).replace(/ /g,' L')} Z" fill="${bf}" fill-rule="evenodd" stroke="${bs}" stroke-width="${LW}"/></g>`;
+  // 4구는 본체 밖으로 나온 고리가 없어요(고리가 본체 안쪽에 있음). 8구만 모서리 밖에 고리를 그려요.
+  const IN4=NB()===4,lc=[M.bw/2-M.br+(M.br+1.3)*0.7071,M.bl/2-M.br+(M.br+1.3)*0.7071];
+  const Lz=top-0.6;const Lo=IN4?[]:ring(lc[0],lc[1],3.1,Lz),Li=IN4?[]:ring(lc[0],lc[1],1.5,Lz);
+  const Lo2=IN4?[]:ring(lc[0],lc[1],3.1,Lz-2.4);
+  const loopSvg=IN4?'':`<g data-part="body">`+hullPoly(v,Lo,Lo2,bf,bs,LW)+`<path d="M${pts(v,Lo).replace(/ /g,' L')} Z M${pts(v,Li).replace(/ /g,' L')} Z" fill="${bf}" fill-rule="evenodd" stroke="${bs}" stroke-width="${LW}"/></g>`;
   // the loop hangs off the top-right corner: behind the body when that corner faces away, in front when it faces the camera
   const loopFront=v.taper&&v.cam.dp([lc[0],lc[1],Lz])<v.cam.dp([M.bw/2-M.br,M.bl/2-M.br,Lz]);
   if(!loopFront)o+=loopSvg;
@@ -560,8 +573,9 @@ function drawView(v,forExport){
     for(let k=1;k<=N;k++){const i=(st+k)%N;if(vis[i]||vis[(i-1+N)%N])seg.push(R[i]);else if(seg.length){segs.push(seg);seg=[]}}if(seg.length)segs.push(seg);
     for(const s of segs)if(s.length>1)o+=`<polyline points="${pts(v,s)}" fill="none" stroke="${bs}" stroke-width="${LW*0.6}" opacity=".45"/>`}
   // SE:DAL logo plate on the long side wall away from the loop (x = -bw/2), at the loop end; drawn only when that wall faces the camera
-  {const xw=-M.bw/2,yc=20,zc=10.9,Lw=17,Lh=4.6;const facing=v.cam.dp([xw-1,yc,zc])<v.cam.dp([xw,yc,zc]);
-    if(facing&&v.taper){const lcol=S.logo?C[S.logo].hex:bs,P=(u,w)=>[xw-0.02,yc-u,zc+w];
+  {const LY=K().logo==='y',xw=-M.bw/2,yw=-M.bl/2,yc=M.bl/2-21,zc=10.9,Lw=17,Lh=4.6;   // 4구 정사각은 로고가 아래쪽 옆면(y = -bl/2) 가운데에 있어요
+    const facing=LY?v.cam.dp([0,yw-1,zc])<v.cam.dp([0,yw,zc]):v.cam.dp([xw-1,yc,zc])<v.cam.dp([xw,yc,zc]);
+    if(facing&&v.taper){const lcol=S.logo?C[S.logo].hex:bs,P=LY?(u,w)=>[u,yw-0.02,zc+w]:(u,w)=>[xw-0.02,yc-u,zc+w];
       const o0=v.cam.pr(P(0,0)),ou=v.cam.pr(P(1,0)),ow=v.cam.pr(P(0,1));const a=ou[0]-o0[0],b=ou[1]-o0[1],cc=-(ow[0]-o0[0]),d=-(ow[1]-o0[1]);
       const rect=[P(-Lw/2,-Lh/2),P(Lw/2,-Lh/2),P(Lw/2,Lh/2),P(-Lw/2,Lh/2)];
       const LF=S.logo?lcol:bf,TM=`transform="matrix(${a.toFixed(4)} ${b.toFixed(4)} ${cc.toFixed(4)} ${d.toFixed(4)} ${o0[0].toFixed(3)} ${o0[1].toFixed(3)})"`,
@@ -571,6 +585,12 @@ function drawView(v,forExport){
       o+=poly(v,rect,LF,'#000',0.3,'stroke-opacity=".28"')
         +poly(v,fr(0.09,-0.11),'none','#000',0.42,'stroke-opacity=".32"')+poly(v,fr(-0.07,0.07),'none','#fff',0.42,'stroke-opacity=".5"')+poly(v,fr(0,0),'none',LF,0.42)
         +TX(0.11,0.13,'#000','.34')+TX(-0.08,-0.08,'#fff','.55')+TX(0,0,LF)}}
+  // 4구: 고리 대신 본체 모서리를 가로지르는 끈 구멍. 모서리 둥근 면 양쪽에 구멍 입구가 보여요(그 면이 카메라를 향할 때만)
+  if(IN4&&v.taper){const ax=M.bw/2-M.br,ay=M.bl/2-M.br,hz=10.4,hr=1.15,hc=mix(C[b].hex,lum(C[b].hex)<90?0.3:-0.5);
+    for(const dg of [18,72]){const a=dg*Math.PI/180,n=[Math.cos(a),Math.sin(a)],c0=[ax+M.br*n[0],ay+M.br*n[1],hz];
+      if(!(v.cam.dp([c0[0]+n[0],c0[1]+n[1],hz])<v.cam.dp(c0)))continue;
+      const E=[];for(let k=0;k<24;k++){const t=k/24*2*Math.PI,u=hr*Math.cos(t),w2=hr*Math.sin(t);E.push([c0[0]+0.03*n[0]-n[1]*u,c0[1]+0.03*n[1]+n[0]*u,hz+w2])}
+      o+=poly(v,E,hc,bs,LW*0.8)}}
   // rounded lip: crest ring slightly inset, inner edge drops into the recess
   const Ct=rr(0,0,M.bw-1.4,M.bl-1.4,M.br-0.7,top),Oi=rr(0,0,M.bw-2*M.rim,M.bl-2*M.rim,M.br-M.rim,top-0.5);
   const lipBand=`<path d="M${pts(v,Ct).replace(/ /g,' L')} Z M${pts(v,Oi).replace(/ /g,' L')} Z" fill="${bf}" fill-rule="evenodd" stroke="${bs}" stroke-width="${LW}"/>`;
@@ -581,9 +601,9 @@ function drawView(v,forExport){
   const pocket=i=>{const[x,y]=worldCap(i);return rr(x,y,M.capW+2*M.gap,M.capW+2*M.gap,M.capR+M.gap,fz)};
   o+=`<clipPath id="${cid}"><polygon points="${pts(v,Oi)}"/></clipPath><g clip-path="url(#${cid})">`;
   o+=hullPoly(v,Oi,rr(0,0,M.bw-2*M.rim,M.bl-2*M.rim,M.br-M.rim,fz),bf,bs,LW*0.6);
-  let pd=`M${pts(v,Oi).replace(/ /g,' L')} Z`;for(let i=0;i<8;i++)pd+=` M${pts(v,pocket(i)).replace(/ /g,' L')} Z`;
+  let pd=`M${pts(v,Oi).replace(/ /g,' L')} Z`;for(let i=0;i<NB();i++)pd+=` M${pts(v,pocket(i)).replace(/ /g,' L')} Z`;
   o+=`<path d="${pd}" fill="${bf}" fill-rule="evenodd" stroke="${bs}" stroke-width="${LW*0.7}"/>`;
-  for(let i=0;i<8;i++){const[x,y]=worldCap(i);o+=band(v,pocket(i),rr(x,y,M.capW,M.capW,M.capR,fz-0.4),bs,'none',0).replace('fill-rule','opacity=".55" fill-rule')}
+  for(let i=0;i<NB();i++){const[x,y]=worldCap(i);o+=band(v,pocket(i),rr(x,y,M.capW,M.capW,M.capR,fz-0.4),bs,'none',0).replace('fill-rule','opacity=".55" fill-rule')}
   o+=`</g></g>`;
   // optional chocolate rim: a raised frame sitting on the lip, inner edge flush with the recess
   let RF=null;
@@ -593,7 +613,7 @@ function drawView(v,forExport){
     if(v.taper){const vis=nearSeg(R.FiT),N=R.FiT.length;for(let i=0;i<N;i++){if(vis[i])continue;const j=(i+1)%N;f+=poly(v,[R.FiB[i],R.FiB[j],R.FiR[j],R.FiR[i]],RF.inner,RF.inner,LW*0.4)+poly(v,[R.FiR[i],R.FiR[j],R.FiT[j],R.FiT[i]],RF.side,RF.side,LW*0.4)}}
     f+=band(v,R.FoM,R.FoT,RF.slope,rs,LW)+band(v,R.FoT,R.FiT,rf,rs,LW)+`</g>`;o+=f}
   // caps sorted far->near
-  const idx=[0,1,2,3,4,5,6,7].sort((a,b2)=>v.cam.dp([...worldCap(b2),0])-v.cam.dp([...worldCap(a),0]));
+  const idx=S.btn.map((_,i)=>i).sort((a,b2)=>v.cam.dp([...worldCap(b2),0])-v.cam.dp([...worldCap(a),0]));
   const up=[];let selTop='';const SELST=window.SELSTYLE||'lift',anySel=false; // 2026-11-06 나머지 버튼 흐림 효과 삭제(선택 버튼은 빨간 테두리로만 표시). 이전 규칙:  // 스위치 축 단계(버튼 색 확인)와 마지막 주문 코드 단계(완성 모습)에서는 나머지 버튼을 흐리게 하지 않아요
   const SELC='#D6432F',selOut=(A,B)=>hullPoly(v,A,B,'none',SELC,1.1);
   const frost=(A,B)=>hullPoly(v,A,B,`rgba(255,255,255,${SELST==='spot'?0.62:0.5})`,'none',0);
@@ -636,7 +656,7 @@ function drawView(v,forExport){
   const all=[...Bt,...Bb,...Lo,...Lo2,...capCenters().map((_,i)=>[...worldCap(i),M.capH+M.sqH])].map(p=>v.cam.pr(p));
   let xs=all.map(p=>p[0]),ys=all.map(p=>p[1]),pad=2.5,x0=Math.min(...xs)-pad,y0=Math.min(...ys)-pad,w=Math.max(...xs)-x0+pad,h=Math.max(...ys)-y0+pad;
   const swLab=!forExport&&S.step==='sw';
-  if(v.taper){const c=v.cam.pr([0,0,11]);w=114;h=84;x0=c[0]-w/2;y0=c[1]-h/2}
+  if(v.taper){const c=v.cam.pr([0,0,11]);w=114*K().zoom;h=84*K().zoom;x0=c[0]-w/2;y0=c[1]-h/2}
   v.vb=[x0,y0,w,h];
   host.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0.toFixed(2)} ${y0.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}" role="img" aria-label="초콜릿 클리커 미리보기">${(patterns()+o).replaceAll('id="px-','id="'+v.id+'-px-').replaceAll('url(#px-','url(#'+v.id+'-px-')}</svg>`;
   const out=host.innerHTML;
@@ -658,7 +678,7 @@ function swLabels(v,host,xs){const svg=host.querySelector('svg'),stage=host.clos
   const m=svg.getScreenCTM();if(!m||!m.a)return;const sr=stage.getBoundingClientRect(),pxu=m.a;
   const toU=(px,py)=>[(px-m.e)/m.a,(py-m.f)/m.d];const[vx0,vy0]=toU(sr.left,sr.top),[vx1,vy1]=toU(sr.right,sr.bottom);
   const fs=12/pxu,gap=fs*1.6,mx0=Math.min(...xs),mx1=Math.max(...xs),cx=(mx0+mx1)/2,L=[],R=[];
-  for(let i=0;i<8;i++){const p=v.cam.pr([...worldCap(i),M.capH]);(p[0]<cx?L:R).push({i,p,y:p[1]})}
+  for(let i=0;i<NB();i++){const p=v.cam.pr([...worldCap(i),M.capH]);(p[0]<cx?L:R).push({i,p,y:p[1]})}
   const lay=arr=>{arr.sort((a,b)=>a.y-b.y);for(let k=1;k<arr.length;k++)if(arr[k].y<arr[k-1].y+gap)arr[k].y=arr[k-1].y+gap;
     const lim=vy1-fs*1.2;if(arr.length&&arr[arr.length-1].y>lim){const d=arr[arr.length-1].y-lim;arr.forEach(a=>a.y-=d)}};
   lay(L);lay(R);
@@ -684,8 +704,9 @@ function ringN(){return S.shp.filter(k=>k==='R').length}
 function optSum(){return S.shp.reduce((a,k,i)=>a+(S.tone[i]==='2'?optPrice(k):0),0)}
 function optN(){return heartN()+starN()+ringN()+(S.rim?1:0)}
 function heartMsg(){const n=heartN(),p=[];if(n)p.push(`<b>하트버튼 옵션 ${n}개</b>`);if(starN())p.push(`<b>별버튼 옵션 ${starN()}개</b>`);if(ringN())p.push(`<b>링버튼 옵션 ${ringN()}개</b>`);if(S.rim)p.push(`<b>${rimOf().name} 테두리 옵션 1개</b>`);return `네이버 스마트스토어 주문 시 ${p.join(', ')}를 추가해 주셔야 합니다.`}
-const STEPS=[{k:'body',name:'본체 색상'},{k:'shape',name:'버튼 모양'},{k:'btn',name:'버튼 색상'},{k:'sw',name:'스위치 축'},{k:'code',name:'주문 코드'}];
-const PRICE={base:18900,SET:16900,T:500,RIM:2000,SOLO:{B:500,P:500,H:1000,S:1000,R:800}};
+const STEPS=[{k:'kind',name:'클리커 종류'},{k:'body',name:'본체 색상'},{k:'shape',name:'버튼 모양'},{k:'btn',name:'버튼 색상'},{k:'sw',name:'스위치 축'},{k:'code',name:'주문 코드'}];
+const PRICE={get base(){return K().base},SET:16900,T:500,get RIM(){return K().rim},   // 종류별 기본가·테두리 추가금은 위 KINDS 에 있어요
+  SOLO:{B:500,P:500,H:1000,S:1000,R:800}};
 // 개별판매가: 기본·무지 버튼 500, 링 투톤 800, 하트·별 투톤 1,000. 단색 세트(기본 상품)+개별 옵션 합이 커스텀가보다 싸면 기본 주문으로 안내.
 function soloSum(){return S.shp.reduce((a,k,i)=>a+(SH[k].acc&&S.tone[i]==='2'?PRICE.SOLO[k]:0),0)}
 function customPrice(){return PRICE.base+optSum()+(S.rim?PRICE.RIM:0)}
@@ -694,7 +715,8 @@ function altCheaper(){return isSet()&&altPrice()<customPrice()}
 // 단색 세트: 본체·버튼 8개·로고가 모두 같은 색 + 스위치 축 8개 통일 + 버튼 모양 통일(기본형 또는 무지형) + 유료 옵션(테두리·하트·별) 없음 → 기본 판매 제품과 같아 기본가 할인
 // 투톤 상단색을 추천 색이 아닌 색으로 바꾼 버튼이 있으면 기본 상품 개별 옵션으로 고를 수 없어 커스텀으로 주문해요
 const BASE_BODY=['sy','ww','cc','lv','ml','st','wd','sd','iv'];// 기본 상품(스마트스토어)에서 고를 수 있는 본체 색
-function isSet(){const b=S.body,free=S.shp.filter(k=>!SH[k].acc);return BASE_BODY.includes(b)&&S.btn.every(x=>x===b)&&(!S.logo||S.logo===b)&&S.sw.every(x=>x===S.sw[0])&&free.every(x=>x===free[0])&&S.shp.every((k,i)=>!SH[k].acc||!(S.acc||[])[i]||S.acc[i]===PAIR[S.btn[i]])}
+function isSet(){if(S.kind!=='8')return false;   // 기본 상품(단색 세트)은 8구만 있어요
+  const b=S.body,free=S.shp.filter(k=>!SH[k].acc);return BASE_BODY.includes(b)&&S.btn.every(x=>x===b)&&(!S.logo||S.logo===b)&&S.sw.every(x=>x===S.sw[0])&&free.every(x=>x===free[0])&&S.shp.every((k,i)=>!SH[k].acc||!(S.acc||[])[i]||S.acc[i]===PAIR[S.btn[i]])}
 function nomagNote(){return S.nomag?`<br><b>자석 기능 빼기</b>는 추가금 없이 <b>판매자 요청사항</b>란에 <b>"자석 없이 제작"</b>이라고 적어 주시면 됩니다.`:''}
 // 마지막 단계에 항상 보이는 추가상품 목록 (스마트스토어 추가상품 이름 그대로)
 const RIM_STORE={ch:'초콜릿',pk:'핑크',iv:'화이트'};
@@ -709,6 +731,7 @@ const BASIC_URL='https://smartstore.naver.com/se_dal/products/13694270091';
 // 커스텀 클리커 상품 주소: 상품 등록 후 아래 따옴표 안에 넣으면 [주문하기] 버튼이 연결됩니다.
 function orderLabel(){return altCheaper()?`기본 상품으로 주문하기 · ${won(altPrice())}원`:'코드 복사하고 스마트스토어에서 주문하기'}
 const ORDER_URL='https://smartstore.naver.com/se_dal/products/13826634945';
+function orderUrl(){return S.kind==='8'?ORDER_URL:K().url}   // 4구 상품 주소는 위 KINDS 의 url 에 있어요
 let setRevealed=false;function setOn(){return altCheaper()&&(setRevealed||!!window.SEDAL_VIEW)}
 function basePrice(){return setOn()?PRICE.SET:PRICE.base}
 function twoCount(){return S.btn.filter((_,i)=>hasAcc(i)&&S.tone[i]==='2').length}
@@ -716,7 +739,7 @@ function total(){return setOn()?altPrice():customPrice()}
 function breakdown(){const h=heartN(),s=starN(),r=ringN(),p=k=>setOn()?PRICE.SOLO[k]:SH[k].price;return `${setOn()?'기본 상품 '+won(PRICE.SET):'기본 '+won(PRICE.base)}원${h?` + 하트(투톤) 버튼 ${h}개 × ${won(p('H'))}원`:''}${s?` + 별(투톤) 버튼 ${s}개 × ${won(p('S'))}원`:''}${r?` + 링(투톤) 버튼 ${r}개 × ${won(p('R'))}원`:''}${S.rim?` + ${rimOf().name} 테두리 ${won(PRICE.RIM)}원`:''}`}
 function won(n){return n.toLocaleString('ko-KR')}
 function optPrice(k){return SH[k].price||0}
-function normTone(){S.tone=S.shp.map(k=>SH[k].acc?'2':'1');if(!S.acc||S.acc.length!==8)S.acc=Array(8).fill(null);S.acc=S.acc.map(x=>x&&C[x]?x:null)}
+function normTone(){if(!KINDS[S.kind])S.kind='8';if(!(S.sel>=0&&S.sel<NB()))S.sel=0;S.tone=S.shp.map(k=>SH[k].acc?'2':'1');if(!S.acc||S.acc.length!==NB())S.acc=Array(NB()).fill(null);S.acc=S.acc.map(x=>x&&C[x]?x:null)}
 function heartD(cx,cy,w){return'M'+heart(0,0,w,0,48).map(p=>(cx+p[0]).toFixed(2)+' '+(cy-p[1]).toFixed(2)).join(' L')+' Z'}
 // 추천 디자인: 사장님이 고른 주문 코드 + 이름 + 한 줄 설명. 비어 있으면 표시 안 함. tag는 'NEW'·'BEST' 등(선택)
 const PRESETS=[
@@ -729,13 +752,14 @@ function presetState(p){const r=parseCode(p.code);return r&&!r.err?r.st:null}
 function withState(st,fn){const keep=structuredClone(S),kc=camS;Object.assign(S,structuredClone(st));S.step='code';camS={...CAM0};setCam();EXPORTING=true;let out;try{out=fn()}finally{EXPORTING=false;Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,keep);camS=kc;setCam()}return out}
 function presetCard(p,k){const st=presetState(p);if(!st)return'';if(!PRE_THUMB[p.code])PRE_THUMB[p.code]=withState(st,()=>({svg:drawView(VIEWS[1],true).replaceAll('vw-iso-px-','pre'+k+'-px-'),price:total()}));const t=PRE_THUMB[p.code];
   return`<button type="button" class="pre-card" data-preset="${k}">${p.tag?`<span class="pre-tag">${p.tag}</span>`:''}<span class="pre-img">${t.svg}</span><b>${p.name}</b>${p.desc?`<small>${p.desc}</small>`:''}<em>${won(t.price)}원</em></button>`}
-function presetsHTML(){if(!PRESETS.length||VIEW)return'';const n0=Object.keys(PRE_THUMB).length,cards=PRESETS.map(presetCard).join('');if(Object.keys(PRE_THUMB).length!==n0)draw(false);if(!cards)return'';
+function presetsHTML(){if(!PRESETS.length||VIEW||S.kind!=='8')return'';   // 추천 디자인은 8구만 있어요
+  const n0=Object.keys(PRE_THUMB).length,cards=PRESETS.map(presetCard).join('');if(Object.keys(PRE_THUMB).length!==n0)draw(false);if(!cards)return'';
   return`<div class="presets"><p class="tagline"><span class="tag pre">추천</span>추천 디자인에서 시작해 보세요 <small>누르면 불러온 뒤 자유롭게 바꿀 수 있습니다</small></p><div class="pre-row">${cards}</div></div>`}
 const BEST=[['sy',23],['ww',19],['cc',13]]; // 최근 3개월 내 주문 기준 색상 비중
 const ORDER=['iv','ml','st','lv','cc','sy','sd','ch','ww','wd','be','sk'];
-if(!STEPS.some(s=>s.k===S.step))S.step='body';if(!['iso','top'].includes(S.view))S.view='iso';if(typeof S.sel!=='number'||S.sel<0||S.sel>7)S.sel=0;
+if(!STEPS.some(s=>s.k===S.step))S.step='body';if(!['iso','top'].includes(S.view))S.view='iso';if(typeof S.sel!=='number'||S.sel<0||S.sel>=NB())S.sel=0;
 function stepIdx(){return STEPS.findIndex(s=>s.k===S.step)}
-function syncPart(){S.part=S.step==='body'?'body':'btn'}
+function syncPart(){S.part=(S.step==='body'||S.step==='kind')?'body':'btn'}
 
 // camera (drag to rotate)
 const CAM0={th:-58*Math.PI/180,ph:38*Math.PI/180};let camS={...CAM0};
@@ -751,7 +775,7 @@ stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;ca
 stage.addEventListener('pointermove',e=>{if(!drag||S.view!=='iso')return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.abs(dx)+Math.abs(dy)<5)return;drag.moved=true;stage.classList.add('grabbing');stage.classList.remove('hint');
   camS.th=drag.th+dx*0.008;camS.ph=Math.min(72*Math.PI/180,Math.max(16*Math.PI/180,drag.ph-dy*0.006));setCam();if(!rotRAF)rotRAF=requestAnimationFrame(()=>{rotRAF=0;drawView(VIEWS[1],false)})});
 function endDrag(e){if(!drag)return;const d=drag;drag=null;stage.classList.remove('grabbing');if(d.moved||VIEW)return;
-  const pk=window.pick3D?pick3D(e):null;const g=(pk&&pk.i!=null)?{dataset:{i:pk.i}}:(d.target.closest&&d.target.closest('[data-i]'));if(g){S.sel=+g.dataset.i;if(S.step==='body'||S.step==='code')S.step='btn';syncPart();lastPick=null;render();return}
+  const pk=window.pick3D?pick3D(e):null;const g=(pk&&pk.i!=null)?{dataset:{i:pk.i}}:(d.target.closest&&d.target.closest('[data-i]'));if(g){S.sel=+g.dataset.i;if(S.step==='body'||S.step==='code'||S.step==='kind')S.step='btn';syncPart();lastPick=null;render();return}
   if(pk==='body'||(d.target.closest&&d.target.closest('[data-part="body"]'))){S.step='body';syncPart();lastPick=null;render()}}
 stage.addEventListener('pointerup',endDrag);stage.addEventListener('pointercancel',()=>{drag=null;stage.classList.remove('grabbing')});
 $('#cam-reset').onclick=()=>{cancelAnimationFrame(camAnim);camS={...CAM0};setCam();drawView(VIEWS[1],false)};
@@ -787,7 +811,7 @@ function miniDeco(i){const k=S.shp[i],a=C[accOf(i)].hex,l='rgba(0,0,0,.35)';let 
   if(k==='S')g=`<rect x="7" y="6" width="38" height="30" rx="7" fill="none" stroke="${a}" stroke-width="3.2"/><rect x="5.4" y="4.4" width="41.2" height="33.2" rx="8.5" fill="none" stroke="${l}" stroke-width=".7"/><rect x="8.6" y="7.6" width="34.8" height="26.8" rx="5.5" fill="none" stroke="${l}" stroke-width=".7"/><path d="${starD(26,21.6,18)}" fill="${a}" stroke="${l}" stroke-width=".7" stroke-linejoin="round"/>`;
   if(k==='R')g=`<rect x="7" y="6" width="38" height="30" rx="7" fill="none" stroke="${a}" stroke-width="3.2"/><rect x="5.4" y="4.4" width="41.2" height="33.2" rx="8.5" fill="none" stroke="${l}" stroke-width=".7"/><rect x="8.6" y="7.6" width="34.8" height="26.8" rx="5.5" fill="none" stroke="${l}" stroke-width=".7"/>`;
   return`<svg class="deco" viewBox="0 0 52 42" aria-hidden="true">${g}</svg>`}
-function miniGrid(){return`<div class="mini" aria-label="버튼 선택">${S.btn.map((_,i)=>{const id=dispBtn(i);return`<button type="button" aria-pressed="${S.sel===i}" data-sel="${i}" style="${swatchBg(C[id])}" aria-label="${i+1}번 버튼 ${SH[S.shp[i]].name} ${C[id].name}">${miniDeco(i)}<span class="n">${i+1}</span></button>`}).join('')}</div>`}
+function miniGrid(){return`<div class="mini${K().cols===1?' one':''}" aria-label="버튼 선택">${S.btn.map((_,i)=>{const id=dispBtn(i);return`<button type="button" aria-pressed="${S.sel===i}" data-sel="${i}" style="${swatchBg(C[id])}" aria-label="${i+1}번 버튼 ${SH[S.shp[i]].name} ${C[id].name}">${miniDeco(i)}<span class="n">${i+1}</span></button>`}).join('')}</div>`}
 function swatchGrid(scope){const cur=curColor();const L=ORDER.filter(id=>C[id]&&(!C[id].only||C[id].only===scope)&&!(scope==='body'&&C[id].nobody));
   return`<div class="swatches">${L.map(id=>{const c=C[id];return`<button type="button" class="sw" aria-pressed="${cur===id}" data-color="${id}" title="${c.name}"><i style="${swatchBg(c)}"></i>${c.name}</button>`}).join('')}</div>`}
 function heartNote(){const b=S.step==='shape'?null:S.btn[S.sel],dot=c=>`<i style="${swatchBg(C[c])}"></i>`;
@@ -805,8 +829,10 @@ const B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ',CK1={c:12,w:12,h:'BPHS',k:1,salt:0}
 function ckOf(d,K){let x=K.salt;for(let i=0;i<d.length;i++)x=(x+B32.indexOf(d[i])*(i+1)*(K.k>1?(i%7)+3:1))%(32**K.k);let o='';for(let j=0;j<K.k;j++){o=B32[x%32]+o;x=Math.floor(x/32)}return o}
 // CK7 주문코드(2026-10-23~): 대문자·숫자·특수문자 65종, 최대 20자(스마트스토어 주문코드란 20칸). 'SD-'로 시작하면 구버전(CK1~5) 코드로 조회.
 // 색 최대 13종·축 최대 14종까지 같은 규칙(현재 색 12·축 14 → 색 1종 여유, 축은 여유 없음. 15번째 축은 코드 규칙을 새로 만들어야 함). 목록은 뒤에만 추가할 것. 첫 글자에는 = + - @ 가 오지 않음(엑셀 수식 방지).
-const A7='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ!#$%()*,./:;?[]^_{|}~÷₩<>=+-@',A7S=61,K7={C:13,W:14,SK:['B','P','H','S','R']};
+// 4구 코드는 맨 앞에 '사'(4)와 종류 표시(KINDS 의 mark: + 정사각, = 세로)가 붙어요. 예: 사+0A1B2C… 8구 코드는 그대로예요.
+const KP='사',A7='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ!#$%()*,./:;?[]^_{|}~÷₩<>=+-@',A7S=61,K7={C:13,W:14,SK:['B','P','H','S','R']};
 function is7(v){return !!v&&[...v].every(c=>A7.indexOf(c)>=0)}
+function is4(v){return !!v&&v[0]===KP&&Object.values(KINDS).some(k=>k.mark&&k.mark===v[1])&&v.length>=6&&is7(v.slice(2))}
 // 확인 글자(2026-10-29~): 디자인 값 위(맨 앞자리 쪽)에 1 이상의 확인 값을 얹어요. 한 글자가 바뀌거나 빠지면 확인 값이 안 맞아 오류로 알려 줘요.
 // 확인 값이 0이면 확인 글자가 없던 10-23~10-28 코드라 예전처럼 읽어요. 범위는 20자 안에 들어가는 만큼(보통 4224가지, 버튼 8개가 모두 다른 조합은 7가지).
 const C7LIM=61n*65n**19n,C7MAX=4225n,C7P=2305843009213693951n;
@@ -819,17 +845,18 @@ function code7(){const C=K7.C,W=K7.W,RA=2+3*(C+1),N=BigInt(A7.length),ci=id=>COL
   [[btn,C,u[0]],[sa,RA,u[1]],[sw,W,u[2]]].forEach(([a,r,one])=>(one?[a[0]]:a).forEach(x=>f.push([x,r])));
   f.push([ci(S.body),C],[S.rim?RIMKEYS.indexOf(S.rim)+1:0,4],[S.logo?ci(S.logo)+1:0,C+1],...u.map(x=>[x?1:0,2]),[S.nomag?1:0,2]);
   let n=0n,P=1n;for(const[v,r]of f){n=n*BigInt(r)+BigInt(v);P*=BigInt(r)}
-  n+=chk7(n,room7(P))*P;
+  n+=chk7(n+BigInt(K().mark?K().mark.charCodeAt(0):0),room7(P))*P;   // 4구는 종류 표시 글자를 확인 글자 계산에 섞어서, 표시 글자가 바뀌면 오류로 알려 줘요
   let s='';do{s=A7[Number(n%N)]+s;n/=N}while(n>0n);
-  while(s.length<4||A7.indexOf(s[0])>=A7S||s.startsWith('SD'))s='0'+s;return s}
-function decode7(v){if(!is7(v))return{err:'코드에 쓰이지 않는 글자가 있습니다. 복사한 코드를 그대로 붙여 넣어 주세요'};
+  while(s.length<4||A7.indexOf(s[0])>=A7S||s.startsWith('SD'))s='0'+s;return(K().mark?KP+K().mark:'')+s}
+function decode7(v){if(is4(v)){const kk=Object.keys(KINDS).find(k=>KINDS[k].mark===v[1]),r4=dec7(v.slice(2),KINDS[kk].n,BigInt(v.charCodeAt(1)));if(r4.st)r4.st.kind=kk;return r4}const r=dec7(v);if(r.st)r.st.kind='8';return r}
+function dec7(v,nb=8,salt=0n){if(!is7(v))return{err:'코드에 쓰이지 않는 글자가 있습니다. 복사한 코드를 그대로 붙여 넣어 주세요'};
   const C=K7.C,W=K7.W,RA=2+3*(C+1),N=BigInt(A7.length);let n=0n,P=1n;for(const c of v)n=n*N+BigInt(A7.indexOf(c));
   const n0=n,pop=r=>{const x=Number(n%BigInt(r));n/=BigInt(r);P*=BigInt(r);return x};
   const nm=pop(2),u2=pop(2),u1=pop(2),u0=pop(2),lg=pop(C+1),rm=pop(4),bd=pop(C);
-  const take=(one,r)=>{const a=Array.from({length:one?1:8},()=>pop(r)).reverse();return a.length===1?Array(8).fill(a[0]):a};
+  const take=(one,r)=>{const a=Array.from({length:one?1:nb},()=>pop(r)).reverse();return one?Array(nb).fill(a[0]):a};
   const sw=take(u2,W),sa=take(u1,RA),bt=take(u0,C);
-  const legacy=n===0n;
-  if(!legacy){const M=room7(P);if(n>=M||n!==chk7(n0%P,M))return{err:'코드 중 글자가 빠졌거나 바뀐 것 같습니다. 디자인 화면의 [주문코드 복사]로 다시 복사해 붙여 넣어 주세요'}}
+  const legacy=n===0n&&nb===8;   // 확인 글자 없는 예전 코드는 8구만 있어요
+  if(!legacy){const M=room7(P);if(n===0n||n>=M||n!==chk7(n0%P+salt,M))return{err:'코드 중 글자가 빠졌거나 바뀐 것 같습니다. 디자인 화면의 [주문코드 복사]로 다시 복사해 붙여 넣어 주세요'}}
   const shp=sa.map(x=>x<2?K7.SK[x]:K7.SK[2+Math.floor((x-2)/(C+1))]),ac=sa.map(x=>x<2?0:(x-2)%(C+1));
   if(!COLORS[bd]||COLORS[bd].only||(lg&&(!COLORS[lg-1]||COLORS[lg-1].only))||bt.some(i=>!COLORS[i])||sw.some(i=>!SW[i])||ac.some(i=>i&&!COLORS[i-1])||rm>RIMKEYS.length)return{err:'코드가 맞지 않습니다. 복사한 코드를 그대로 붙여 넣어 주세요'};
   return{st:{rim:rm?RIMKEYS[rm-1]:false,logo:lg?COLORS[lg-1].id:null,body:COLORS[bd].id,btn:bt.map(i=>COLORS[i].id),shp,tone:shp.map(k=>SH[k].acc?'2':'1'),acc:ac.map((i,j)=>i&&SH[shp[j]].acc?COLORS[i-1].id:null),sw:sw.map(i=>SW[i].id),nomag:nm===1},legacy}}
@@ -889,8 +916,18 @@ function renderViewPanel(){const n=twoCount();
   else h+=`<p class="help">예: CH7/}VBT} · 코드는 커스텀 페이지의 마지막 단계(주문 코드)에서 확인할 수 있습니다.</p>`;
   $('#panel-body').innerHTML=h}
 function viewLoad(useInput=true){const el=$('#vw-code');if(useInput&&el)vwInput=el.value.trim();const r=parseCode(vwInput);if(r.err){vwLoaded=false;vwImg='';Object.assign(S,structuredClone(EXAMPLE));S.step='code';render();draw(false);status(r.err);return}Object.assign(S,structuredClone(r.st));S.step='code';vwLoaded=true;vwInput=code();vwImg='';render();snapImage(code(),url=>{vwImg=url;const im=$('#vw-img');if(im)im.src=url});draw(false);status('코드대로 불러왔습니다')}
+function kindIcon(k){const d=KINDS[k],u=9,g=1.6,w=d.cols*u+(d.cols-1)*g+7,hh=d.rows*u+(d.rows-1)*g+7,x0=(44-w)/2,y0=(52-hh)/2;let s=`<rect x="${x0}" y="${y0}" width="${w}" height="${hh}" rx="4.5" fill="#E8DED6" stroke="#6E5A52" stroke-width="1.3"/>`;
+  for(let r=0;r<d.rows;r++)for(let c=0;c<d.cols;c++)s+=`<rect x="${x0+3.5+c*(u+g)}" y="${y0+3.5+r*(u+g)}" width="${u}" height="${u}" rx="2.4" fill="#FBF8F5" stroke="#6E5A52" stroke-width="1"/>`;
+  return`<svg class="ico" viewBox="0 0 44 52" aria-hidden="true">${s}</svg>`}
+function kindPanel(){return`<h2 class="ptitle">클리커 종류</h2><p class="lead">만들 클리커를 골라 주세요. 색·버튼 모양·테두리·스위치 축은 세 종류 모두 같은 방식으로 고릅니다.</p>
+    <div class="sec"><div class="sec-head"><h3>클리커 종류</h3><span class="sel">${K().name} · ${won(K().base)}원</span></div>
+    <div class="cards shape-cards kind-cards">${Object.keys(KINDS).map(k=>{const d=KINDS[k];return`<button type="button" class="card" data-kind="${k}" aria-pressed="${S.kind===k}">${kindIcon(k)}<b>${d.name}</b><span>버튼 ${d.n}개 · ${d.lay}</span><em>${won(d.base)}원</em></button>`}).join('')}</div>
+    <p class="help">테두리를 추가하면 8구는 +${won(KINDS['8'].rim)}원, 4구는 +${won(KINDS.q.rim)}원입니다. 종류를 바꾸면 고른 색·모양·축은 앞 번호 버튼부터 그대로 옮겨집니다.</p></div>`}
+// 종류를 바꾸면 버튼 수가 달라져요. 줄어들면 앞 번호만 남기고, 늘어나면 고른 것을 되풀이해서 채워요.
+function setKind(k){if(!KINDS[k]||k===S.kind)return;const n=KINDS[k].n,fit=a=>Array.from({length:n},(_,i)=>a[i%a.length]);S.kind=k;['btn','shp','tone','acc','sw'].forEach(key=>{S[key]=fit(S[key])});S.sel=0}
+function renderKind(){const a=$('#kind-val'),b=$('#kind-n'),c=$('#kind-short');if(a)a.textContent=K().full;if(b)b.textContent=NB();if(c)c.textContent=K().name}
 function renderPanel(){if(VIEW){renderViewPanel();return}let h='';const i=stepIdx();
-  if(S.step==='body'){
+  if(S.step==='kind'){h+=kindPanel()}else if(S.step==='body'){
     const top=BEST[0];
     h+=`<h2 class="ptitle">본체 색상</h2>${presetsHTML()}
     <div class="best"><p class="tagline"><span class="tag">Best</span>다른 구매자들이 가장 많이 선택한 색상입니다</p>
@@ -907,22 +944,22 @@ function renderPanel(){if(VIEW){renderViewPanel();return}let h='';const i=stepId
   }else if(S.step==='shape'){
     const k=S.shp[S.sel];
     h+=`<h2 class="ptitle">버튼 모양</h2><p class="lead">버튼마다 다른 모양을 고를 수 있습니다. 번호를 누르거나 미리보기의 버튼을 눌러 선택하세요.</p>
-    <div class="mini-wrap">${miniGrid()}<div class="mini-side"><p><b>${S.sel+1}번 버튼</b>을 고르는 중입니다.<br>${SH[k].name}</p><p>색상은 다음 단계에서 고릅니다.</p><button type="button" class="link" id="shape-all">이 모양을 8개 모두에 적용</button></div></div>
-    <div class="sec"><div class="sec-head"><h3>${S.sel+1}번 버튼 모양</h3><button type="button" class="all-btn" id="shape-mode" aria-pressed="${shapeAll}">${shapeAll?'✓ ':''}8개 모두 선택한 모양으로</button><span class="sel">${SH[k].name}</span></div>
+    <div class="mini-wrap">${miniGrid()}<div class="mini-side"><p><b>${S.sel+1}번 버튼</b>을 고르는 중입니다.<br>${SH[k].name}</p><p>색상은 다음 단계에서 고릅니다.</p><button type="button" class="link" id="shape-all">이 모양을 ${NB()}개 모두에 적용</button></div></div>
+    <div class="sec"><div class="sec-head"><h3>${S.sel+1}번 버튼 모양</h3><button type="button" class="all-btn" id="shape-mode" aria-pressed="${shapeAll}">${shapeAll?'✓ ':''}${NB()}개 모두 선택한 모양으로</button><span class="sel">${SH[k].name}</span></div>
       <div class="cards shape-cards">${SHAPES.map(x=>`<button type="button" class="card" data-shape="${x.k}" aria-pressed="${k===x.k}">${shapeIcon(x.k)}<b>${x.name}</b><span>${x.desc}</span><em>${optPrice(x.k)?'+'+won(optPrice(x.k))+'원 / 버튼':'추가금 없음'}</em></button>`).join('')}</div></div>`;
     if(SH[k].acc)h+=heartNote();
   }else if(S.step==='btn'){
     const id=S.btn[S.sel];
     h+=`<h2 class="ptitle">버튼 색상</h2><p class="lead">미리보기의 버튼이나 번호를 눌러 고른 뒤, 그 버튼의 <b>모양과 색</b>을 여기서 함께 바꿀 수 있습니다. 골라도 선택한 버튼이 그대로 유지되니, 다른 버튼은 직접 눌러 바꿔 주세요.</p>
-    <div class="mini-wrap">${miniGrid()}<div class="mini-side"><p><b>${S.sel+1}번 버튼</b>을 고르는 중입니다.<br>${SH[S.shp[S.sel]].name} · ${C[id].name}</p><button type="button" class="link" id="apply-all">이 색을 8개 모두에 적용</button></div></div>
+    <div class="mini-wrap">${miniGrid()}<div class="mini-side"><p><b>${S.sel+1}번 버튼</b>을 고르는 중입니다.<br>${SH[S.shp[S.sel]].name} · ${C[id].name}</p><button type="button" class="link" id="apply-all">이 색을 ${NB()}개 모두에 적용</button></div></div>
     <div class="sec"><div class="sec-head"><h3>${S.sel+1}번 버튼 모양</h3><span class="sel">${SH[S.shp[S.sel]].name}</span></div><div class="shape-pick" role="group" aria-label="${S.sel+1}번 버튼 모양">${SHAPES.map(x=>`<button type="button" data-shape-one="${x.k}" aria-pressed="${S.shp[S.sel]===x.k}" title="${x.name} · ${optPrice(x.k)?'+'+won(optPrice(x.k))+'원':'추가금 없음'}">${shapeIcon(x.k)}<b>${x.name}</b><small>${optPrice(x.k)?'+'+won(optPrice(x.k)):'무료'}</small></button>`).join('')}</div></div>
     ${hasAcc()?'<div class="dual">':''}<div class="sec"><div class="sec-head"><h3>${S.sel+1}번 버튼 색${hasAcc()?'':'상'}</h3><span class="sel">${C[id].name}</span></div>${swatchGrid('btn')}</div>`;
     if(hasAcc()){h+=`<div class="sec"><div class="sec-head"><h3>${SH[S.shp[S.sel]].acc} 색</h3><span class="sel">${C[accOf(S.sel)].name}${S.acc[S.sel]?'':' (추천)'}</span></div>${accGrid()}</div></div>`;h+=heartNote()}
   }else if(S.step==='sw'){
     const cur=S.sw[S.sel],cx=SWM[cur];
     h+=`<h2 class="ptitle">스위치 축</h2><p class="lead">버튼마다 다른 축을 넣을 수 있습니다. 번호를 누르거나 미리보기의 버튼을 눌러 선택하세요.</p>
-    <div class="mini-wrap">${miniGrid()}<div class="mini-side"><p><b>${S.sel+1}번 버튼</b>을 고르는 중입니다.<br>${swName(cur)} (${cx.type}${cx.tag?' · '+cx.tag:''})${cx.d?`<small class="sw-desc">${cx.d}<br>${cx.t.map(z=>'#'+z).join(' ')}</small>`:''}</p><button type="button" class="link" id="sw-all">이 축을 8개 모두에 적용</button></div></div>
-    <div class="sec"><div class="sec-head"><h3>${S.sel+1}번 버튼 스위치 축</h3><button type="button" class="all-btn" id="sw-mode" aria-pressed="${swAll}">${swAll?'✓ ':''}8개 모두 선택한 축으로</button><span class="sel">${swName(cur)}</span></div>
+    <div class="mini-wrap">${miniGrid()}<div class="mini-side"><p><b>${S.sel+1}번 버튼</b>을 고르는 중입니다.<br>${swName(cur)} (${cx.type}${cx.tag?' · '+cx.tag:''})${cx.d?`<small class="sw-desc">${cx.d}<br>${cx.t.map(z=>'#'+z).join(' ')}</small>`:''}</p><button type="button" class="link" id="sw-all">이 축을 ${NB()}개 모두에 적용</button></div></div>
+    <div class="sec"><div class="sec-head"><h3>${S.sel+1}번 버튼 스위치 축</h3><button type="button" class="all-btn" id="sw-mode" aria-pressed="${swAll}">${swAll?'✓ ':''}${NB()}개 모두 선택한 축으로</button><span class="sel">${swName(cur)}</span></div>
       ${['클리키','택타일','리니어'].map(ty=>`<div class="sw-group"><h4>${ty}</h4><div class="cards sw-cards">${SW.filter(x=>x.type===ty).map(x=>`<div class="sw-item"><button type="button" class="card sw" data-sw="${x.id}" aria-pressed="${cur===x.id}">${swIcon(x)}<b>${x.name}</b><span>(${x.type}${x.tag?' · '+x.tag:''})</span></button>${x.d?`<div class="sw-tip" role="tooltip"><b>${swName(x.id)}</b><p>${x.d}</p><span>${x.t.map(z=>'#'+z).join(' ')}</span></div>`:''}${SND[x.id]?`<button type="button" class="play${playing===x.id?' on':''}" data-play="${x.id}" aria-label="${x.name} 소리 듣기" title="소리 듣기"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path d="M11 5.5c1 .7 1.5 1.5 1.5 2.5s-.5 1.8-1.5 2.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>`:''}</div>`).join('')}</div></div>`).join('')}
       ${Object.keys(SND).length?'<p class="help">축 카드의 스피커 버튼을 누르면 실제 녹음한 타건 소리를 들을 수 있습니다.</p>':''}<p class="help">축 색은 제조사 스템 색을 참고한 근사치입니다. 클리키는 딸깍 소리, 택타일은 걸림 있는 타건감, 리니어는 걸림 없는 부드러운 타건감입니다.</p></div>
     <div class="sec"><div class="sec-head"><h3>추가 옵션</h3></div><label class="opt-check"><input type="checkbox" id="nomag" ${S.nomag?'checked':''}><span><b>자석 기능 빼기</b><small>바닥 자석 없이 제작합니다.</small></span></label></div>`;
@@ -943,10 +980,10 @@ function renderPanel(){if(VIEW){renderViewPanel();return}let h='';const i=stepId
   $('#prev').disabled=i===0;const nx=$('#next');nx.textContent=i===STEPS.length-1?'주문코드 복사':'다음';
 }
 function renderPrice(){$('#price-total').textContent=won(total());const n=twoCount();$('#price-note').textContent=(n||S.rim)?breakdown():setOn()?`단색 세트 할인 (기본 ${won(PRICE.base)}원 → ${won(PRICE.SET)}원)`:'기본가 · 옵션 추가금 없음'}
-function renderChip(){const id=S.step==='shape'?'iv':S.step==='code'?S.body:curColor(),pill=$('#cur-pill');pill.querySelector('i').style.cssText=swatchBg(C[id]);
-  pill.querySelector('span').textContent=S.step==='body'?`본체 · ${C[id].name}`:S.step==='code'?`완성 모습 · 본체 ${C[id].name}`:S.step==='shape'?`버튼 ${S.sel+1}번 · ${SH[S.shp[S.sel]].name}`:S.step==='sw'?`버튼 ${S.sel+1}번 · ${swName(S.sw[S.sel])}`:`버튼 ${S.sel+1}번 · ${SH[S.shp[S.sel]].name} · ${C[id].name}`}
+function renderChip(){const id=S.step==='shape'?'iv':(S.step==='code'||S.step==='kind')?S.body:curColor(),pill=$('#cur-pill');pill.querySelector('i').style.cssText=swatchBg(C[id]);
+  pill.querySelector('span').textContent=S.step==='kind'?`${K().name} · 버튼 ${NB()}개`:S.step==='body'?`본체 · ${C[id].name}`:S.step==='code'?`완성 모습 · 본체 ${C[id].name}`:S.step==='shape'?`버튼 ${S.sel+1}번 · ${SH[S.shp[S.sel]].name}`:S.step==='sw'?`버튼 ${S.sel+1}번 · ${swName(S.sw[S.sel])}`:`버튼 ${S.sel+1}번 · ${SH[S.shp[S.sel]].name} · ${C[id].name}`}
 function renderDrawer(){$('#drawer-summary').innerHTML=summaryRows();$('#drawer-code').textContent=code();$('#drawer [data-order]').textContent=orderLabel();$('#drawer-card-help').innerHTML=altCheaper()?'기본 상품 주문서의 <b>[판매자 요청사항]</b>란에 붙여 넣어 주세요.':'주문서의 <b>[커스텀 주문코드]</b> 입력란에 붙여 넣으면 됩니다.'}
-function render(){normTone();syncPart();{const sg=$('#stage');if(sg)sg.classList.toggle('btn-step',S.part==='btn'&&!VIEW)}draw(false);applyView();renderSubsteps();renderPanel();renderChip();renderPrice();if(!$('#drawer').hidden)renderDrawer();save()}
+function render(){normTone();syncPart();renderKind();{const sg=$('#stage');if(sg)sg.classList.toggle('btn-step',S.part==='btn'&&!VIEW)}draw(false);applyView();renderSubsteps();renderPanel();renderChip();renderPrice();if(!$('#drawer').hidden)renderDrawer();save()}
 
 // toast
 let toastT=null;function status(t,ms=2200){let el=$('#status');if(el)el.textContent=t;let ts=$('#toast');if(!ts){ts=document.createElement('div');ts.id='toast';ts.setAttribute('role','status');ts.style.cssText='position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:13px;z-index:50;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center';document.body.appendChild(ts)}
@@ -977,31 +1014,32 @@ document.addEventListener('click',e=>{
   if(t.dataset.preset!=null){const p=PRESETS[+t.dataset.preset],st=p&&presetState(p);if(st){Object.assign(S,structuredClone(st));S.sel=0;render();status('추천 디자인 「'+p.name+'」을 불러왔습니다. 원하는 부분을 바꿔 보세요')}return}
   if(t.id==='prev'){const i=stepIdx();if(i>0)go(STEPS[i-1].k);return}
   if(t.id==='next'){const i=stepIdx();if(i<STEPS.length-1)go(STEPS[i+1].k);else openNotice(true);return}
-  if(t.id==='apply-all'){const j=lastPick?(S.sel+7)%8:S.sel,c=lastPick||S.btn[S.sel],a=S.acc[j];S.btn=S.btn.map(()=>c);S.acc=S.acc.map(()=>a);render();status('8개 버튼에 같은 색을 적용했습니다');return}
-  if(t.id==='shape-all'){const k=S.shp[S.sel],tn=S.tone[S.sel];S.shp=S.shp.map(()=>k);S.tone=S.tone.map(()=>tn);render();status('8개 버튼을 '+SH[k].name+'으로 바꿨습니다');return}
-  if(t.id==='shape-mode'){shapeAll=!shapeAll;render();status(shapeAll?'이제 모양을 고르면 8개 버튼 모두에 적용됩니다':'버튼별로 모양을 고릅니다');return}
+  if(t.id==='apply-all'){const j=lastPick?(S.sel+NB()-1)%NB():S.sel,c=lastPick||S.btn[S.sel],a=S.acc[j];S.btn=S.btn.map(()=>c);S.acc=S.acc.map(()=>a);render();status(NB()+'개 버튼에 같은 색을 적용했습니다');return}
+  if(t.id==='shape-all'){const k=S.shp[S.sel],tn=S.tone[S.sel];S.shp=S.shp.map(()=>k);S.tone=S.tone.map(()=>tn);render();status(NB()+'개 버튼을 '+SH[k].name+'으로 바꿨습니다');return}
+  if(t.id==='shape-mode'){shapeAll=!shapeAll;render();status(shapeAll?'이제 모양을 고르면 '+NB()+'개 버튼 모두에 적용됩니다':'버튼별로 모양을 고릅니다');return}
   if(t.dataset.shapeOne){const k=t.dataset.shapeOne;S.shp[S.sel]=k;render();status((S.sel+1)+'번 버튼을 '+SH[k].name+'으로 바꿨습니다');return}
-  if(t.dataset.shape){if(shapeAll){const k=t.dataset.shape;S.shp=S.shp.map(()=>k);render();status('8개 버튼을 '+SH[k].name+'으로 바꿨습니다');return}S.shp[S.sel]=t.dataset.shape;render();return}
-  if(t.id==='sw-all'){const k=S.sw[S.sel];S.sw=S.sw.map(()=>k);render();status('8개 버튼에 '+swName(k)+'을 적용했습니다');return}
-  if(t.id==='sw-mode'){swAll=!swAll;render();status(swAll?'이제 축을 고르면 8개 버튼 모두에 적용됩니다':'버튼별로 축을 고릅니다');return}
-  if(t.dataset.sw&&swAll&&t.classList.contains('sw')){const k=t.dataset.sw;S.sw=S.sw.map(()=>k);render();status('8개 버튼에 '+swName(k)+'을 적용했습니다');return}
+  if(t.dataset.shape){if(shapeAll){const k=t.dataset.shape;S.shp=S.shp.map(()=>k);render();status(NB()+'개 버튼을 '+SH[k].name+'으로 바꿨습니다');return}S.shp[S.sel]=t.dataset.shape;render();return}
+  if(t.id==='sw-all'){const k=S.sw[S.sel];S.sw=S.sw.map(()=>k);render();status(NB()+'개 버튼에 '+swName(k)+'을 적용했습니다');return}
+  if(t.id==='sw-mode'){swAll=!swAll;render();status(swAll?'이제 축을 고르면 '+NB()+'개 버튼 모두에 적용됩니다':'버튼별로 축을 고릅니다');return}
+  if(t.dataset.sw&&swAll&&t.classList.contains('sw')){const k=t.dataset.sw;S.sw=S.sw.map(()=>k);render();status(NB()+'개 버튼에 '+swName(k)+'을 적용했습니다');return}
   if(t.dataset.sw){S.sw[S.sel]=t.dataset.sw;if(t.classList.contains('sw')&&S.sel<7)S.sel++;render();return}
   if(t.dataset.rim){S.rim=t.dataset.rim==='0'?false:t.dataset.rim;render();status(S.rim?rimOf().name+' 테두리를 선택했습니다':'테두리를 뺐습니다');return}
-  if(t.dataset.logo){S.logo=t.dataset.logo==='0'?null:t.dataset.logo;if(!VIEW)S.view='iso';render();if(!VIEW)turnCam(CAM_LOGO);status('로고 색상: '+(S.logo?C[S.logo].name:'본체와 같은 색'));return}
+  if(t.dataset.kind){setKind(t.dataset.kind);render();status(K().name+' 클리커로 바꿨습니다');return}
+  if(t.dataset.logo){S.logo=t.dataset.logo==='0'?null:t.dataset.logo;if(!VIEW)S.view='iso';render();if(!VIEW)turnCam(K().logo==='y'?CAM0:CAM_LOGO);status('로고 색상: '+(S.logo?C[S.logo].name:'본체와 같은 색'));return}
   if(t.dataset.tone){S.tone[S.sel]=t.dataset.tone;render();return}
   if(t.dataset.sel){S.sel=+t.dataset.sel;lastPick=null;render();return}
   if(t.dataset.color){const id=t.dataset.color;lastPick=id;const scope=t.dataset.scope||(S.step==='body'?'body':'btn');
     if(scope==='body'){S.body=id}else{S.btn[S.sel]=id}render();return}
   if(t.dataset.acc){const id=t.dataset.acc;S.acc[S.sel]=id===PAIR[S.btn[S.sel]]?null:id;lastPick=null;render();return}
-  if(t.closest&&t.closest('[data-order]')){const url=altCheaper()?BASIC_URL:ORDER_URL;if(url){copyOrder();window.open(url,'_blank','noopener')}else status('주문 페이지를 준비 중입니다. 잠시 후 다시 시도해 주세요.');return}
+  if(t.closest&&t.closest('[data-order]')){const url=altCheaper()?BASIC_URL:orderUrl();if(url){copyOrder();window.open(url,'_blank','noopener')}else status('주문 페이지를 준비 중입니다. 잠시 후 다시 시도해 주세요.');return}
   if(t.id==='copy'||t.id==='drawer-copy'){openNotice();return}
-  if(t.id==='notice-ok'){$('#notice').hidden=true;copyOrder();if(noticeOrder){const url=altCheaper()?BASIC_URL:ORDER_URL;if(url)window.open(url,'_blank','noopener')}return}
+  if(t.id==='notice-ok'){$('#notice').hidden=true;copyOrder();if(noticeOrder){const url=altCheaper()?BASIC_URL:orderUrl();if(url)window.open(url,'_blank','noopener')}return}
   if(t.dataset.copycode){copyText(t.dataset.copycode);return}
   if(t.id==='notice-cancel'){$('#notice').hidden=true;return}
   if(t.dataset.play){playSw(t.dataset.play);return}
-  if(t.id==='random'){if(!confirm('지금 만든 디자인 대신 랜덤 조합을 만들까요?'))return;const pick=(bodyOnly)=>{const L=COLORS.filter(c=>!bodyOnly||(!c.only&&!c.nobody));return L[Math.floor(Math.random()*L.length)].id};const a=pick(),b2=pick();S.body=pick(true);S.btn=S.btn.map((_,i)=>Math.random()<.2?pick():((i+Math.floor(i/2))%2?a:b2));S.acc=Array(8).fill(null);render();status('랜덤 조합을 만들었습니다');return}
-  if(t.id==='example'){if(!confirm('지금 만든 디자인을 지우고 초기 상태(화이트)로 돌아갈까요?'))return;const st=S.step,vw=S.view;S=structuredClone(EXAMPLE);S.step=st;S.view=vw;render();status('초기 상태(화이트)로 돌아왔습니다');return}
-  if(t.id==='reset'){if(!confirm('지금 만든 디자인을 지우고 처음부터 다시 시작할까요?'))return;const vw=S.view;S=structuredClone(EXAMPLE);S.step='body';S.view=vw;cancelAnimationFrame(camAnim);camS={...CAM0};setCam();render();status('처음부터 다시 시작합니다');return}
+  if(t.id==='random'){if(!confirm('지금 만든 디자인 대신 랜덤 조합을 만들까요?'))return;const pick=(bodyOnly)=>{const L=COLORS.filter(c=>!bodyOnly||(!c.only&&!c.nobody));return L[Math.floor(Math.random()*L.length)].id};const a=pick(),b2=pick();S.body=pick(true);S.btn=S.btn.map((_,i)=>Math.random()<.2?pick():((i+Math.floor(i/2))%2?a:b2));S.acc=Array(NB()).fill(null);render();status('랜덤 조합을 만들었습니다');return}
+  if(t.id==='example'){if(!confirm('지금 만든 디자인을 지우고 초기 상태(화이트)로 돌아갈까요?'))return;const st=S.step,vw=S.view;S=mkExample(S.kind);S.step=st;S.view=vw;render();status('초기 상태(화이트)로 돌아왔습니다');return}
+  if(t.id==='reset'){if(!confirm('지금 만든 디자인을 지우고 처음부터 다시 시작할까요?'))return;const vw=S.view;S=mkExample(S.kind);S.view=vw;cancelAnimationFrame(camAnim);camS={...CAM0};setCam();render();status('처음부터 다시 시작합니다');return}
   if(t.id==='sum-toggle'){const d=$('#drawer');d.hidden=!d.hidden;t.setAttribute('aria-expanded',String(!d.hidden));if(!d.hidden)renderDrawer();return}
   if(t.id==='drawer-close'){$('#drawer').hidden=true;$('#sum-toggle').setAttribute('aria-expanded','false');return}
   if(t.id==='load'){loadCode();return}
@@ -1023,12 +1061,12 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id
 
 // keep switch tooltips inside the window
 document.addEventListener('mouseover',e=>{const it=e.target.closest&&e.target.closest('.sw-item');if(!it)return;const t=it.querySelector('.sw-tip');if(!t)return;t.style.marginLeft='0px';t.style.setProperty('--dx','0px');const r=t.getBoundingClientRect(),vw=document.documentElement.clientWidth;let dx=0;if(r.right>vw-8)dx=vw-8-r.right;if(r.left+dx<8)dx=8-r.left;t.style.marginLeft=dx+'px';t.style.setProperty('--dx',dx+'px')});
-function extractCode(raw){const t=String(raw||'').trim();if(t&&!/^SD-/i.test(t)&&is7(t))return t;if(!/SD-/i.test(t)){const tk=t.split(/\s+/).filter(x=>x.length>=4&&is7(x)).sort((a,b)=>b.length-a.length)[0];if(tk)return tk}const m=String(raw||'').toUpperCase().match(/SD-[0-9A-Z]+(?:-[0-9A-Z]+)*/);return m?m[0]:String(raw||'').trim()}
-document.addEventListener('paste',e=>{const t=e.target;if(!t||!['code-in','v-in','vw-code'].includes(t.id))return;const txt=(e.clipboardData||window.clipboardData).getData('text');if(!/SD-/i.test(txt)&&!is7(txt.trim()))return;e.preventDefault();t.value=extractCode(txt);t.dispatchEvent(new Event('input',{bubbles:true}));setTimeout(()=>{if(t.id==='v-in')runVerify();else if(t.id==='vw-code')viewLoad();else if(t.id==='code-in')openVerify(t.value)},0)});
+function extractCode(raw){const t=String(raw||'').trim(),w4=t.split(/\s+/).find(is4);if(w4)return w4;if(t&&!/^SD-/i.test(t)&&is7(t))return t;if(!/SD-/i.test(t)){const tk=t.split(/\s+/).filter(x=>x.length>=4&&is7(x)).sort((a,b)=>b.length-a.length)[0];if(tk)return tk}const m=String(raw||'').toUpperCase().match(/SD-[0-9A-Z]+(?:-[0-9A-Z]+)*/);return m?m[0]:String(raw||'').trim()}
+document.addEventListener('paste',e=>{const t=e.target;if(!t||!['code-in','v-in','vw-code'].includes(t.id))return;const txt=(e.clipboardData||window.clipboardData).getData('text');if(!/SD-/i.test(txt)&&!is7(txt.trim())&&!txt.includes(KP))return;e.preventDefault();t.value=extractCode(txt);t.dispatchEvent(new Event('input',{bubbles:true}));setTimeout(()=>{if(t.id==='v-in')runVerify();else if(t.id==='vw-code')viewLoad();else if(t.id==='code-in')openVerify(t.value)},0)});
 // 자석 빼기는 코드 끝 '-U'(Base32에 없는 글자)로 표시
 // 고객이 손으로 친 코드도 받아 줘요: 소문자 → 대문자, 전각 문자(＃ ￦ 등) → 일반 문자, 한글 키보드의 \ → ₩
 function normCode(raw){return String(raw||'').normalize('NFKC').replace(/\\/g,'₩').toUpperCase()}
-function parseCode(raw){raw=normCode(raw);let v=extractCode(raw).replace(/\s+/g,'');if(v&&!/^SD/i.test(v)&&is7(v))return decode7(v);v=v.toUpperCase().replace(/^SD(?!-)/,'SD-');const nm=/-?U$/.test(v);if(nm)v=v.replace(/-?U$/,'');const r=parseCode0(v);if(r&&r.st)r.st.nomag=nm;return r}
+function parseCode(raw){raw=normCode(raw);let v=extractCode(raw).replace(/\s+/g,'');if(is4(v)||(v&&!/^SD/i.test(v)&&is7(v)))return decode7(v);v=v.toUpperCase().replace(/^SD(?!-)/,'SD-');const nm=/-?U$/.test(v);if(nm)v=v.replace(/-?U$/,'');const r=parseCode0(v);if(r&&r.st){r.st.nomag=nm;r.st.kind='8'}return r}
 function parseCode0(raw){
   let v=extractCode(raw).toUpperCase().replace(/\s+/g,'');
   const x8=s=>s.length===1?s.repeat(8):s;let m,btn,shp,tone,sw=null;
@@ -1085,6 +1123,6 @@ let rzT;window.addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout((
 </script>
 
 <script>if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))}</script>
-<script src="view3d.js?v=3" defer></script>
+<script src="view3d.js?v=4" defer></script>
 </body>
 </html>
