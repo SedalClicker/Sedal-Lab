@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "Bash(git branch:*)",
+      "Bash(git fetch:*)",
+      "Bash(ls:*)",
+      "Bash(wc:*)",
+      "Bash(diff:*)",
+      "Bash(grep:*)",
+      "Bash(cut:*)",
+      "Bash(head:*)",
+      "Bash(tail:*)",
+      "Bash(gzip -9c:*)",
+      "Bash(node .claude/smoke.js:*)",
+      "Bash(python3 -m http.server:*)"
+    ]
+  }
+}
