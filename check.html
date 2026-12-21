@@ -164,7 +164,7 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
 .mini-wrap{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
 .mini{display:grid;grid-template-columns:repeat(2,56px);gap:6px;padding:8px;border-radius:6px;background:var(--sunken)}
 .mini.one{grid-template-columns:56px}
-.sw small.gl{display:block;font-size:10px;color:var(--ink-3);font-weight:500}
+.sw{align-content:start}.sw i .gl{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font:600 9.5px/1 var(--body);font-style:normal;padding:2px 5px;border-radius:999px;background:rgba(255,255,255,.88);color:var(--ink-2);white-space:nowrap;pointer-events:none}   /* 광택 표시는 칸 안 작은 표로 넣어 칸 크기를 똑같이 유지 */
 .kind-cards .card .ico{width:44px;height:52px}
 .mini button{position:relative;width:56px;height:46px;border-radius:7px;border:2px solid transparent;cursor:pointer;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12);padding:0}
 .mini button[aria-pressed="true"]{border-color:var(--ink)}
@@ -823,7 +823,7 @@ function miniDeco(i){const k=S.shp[i],a=C[accOf(i)].hex,l='rgba(0,0,0,.35)';let 
   return`<svg class="deco" viewBox="0 0 52 42" aria-hidden="true">${g}</svg>`}
 function miniGrid(){return`<div class="mini${K().cols===1?' one':''}" aria-label="버튼 선택">${S.btn.map((_,i)=>{const id=dispBtn(i);return`<button type="button" aria-pressed="${S.sel===i}" data-sel="${i}" style="${swatchBg(C[id])}" aria-label="${i+1}번 버튼 ${SH[S.shp[i]].name} ${C[id].name}">${miniDeco(i)}<span class="n">${i+1}</span></button>`}).join('')}</div>`}
 function swatchGrid(scope){const cur=curColor();const L=ORDER.filter(id=>C[id]);   // 2026-12-15~ 본체·버튼 모두 전체 색 선택 가능
-  return`<div class="swatches">${L.map(id=>{const c=C[id];return`<button type="button" class="sw" aria-pressed="${cur===id}" data-color="${id}" title="${c.name}"><i style="${swatchBg(c)}"></i>${c.name}${c.gl?'<small class="gl">광택</small>':''}</button>`}).join('')}</div>${glossNote(L)}`}
+  return`<div class="swatches">${L.map(id=>{const c=C[id];return`<button type="button" class="sw" aria-pressed="${cur===id}" data-color="${id}" title="${c.name}"><i style="${swatchBg(c)}">${c.gl?'<em class="gl">광택</em>':''}</i>${c.name}</button>`}).join('')}</div>${glossNote(L)}`}
 // 무광이 아닌 색(gl) 안내: 목록에 그런 색이 있을 때만 보여요
 function glossNote(ids){const g=ids.map(id=>C[id]||C[String(id).slice(2)]).filter(c=>c&&c.gl);return g.length?`<p class="help gl-note">✦ ${g.map(c=>c.name).join('·')}${/[가-힣]$/.test(g[g.length-1].name)&&((g[g.length-1].name.charCodeAt(g[g.length-1].name.length-1)-0xAC00)%28)?'은':'는'} 무광이 아니라 약간 광이 있어요.</p>`:''}
 function heartNote(){const b=S.step==='shape'?null:S.btn[S.sel],dot=c=>`<i style="${swatchBg(C[c])}"></i>`;
