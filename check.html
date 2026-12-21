@@ -454,11 +454,8 @@ const COLORS=[
   {id:'iv',name:'화이트',hex:'#F5F2EA',fin:'매트'},
   {id:'ch',name:'블랙',hex:'#3A3B3E',fin:'매트',nobody:1},
   {id:'be',name:'베이지',hex:'#F1E7CF',fin:'약간 광택',gl:1,only:'btn'},
-  {id:'sk',name:'핑크',hex:'#EAA6C8',fin:'매트',only:'btn'},
-  // 2026-12-15 추가. 빨강·초록은 무광이 아니라 약간 광이 있어요(gl). 13번째 색부터는 8구 코드가 '새'로 시작하는 새 규칙으로 나가요
-  {id:'rd',name:'빨강',hex:'#B8252F',fin:'약간 광택',gl:1},
-  {id:'gn',name:'초록',hex:'#1F7A5F',fin:'약간 광택',gl:1}
-];
+  {id:'sk',name:'핑크',hex:'#EAA6C8',fin:'매트',only:'btn'}
+];   // 베이지(gl)는 무광이 아니라 약간 광이 있어요. 색은 뒤에만 추가할 것(번호가 주문 코드)
 const PARTS=[
   {k:'body',name:'본체',desc:'받침, 테두리, 버튼 사이 채움 면과 고리까지 한 색'},
   {k:'btn',name:'버튼',desc:'누름 버튼을 하나씩 선택'}
@@ -467,7 +464,7 @@ const C=Object.fromEntries(COLORS.map(c=>[c.id,c]));
 const SHAPES=[{k:'B',name:'기본형',desc:'네모+테두리',acc:false},{k:'P',name:'무지형',desc:'무지',acc:false},{k:'H',name:'하트형',desc:'하트 · 투톤',acc:'테두리·하트',price:500},{k:'S',name:'별형',desc:'별 · 투톤',acc:'테두리·별',price:500},{k:'R',name:'링형',desc:'테두리만 · 투톤',acc:'테두리',price:300}];
 const SH=Object.fromEntries(SHAPES.map(x=>[x.k,x]));
 // two-tone pair: button body color -> ring/heart color
-const PAIR={ww:'wd',wd:'ww',ml:'sd',st:'lv',lv:'st',cc:'ch',sy:'sk',sd:'iv',iv:'ch',ch:'iv',be:'wd',sk:'iv',rd:'iv',gn:'iv'};
+const PAIR={ww:'wd',wd:'ww',ml:'sd',st:'lv',lv:'st',cc:'ch',sy:'sk',sd:'iv',iv:'ch',ch:'iv',be:'wd',sk:'iv'};
 // 스위치: 타입은 제조사 상품 정보 기준, 색은 스템 색을 참고해 근사치로 넣은 값
 const SW=[
   {id:'bl',name:'청축',type:'클리키',hex:'#4D8BDC',d:'경쾌하고 선명한 클릭감의 클래식한 클릭축',t:['경쾌한 클릭감','시원한 소리','클래식한 타건감']},
@@ -487,7 +484,7 @@ const SW=[
 function swName(id){const n=SWM[id].name;return n.endsWith('축')?n:n+'축'}
 const SWM=Object.fromEntries(SW.map(x=>[x.id,x]));const SW_DEF='y2',SW_START='sl';
 const RIMS={ch:{name:'초코',hex:'#6E5A48',col:'wd'},pk:{name:'핑크',hex:'#EAA6C8',col:'sk'},iv:{name:'화이트',hex:'#F5F2EA',col:'iv'}};const RIMKEYS=Object.keys(RIMS);
-const C16=16;   // 확장 코드·4구 코드가 담는 색 수
+const C16=16;   // 확장 코드·4구 코드가 담는 색 수 (확장·4구 코드에는 고리 위치 1칸도 들어가요)
 // 4구 테두리는 색상표 전체 중에서 골라요. 값은 'c_'+색 id. 순서가 4구 주문 코드의 테두리 번호라 목록은 뒤에만 추가할 것
 function rim4Keys(){return COLORS.map(c=>'c_'+c.id)}
 // 8구 테두리: 예전 3색(초코·핑크·화이트) + 나머지 색. 예전 3색이 아닌 테두리를 고르면 8구 코드는 확장 규칙(한글 첫 글자)으로 나가요
@@ -504,7 +501,10 @@ const KINDS={'8':{n:8,cols:2,rows:4,name:'8구',full:'8구 초콜릿 클리커',
   v:{n:4,cols:1,rows:4,name:'4구 세로',full:'4구 세로 초콜릿 클리커',lay:'1×4',base:8900,rim:1000,zoom:1,mark:'=',url:''}};
 function K(){return KINDS[S.kind]||KINDS['8']}
 function NB(){return K().n}
-function mkExample(kind){const k=KINDS[kind]?kind:'8',n=KINDS[k].n;return{kind:k,rim:false,nomag:false,logo:null,body:'iv',btn:Array(n).fill('iv'),shp:Array(n).fill('B'),tone:Array(n).fill('2'),acc:Array(n).fill(null),sw:Array(n).fill(SW_START),part:'body',sel:0,step:'kind',view:'iso'}}
+// 고리 위치: out = 모서리 밖 고리(8구 기본), in = 본체 모서리 안쪽 고리(4구 기본). 종류를 바꾸면 그 종류의 기본값으로 돌아가요
+function loopDef(kind){return(KINDS[kind]||KINDS['8']).n===4?'in':'out'}
+function loopIn(){return(S.loop||loopDef(S.kind))==='in'}
+function mkExample(kind){const k=KINDS[kind]?kind:'8',n=KINDS[k].n;return{kind:k,rim:false,nomag:false,logo:null,body:'iv',btn:Array(n).fill('iv'),shp:Array(n).fill('B'),tone:Array(n).fill('2'),acc:Array(n).fill(null),sw:Array(n).fill(SW_START),loop:loopDef(k),part:'body',sel:0,step:'kind',view:'iso'}}
 const EXAMPLE=mkExample('8');
 let S=load()||structuredClone(EXAMPLE);
 function load(){try{const v=JSON.parse(localStorage.getItem('sedal-choco-v3')||'null');if(v&&!KINDS[v.kind])v.kind='8';const n=v?KINDS[v.kind].n:8;if(v&&v.btn&&v.btn.length===n&&v.btn.every(x=>C[x])&&C[v.body]){if(v.shp)v.shp=v.shp.map(x=>x==='R'?'B':x);if(!(v.shp&&v.shp.length===n&&v.shp.every(x=>SH[x])))v.shp=Array(n).fill(SH[v.shape]?v.shape:'B');delete v.shape;if(!(v.tone&&v.tone.length===n&&v.tone.every(x=>x==='1'||x==='2')))v.tone=v.btn.map((b,i)=>v.acc&&v.acc[i]===b?'1':'2');delete v.acc;delete v.layer;v.tone=v.shp.map(k=>SH[k].acc?'2':'1');if(!(v.acc&&v.acc.length===n))v.acc=Array(n).fill(null);v.acc=v.acc.map(x=>C[x]&&!C[x].nobodyAcc?x:null);v.rim=v.rim===true?'ch':(rimKeysFor(v.kind).includes(v.rim)?v.rim:false);if(!(v.logo&&C[v.logo]))v.logo=null;v.nomag=v.nomag===true;if(v.sw)v.sw=v.sw.map(x=>x==='rw'?'lp':x);if(!(v.sw&&v.sw.length===n&&v.sw.every(x=>SWM[x])))v.sw=Array(n).fill(SW_START);return v}}catch(e){}return null}
@@ -565,7 +565,7 @@ function drawView(v,forExport){
     out.push(v.cam.dp([mx+nx/L,my+ny/L,p[2]])<v.cam.dp([mx,my,p[2]]))}return out};
   // loop (behind body)
   // 4구는 본체 밖으로 나온 고리가 없어요(고리가 본체 안쪽에 있음). 8구만 모서리 밖에 고리를 그려요.
-  const IN4=NB()===4,lc=[M.bw/2-M.br+(M.br+1.3)*0.7071,M.bl/2-M.br+(M.br+1.3)*0.7071];
+  const IN4=loopIn(),lc=[M.bw/2-M.br+(M.br+1.3)*0.7071,M.bl/2-M.br+(M.br+1.3)*0.7071];
   const Lz=top-0.6;const Lo=IN4?[]:ring(lc[0],lc[1],3.1,Lz),Li=IN4?[]:ring(lc[0],lc[1],1.5,Lz);
   const Lo2=IN4?[]:ring(lc[0],lc[1],3.1,Lz-2.4);
   const loopSvg=IN4?'':`<g data-part="body">`+hullPoly(v,Lo,Lo2,bf,bs,LW)+`<path d="M${pts(v,Lo).replace(/ /g,' L')} Z M${pts(v,Li).replace(/ /g,' L')} Z" fill="${bf}" fill-rule="evenodd" stroke="${bs}" stroke-width="${LW}"/></g>`;
@@ -749,7 +749,7 @@ function total(){return setOn()?altPrice():customPrice()}
 function breakdown(){const h=heartN(),s=starN(),r=ringN(),p=k=>setOn()?PRICE.SOLO[k]:SH[k].price;return `${setOn()?'기본 상품 '+won(PRICE.SET):'기본 '+won(PRICE.base)}원${h?` + 하트(투톤) 버튼 ${h}개 × ${won(p('H'))}원`:''}${s?` + 별(투톤) 버튼 ${s}개 × ${won(p('S'))}원`:''}${r?` + 링(투톤) 버튼 ${r}개 × ${won(p('R'))}원`:''}${S.rim?` + ${rimOf().name} 테두리 ${won(PRICE.RIM)}원`:''}`}
 function won(n){return n.toLocaleString('ko-KR')}
 function optPrice(k){return SH[k].price||0}
-function normTone(){if(!KINDS[S.kind])S.kind='8';if(S.rim&&!rimKeysFor(S.kind).includes(S.rim))S.rim=false;if(!(S.sel>=0&&S.sel<NB()))S.sel=0;S.tone=S.shp.map(k=>SH[k].acc?'2':'1');if(!S.acc||S.acc.length!==NB())S.acc=Array(NB()).fill(null);S.acc=S.acc.map(x=>x&&C[x]?x:null)}
+function normTone(){if(!KINDS[S.kind])S.kind='8';if(S.loop!=='in'&&S.loop!=='out')S.loop=loopDef(S.kind);if(S.rim&&!rimKeysFor(S.kind).includes(S.rim))S.rim=false;if(!(S.sel>=0&&S.sel<NB()))S.sel=0;S.tone=S.shp.map(k=>SH[k].acc?'2':'1');if(!S.acc||S.acc.length!==NB())S.acc=Array(NB()).fill(null);S.acc=S.acc.map(x=>x&&C[x]?x:null)}
 function heartD(cx,cy,w){return'M'+heart(0,0,w,0,48).map(p=>(cx+p[0]).toFixed(2)+' '+(cy-p[1]).toFixed(2)).join(' L')+' Z'}
 // 추천 디자인: 사장님이 고른 주문 코드 + 이름 + 한 줄 설명. 비어 있으면 표시 안 함. tag는 'NEW'·'BEST' 등(선택)
 const PRESETS=[
@@ -766,7 +766,7 @@ function presetsHTML(){if(!PRESETS.length||VIEW||S.kind!=='8')return'';   // 추
   const n0=Object.keys(PRE_THUMB).length,cards=PRESETS.map(presetCard).join('');if(Object.keys(PRE_THUMB).length!==n0)draw(false);if(!cards)return'';
   return`<div class="presets"><p class="tagline"><span class="tag pre">추천</span>추천 디자인에서 시작해 보세요 <small>누르면 불러온 뒤 자유롭게 바꿀 수 있습니다</small></p><div class="pre-row">${cards}</div></div>`}
 const BEST=[['sy',23],['ww',19],['cc',13]]; // 최근 3개월 내 주문 기준 색상 비중
-const ORDER=['iv','ml','st','lv','cc','sy','sd','ch','ww','wd','rd','gn','be','sk'];
+const ORDER=['iv','ml','st','lv','cc','sy','sd','ch','ww','wd','be','sk'];
 if(!STEPS.some(s=>s.k===S.step))S.step='body';if(!['iso','top'].includes(S.view))S.view='iso';if(typeof S.sel!=='number'||S.sel<0||S.sel>=NB())S.sel=0;
 function stepIdx(){return STEPS.findIndex(s=>s.k===S.step)}
 function syncPart(){S.part=(S.step==='body'||S.step==='kind')?'body':'btn'}
@@ -845,11 +845,11 @@ function ckOf(d,K){let x=K.salt;for(let i=0;i<d.length;i++)x=(x+B32.indexOf(d[i]
 const KP='사',A7='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ!#$%()*,./:;?[]^_{|}~÷₩<>=+-@',A7S=61,K7={C:13,W:14,SK:['B','P','H','S','R']};
 function is7(v){return !!v&&[...v].every(c=>A7.indexOf(c)>=0)}
 function is4(v){return !!v&&v[0]===KP&&Object.values(KINDS).some(k=>k.mark&&k.mark===v[1])&&v.length>=6&&is7(v.slice(2))}
-// 확장 8구 코드(2026-12-15~): 14번째 색(초록)부터는 예전 규칙(색 13종)에 안 들어가서, 그런 디자인만 색 16종 규칙으로 만들어요.
-// 20자 안에 넣으려고 맨 앞 한 글자를 한글(가~뻗, 5120가지)로 써서 큰 자릿수를 담아요. 예: 걊3K)A… 나머지는 예전 코드와 같은 글자예요.
+// 확장 8구 코드(2026-12-15~): 새 테두리 색·안쪽 고리처럼 예전 규칙에 없는 선택을 한 디자인만 색 16종 규칙 + 고리 위치로 만들어요.
+// 20자 안에 넣으려고 맨 앞 한 글자를 한글(가~힣 중 사·새·크 빼고 11169가지)로 써서 큰 자릿수를 담아요. 예: 걊3K)A… 나머지는 예전 코드와 같은 글자예요.
 // 4구 코드('사+…', '사=…')도 색 16종 규칙이에요. 색을 17종 넘게 늘리려면 코드 규칙을 새로 만들어야 해요.
-const HG0=0xAC00,HGN=5120,HGN_B=5120n,C8XLIM=5120n*65n**19n;
-function is8x(v){if(!v)return false;const h=v.charCodeAt(0)-HG0;return h>=0&&h<HGN&&v.length>=2&&is7(v.slice(1))}function isNew(v){return is4(v)||is8x(v)}
+const HG0=0xAC00,HGL=Array.from({length:11172},(_,i)=>String.fromCharCode(HG0+i)).filter(c=>!'사새크'.includes(c)),HGN=HGL.length,HGN_B=BigInt(HGL.length),C8XLIM=HGN_B*65n**19n;
+function is8x(v){return !!v&&v.length>=2&&HGL.indexOf(v[0])>=0&&is7(v.slice(1))}function isNew(v){return is4(v)||is8x(v)}
 function room8x(P){const m=C8XLIM/P;return m>=C7MAX?C7MAX:m<2n?2n:m}
 // 확인 글자(2026-10-29~): 디자인 값 위(맨 앞자리 쪽)에 1 이상의 확인 값을 얹어요. 한 글자가 바뀌거나 빠지면 확인 값이 안 맞아 오류로 알려 줘요.
 // 확인 값이 0이면 확인 글자가 없던 10-23~10-28 코드라 예전처럼 읽어요. 범위는 20자 안에 들어가는 만큼(보통 4224가지, 버튼 8개가 모두 다른 조합은 7가지).
@@ -857,28 +857,28 @@ const C7LIM=61n*65n**19n,C7MAX=4225n,C7P=2305843009213693951n;
 function room7(P){const m=C7LIM/P;return m>=C7MAX?C7MAX:m<2n?2n:m}
 function chk7(x,M){let h=(x%C7P*1000003n+7919n)%C7P;h=(h*h+104729n)%C7P;return 1n+h%(M-1n)}
 function escH(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
-function code7(){const ci0=id=>COLORS.findIndex(c=>c.id===id),big=NB()===4||String(S.rim).startsWith('c_')||[S.body,S.logo,...S.btn,...S.shp.map((k,i)=>SH[k].acc?S.acc[i]:null)].some(id=>id&&ci0(id)>=K7.C),C=big?C16:K7.C,W=K7.W,RA=2+3*(C+1),N=BigInt(A7.length),ci=id=>COLORS.findIndex(c=>c.id===id),si=id=>SW.findIndex(x=>x.id===id);
+function code7(){const ci0=id=>COLORS.findIndex(c=>c.id===id),big=NB()===4||String(S.rim).startsWith('c_')||loopIn()!==(loopDef(S.kind)==='in')||[S.body,S.logo,...S.btn,...S.shp.map((k,i)=>SH[k].acc?S.acc[i]:null)].some(id=>id&&ci0(id)>=K7.C),C=big?C16:K7.C,W=K7.W,RA=2+3*(C+1),N=BigInt(A7.length),ci=id=>COLORS.findIndex(c=>c.id===id),si=id=>SW.findIndex(x=>x.id===id);
   const sa=S.shp.map((k,i)=>{const j=K7.SK.indexOf(k);if(j<2)return j;const a=SH[k].acc&&S.acc[i]?ci(S.acc[i])+1:0;return 2+(j-2)*(C+1)+a});
   const btn=S.btn.map(ci),sw=S.sw.map(si),uni=a=>a.every(x=>x===a[0]),u=[uni(btn),uni(sa),uni(sw)],f=[];
   [[btn,C,u[0]],[sa,RA,u[1]],[sw,W,u[2]]].forEach(([a,r,one])=>(one?[a[0]]:a).forEach(x=>f.push([x,r])));
-  f.push([ci(S.body),C],[S.rim?rimCode(NB(),big).indexOf(S.rim)+1:0,rimRadix(NB(),big)],[S.logo?ci(S.logo)+1:0,C+1],...u.map(x=>[x?1:0,2]),[S.nomag?1:0,2]);
+  f.push([ci(S.body),C],[S.rim?rimCode(NB(),big).indexOf(S.rim)+1:0,rimRadix(NB(),big)],[S.logo?ci(S.logo)+1:0,C+1],...u.map(x=>[x?1:0,2]),[S.nomag?1:0,2]);if(big)f.push([loopIn()?1:0,2]);
   let n=0n,P=1n;for(const[v,r]of f){n=n*BigInt(r)+BigInt(v);P*=BigInt(r)}
   const X8=big&&NB()===8;n+=chk7(n+BigInt(K().mark?K().mark.charCodeAt(0):X8?HG0:0),X8?room8x(P):room7(P))*P;
-  if(X8){let k=0,b=1n;while(n>=HGN_B*b){k++;b*=N}let s='',lo=n%b;for(let j=0;j<k;j++){s=A7[Number(lo%N)]+s;lo/=N}return String.fromCharCode(HG0+Number(n/b))+s}   // 4구는 종류 표시 글자를 확인 글자 계산에 섞어서, 표시 글자가 바뀌면 오류로 알려 줘요
+  if(X8){let k=0,b=1n;while(n>=HGN_B*b){k++;b*=N}let s='',lo=n%b;for(let j=0;j<k;j++){s=A7[Number(lo%N)]+s;lo/=N}return HGL[Number(n/b)]+s}   // 4구는 종류 표시 글자를 확인 글자 계산에 섞어서, 표시 글자가 바뀌면 오류로 알려 줘요
   let s='';do{s=A7[Number(n%N)]+s;n/=N}while(n>0n);
   while(s.length<4||A7.indexOf(s[0])>=A7S||s.startsWith('SD'))s='0'+s;return(K().mark?KP+K().mark:'')+s}
 function decode7(v){if(is4(v)){const kk=Object.keys(KINDS).find(k=>KINDS[k].mark===v[1]),r4=dec7(v.slice(2),KINDS[kk].n,BigInt(v.charCodeAt(1)),C16);if(r4.st)r4.st.kind=kk;return r4}const r=is8x(v)?dec7(v,8,BigInt(HG0),C16,true):dec7(v);if(r.st)r.st.kind='8';return r}
 function dec7(v,nb=8,salt=0n,CC=K7.C,x8=false){if(!(x8?is7(v.slice(1)):is7(v)))return{err:'코드에 쓰이지 않는 글자가 있습니다. 복사한 코드를 그대로 붙여 넣어 주세요'};
-  const C=CC,W=K7.W,RA=2+3*(C+1),N=BigInt(A7.length);let n=0n,P=1n;if(x8){n=BigInt(v.charCodeAt(0)-HG0);v=v.slice(1)}for(const c of v)n=n*N+BigInt(A7.indexOf(c));
+  const C=CC,W=K7.W,RA=2+3*(C+1),N=BigInt(A7.length);let n=0n,P=1n;if(x8){n=BigInt(HGL.indexOf(v[0]));v=v.slice(1)}for(const c of v)n=n*N+BigInt(A7.indexOf(c));
   const n0=n,pop=r=>{const x=Number(n%BigInt(r));n/=BigInt(r);P*=BigInt(r);return x};
-  const nm=pop(2),u2=pop(2),u1=pop(2),u0=pop(2),lg=pop(C+1),rm=pop(rimRadix(nb,CC===C16)),bd=pop(C);
+  const lp=C===C16?pop(2):(nb===4?1:0),nm=pop(2),u2=pop(2),u1=pop(2),u0=pop(2),lg=pop(C+1),rm=pop(rimRadix(nb,CC===C16)),bd=pop(C);
   const take=(one,r)=>{const a=Array.from({length:one?1:nb},()=>pop(r)).reverse();return one?Array(nb).fill(a[0]):a};
   const sw=take(u2,W),sa=take(u1,RA),bt=take(u0,C);
   const legacy=n===0n&&nb===8&&C===K7.C;   // 확인 글자 없는 예전 코드는 8구만 있어요
   if(!legacy){const M=x8?room8x(P):room7(P);if(n===0n||n>=M||n!==chk7(n0%P+salt,M))return{err:'코드 중 글자가 빠졌거나 바뀐 것 같습니다. 디자인 화면의 [주문코드 복사]로 다시 복사해 붙여 넣어 주세요'}}
   const shp=sa.map(x=>x<2?K7.SK[x]:K7.SK[2+Math.floor((x-2)/(C+1))]),ac=sa.map(x=>x<2?0:(x-2)%(C+1));
   if(!COLORS[bd]||(lg&&!COLORS[lg-1])||bt.some(i=>!COLORS[i])||sw.some(i=>!SW[i])||ac.some(i=>i&&!COLORS[i-1])||rm>rimCode(nb,C===C16).length)return{err:'코드가 맞지 않습니다. 복사한 코드를 그대로 붙여 넣어 주세요'};
-  return{st:{rim:rm?rimCode(nb,C===C16)[rm-1]:false,logo:lg?COLORS[lg-1].id:null,body:COLORS[bd].id,btn:bt.map(i=>COLORS[i].id),shp,tone:shp.map(k=>SH[k].acc?'2':'1'),acc:ac.map((i,j)=>i&&SH[shp[j]].acc?COLORS[i-1].id:null),sw:sw.map(i=>SW[i].id),nomag:nm===1},legacy}}
+  return{st:{rim:rm?rimCode(nb,C===C16)[rm-1]:false,logo:lg?COLORS[lg-1].id:null,body:COLORS[bd].id,btn:bt.map(i=>COLORS[i].id),shp,tone:shp.map(k=>SH[k].acc?'2':'1'),acc:ac.map((i,j)=>i&&SH[shp[j]].acc?COLORS[i-1].id:null),sw:sw.map(i=>SW[i].id),nomag:nm===1,loop:lp?'in':'out'},legacy}}
 function code(){return code7()}
 function codeSD(){const K=CK5,ci=id=>COLORS.findIndex(c=>c.id===id),si=id=>SW.findIndex(x=>x.id===id),hi=k=>K.h.indexOf(k==='T'?'H':k);
   const f=[[ci(S.body),K.c],[S.rim?(K.r?RIMKEYS.indexOf(S.rim)+1:(S.rim==='pk'?2:1)):0,K.r?RIMKEYS.length+1:3],[S.logo?ci(S.logo)+1:0,K.c+1]],uni=a=>a.every(x=>x===a[0]);
@@ -911,7 +911,7 @@ function chipSw(id,label){return`<span class="cdot"><i style="background:${SWM[i
 function swIcon(x){const dk=lum(x.hex)<110,st=dk?'#111':'#6E5A52';return`<svg class="ico" viewBox="0 0 44 44" aria-hidden="true"><rect x="5" y="25" width="34" height="14" rx="3" fill="${x.house||x.hex}" fill-opacity="${x.house?1:.28}" stroke="#6E5A52" stroke-width="1.2"/><rect x="10" y="16" width="24" height="10" rx="2" fill="${x.house?mix(x.house,.35):'#FBF8F5'}" stroke="#6E5A52" stroke-width="1.2"/><path d="M14 16 v-7 h16 v7 Z" fill="${x.hex}" stroke="${st}" stroke-width="1"/><path d="M19.5 9 v-4.5 h5 v4.5" fill="${x.hex}" stroke="${st}" stroke-width="1"/><line x1="16" y1="12.5" x2="28" y2="12.5" stroke="${dk?'#fff':'#6E5A52'}" stroke-opacity=".45" stroke-width="1"/></svg>`}
 function summaryRows(){const sm={};S.shp.forEach(k=>sm[k]=(sm[k]||0)+1);const ac=S.btn.map((_,i)=>i).filter(i=>hasAcc(i));
   const colorChips=arr=>{const m={};arr.forEach(id=>m[id]=(m[id]||0)+1);return Object.entries(m).map(([id,n])=>chip(id,`${C[id].name} ${n}`)).join('')};
-  let h=`<div class="row"><dt>본체</dt><dd>${chip(S.body,C[S.body].name)}${S.rim?`<span class="cdot"><i style="${rimOf().col&&C[rimOf().col]?swatchBg(C[rimOf().col]):'background:'+rimOf().hex}"></i>${rimOf().name} 테두리</span>`:''}</dd></div><div class="row"><dt>로고</dt><dd>${S.logo?chip(S.logo,C[S.logo].name):'본체와 같은 색'}</dd></div>${S.nomag?'<div class="row"><dt>자석</dt><dd><b>자석 없음</b> (자석 기능 빼기)</dd></div>':''}
+  let h=`<div class="row"><dt>본체</dt><dd>${chip(S.body,C[S.body].name)}${S.rim?`<span class="cdot"><i style="${rimOf().col&&C[rimOf().col]?swatchBg(C[rimOf().col]):'background:'+rimOf().hex}"></i>${rimOf().name} 테두리</span>`:''}</dd></div><div class="row"><dt>로고</dt><dd>${S.logo?chip(S.logo,C[S.logo].name):'본체와 같은 색'}</dd></div><div class="row"><dt>고리</dt><dd>${loopIn()?'안쪽 고리':'바깥 고리'}</dd></div>${S.nomag?'<div class="row"><dt>자석</dt><dd><b>자석 없음</b> (자석 기능 빼기)</dd></div>':''}
   <div class="row"><dt>버튼 모양</dt><dd>${SHAPES.filter(x=>sm[x.k]).map(x=>`${x.name} ${sm[x.k]}`).join(' · ')}</dd></div>
   <div class="row"><dt>버튼 색상</dt><dd>${colorChips(S.btn)}</dd></div>`;
   if(ac.length)h+=`<div class="row"><dt>테두리·하트·별</dt><dd>${['1','2'].map(t=>[t,ac.filter(i=>S.tone[i]===t).length]).filter(x=>x[1]).map(([t,n])=>(t==='1'?'원톤 ':'투톤 ')+n).join(' · ')}${(()=>{const m={};ac.filter(i=>S.tone[i]==='2').forEach(i=>{const a=(S.acc&&S.acc[i])||accOf(i);m[a]=(m[a]||0)+1});const e=Object.entries(m);return e.length?'<br>'+e.map(([id,k])=>chip(id,'투톤 색 '+C[id].name+' '+k)).join(''):''})()}</dd></div>`;
@@ -945,7 +945,7 @@ function kindPanel(){return`<h2 class="ptitle">클리커 종류</h2><p class="le
 // 종류를 바꾸면 버튼 수가 달라져요. 줄어들면 앞 번호만 남기고, 늘어나면 고른 것을 되풀이해서 채워요.
 function setKind(k){if(!KINDS[k]||k===S.kind)return;const n=KINDS[k].n,fit=a=>Array.from({length:n},(_,i)=>a[i%a.length]);// 테두리 색도 옮겨요: 8구 테두리 → 같은 색 4구 테두리, 4구 테두리 → 8구에 같은 색이 있으면 그 테두리, 없으면 뺌
   if(S.rim){const was=rimDef(S.rim),col=was&&was.col;S.rim=n===4?(col?'c_'+col:false):(RIMKEYS.find(r=>RIMS[r].col===col)||(col?'c_'+col:false))}
-  S.kind=k;['btn','shp','tone','acc','sw'].forEach(key=>{S[key]=fit(S[key])});S.sel=0}
+  S.kind=k;S.loop=loopDef(k);['btn','shp','tone','acc','sw'].forEach(key=>{S[key]=fit(S[key])});S.sel=0}
 function renderKind(){const a=$('#kind-val'),b=$('#kind-n'),c=$('#kind-short');if(a)a.textContent=K().full;if(b)b.textContent=NB();if(c)c.textContent=K().name}
 function renderPanel(){if(VIEW){renderViewPanel();return}let h='';const i=stepIdx();
   if(S.step==='kind'){h+=kindPanel()}else if(S.step==='body'){
@@ -956,6 +956,9 @@ function renderPanel(){if(VIEW){renderViewPanel();return}let h='';const i=stepId
       <div class="best-row">${BEST.map(([id,p],k)=>{const c=C[id],sz=k===0?88:70,dark=lum(c.hex)<120;return`<button type="button" class="best-item" data-color="${id}" data-scope="body"><i style="width:${sz}px;height:${sz}px;${swatchBg(c)};color:${dark?'#fff':'#1B1512'}"><b>${p}<small>%</small></b></i>${c.name}</button>`}).join('')}</div>
       <small>최근 3개월 내 주문 기준</small></div></div>
     <div class="sec"><div class="sec-head"><h3>본체 색상</h3><span class="sel">${C[S.body].name}</span></div>${swatchGrid('body')}</div>
+    <div class="sec"><div class="sec-head"><h3>고리 위치</h3><span class="sel">${loopIn()?'안쪽 고리':'바깥 고리'}</span></div>
+    <p class="help">키링 줄을 거는 고리 모양입니다. 추가금 없음.</p>
+    <div class="logo-row loop-row">${[['out','바깥 고리','모서리 밖 고리'],['in','안쪽 고리','본체 모서리 안쪽']].map(([k,nm,d])=>`<button type="button" class="logo-sw" data-loop="${k}" aria-pressed="${loopIn()===(k==='in')}" title="${d}"><svg viewBox="0 0 26 26" width="26" height="26" aria-hidden="true"><rect x="2" y="6" width="${k==='out'?16:20}" height="18" rx="4" fill="#E8DED6" stroke="#6E5A52" stroke-width="1.2"/>${k==='out'?'<circle cx="20" cy="6" r="3.6" fill="#E8DED6" stroke="#6E5A52" stroke-width="1.2"/><circle cx="20" cy="6" r="1.5" fill="#fff" stroke="#6E5A52" stroke-width=".8"/>':'<circle cx="19" cy="10" r="1.6" fill="#6E5A52"/>'}</svg><span>${nm}</span></button>`).join('')}</div></div>
     <div class="sec"><div class="sec-head"><h3>튜닝 옵션 · 본체 테두리</h3><span class="sel">${S.rim?rimOf().name+' 테두리 · +'+won(PRICE.RIM)+'원':'기본 · 추가금 없음'}</span></div>
     <p class="help">본체 가장자리에 다른 색 테두리를 덧댑니다. 색상 선택 시 <b>+${won(PRICE.RIM)}원</b>.</p>
     <div class="logo-row rim-row"><button type="button" class="logo-sw" data-rim="0" aria-pressed="${!S.rim}" title="본체와 같은 색"><i style="${swatchBg(C[S.body])}"></i><span>기본</span></button>${rimKeysFor(S.kind).map(k=>[k,rimDef(k)]).map(([k,r])=>`<button type="button" class="logo-sw" data-rim="${k}" aria-pressed="${S.rim===k}" title="${r.name} 테두리 +${won(PRICE.RIM)}원"><i style="${r.col&&C[r.col]?swatchBg(C[r.col]):'background:'+r.hex}"></i><span>${r.name}</span></button>`).join('')}</div>${glossNote(rimKeysFor(S.kind))}</div>
@@ -1040,6 +1043,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.sw){S.sw[S.sel]=t.dataset.sw;if(t.classList.contains('sw')&&S.sel<7)S.sel++;render();return}
   if(t.dataset.rim){S.rim=t.dataset.rim==='0'?false:t.dataset.rim;render();status(S.rim?rimOf().name+' 테두리를 선택했습니다':'테두리를 뺐습니다');return}
   if(t.dataset.kind){setKind(t.dataset.kind);render();status(K().name+' 클리커로 바꿨습니다');return}
+  if(t.dataset.loop){S.loop=t.dataset.loop;render();status('고리 위치: '+(loopIn()?'안쪽 고리':'바깥 고리'));return}
   if(t.dataset.logo){S.logo=t.dataset.logo==='0'?null:t.dataset.logo;if(!VIEW)S.view='iso';render();if(!VIEW)turnCam(K().logo==='y'?CAM0:CAM_LOGO);status('로고 색상: '+(S.logo?C[S.logo].name:'본체와 같은 색'));return}
   if(t.dataset.tone){S.tone[S.sel]=t.dataset.tone;render();return}
   if(t.dataset.sel){S.sel=+t.dataset.sel;lastPick=null;render();return}
@@ -1081,7 +1085,7 @@ document.addEventListener('paste',e=>{const t=e.target;if(!t||!['code-in','v-in'
 // 자석 빼기는 코드 끝 '-U'(Base32에 없는 글자)로 표시
 // 고객이 손으로 친 코드도 받아 줘요: 소문자 → 대문자, 전각 문자(＃ ￦ 등) → 일반 문자, 한글 키보드의 \ → ₩
 function normCode(raw){return String(raw||'').normalize('NFKC').replace(/\\/g,'₩').toUpperCase()}
-function parseCode(raw){raw=normCode(raw);let v=extractCode(raw).replace(/\s+/g,'');if(isNew(v)||(v&&!/^SD/i.test(v)&&is7(v)))return decode7(v);v=v.toUpperCase().replace(/^SD(?!-)/,'SD-');const nm=/-?U$/.test(v);if(nm)v=v.replace(/-?U$/,'');const r=parseCode0(v);if(r&&r.st){r.st.nomag=nm;r.st.kind='8'}return r}
+function parseCode(raw){raw=normCode(raw);let v=extractCode(raw).replace(/\s+/g,'');if(isNew(v)||(v&&!/^SD/i.test(v)&&is7(v)))return decode7(v);v=v.toUpperCase().replace(/^SD(?!-)/,'SD-');const nm=/-?U$/.test(v);if(nm)v=v.replace(/-?U$/,'');const r=parseCode0(v);if(r&&r.st){r.st.nomag=nm;r.st.kind='8';r.st.loop='out'}return r}
 function parseCode0(raw){
   let v=extractCode(raw).toUpperCase().replace(/\s+/g,'');
   const x8=s=>s.length===1?s.repeat(8):s;let m,btn,shp,tone,sw=null;
@@ -1108,7 +1112,7 @@ function snapImage(label,cb){
 function exportImage(){snapImage(code(),url=>{$('#modal-img').src=url;$('#modal').hidden=false});draw(false)}
 // ── 주문코드 확인 (고객 최종 확인 · 판매자 제작 확인) ──
 let vState=null;
-function makerRows(){return `<tr><th>본체</th><td colspan="4">${C[S.body].name}${S.rim?' + <b>'+rimOf().name+' 테두리</b>':''} · 로고 ${S.logo?'<b>'+C[S.logo].name+'</b>':'본체색'}${S.nomag?' · <b>자석 없음</b>':''}</td></tr>`+S.btn.map((id,i)=>`<tr><th>${i+1}</th><td>${SH[S.shp[i]].name}</td><td>${C[id].name}</td><td>${hasAcc(i)?(S.tone[i]==='2'?'투톤 · <b>'+C[(S.acc&&S.acc[i])||accOf(i)].name+'</b>':'원톤'):'—'}</td><td>${swName(S.sw[i])}<small> ${SWM[S.sw[i]].type}</small></td></tr>`).join('')}
+function makerRows(){return `<tr><th>본체</th><td colspan="4">${C[S.body].name}${S.rim?' + <b>'+rimOf().name+' 테두리</b>':''} · 로고 ${S.logo?'<b>'+C[S.logo].name+'</b>':'본체색'}${S.nomag?' · <b>자석 없음</b>':''} · 고리 ${loopIn()?'<b>안쪽</b>':'바깥'}</td></tr>`+S.btn.map((id,i)=>`<tr><th>${i+1}</th><td>${SH[S.shp[i]].name}</td><td>${C[id].name}</td><td>${hasAcc(i)?(S.tone[i]==='2'?'투톤 · <b>'+C[(S.acc&&S.acc[i])||accOf(i)].name+'</b>':'원톤'):'—'}</td><td>${swName(S.sw[i])}<small> ${SWM[S.sw[i]].type}</small></td></tr>`).join('')}
 function openVerify(pre){$('#verify').hidden=false;if(pre){$('#v-in').value=pre;runVerify()}else{$('#v-out').innerHTML='';$('#v-in').focus()}}
 function runVerify(){
   const r=parseCode($('#v-in').value),out=$('#v-out');
@@ -1141,7 +1145,7 @@ window.SEDAL={
   // 주문 코드 해석. 실패하면 {err, code}
   dec:raw=>{const r=parseCode(raw),code=extractCode(raw);if(r.err)return{err:r.err,code};const keep=S;
     try{S={...structuredClone(S),...structuredClone(r.st),acc:r.st.acc?structuredClone(r.st.acc):Array(r.st.btn.length).fill(null),step:'done',sel:0};
-      return{code,legacy:!!r.legacy,kind:S.kind,kindName:K().name,body:S.body,rim:S.rim||null,logo:S.logo||null,nomag:!!S.nomag,btn:S.btn.map((id,i)=>({shp:S.shp[i],color:id,acc:SH[S.shp[i]].acc?accOf(i):null,sw:S.sw[i]})),price:total(),breakdown:breakdown().replace(/<[^>]+>/g,'')}}
+      return{code,legacy:!!r.legacy,kind:S.kind,kindName:K().name,loop:loopIn()?'in':'out',body:S.body,rim:S.rim||null,logo:S.logo||null,nomag:!!S.nomag,btn:S.btn.map((id,i)=>({shp:S.shp[i],color:id,acc:SH[S.shp[i]].acc?accOf(i):null,sw:S.sw[i]})),price:total(),breakdown:breakdown().replace(/<[^>]+>/g,'')}}
     finally{S=keep}},
   // 미리보기 그림(data URL)을 cb 로 돌려줘요. raw 는 주문 코드, 또는 'st:'+JSON({body,btn,shp,sw,label}) (키링처럼 한 색으로 그릴 때).
   // logoSide 가 참이면 로고가 있는 옆면(고리 반대편)이 보이게 반대쪽에서 찍어요

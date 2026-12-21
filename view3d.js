@@ -142,7 +142,7 @@ let lab=null,T,renderer,scene,camera,group,ground,dirL,canvas,stage,on=false,key
     bodies.push(add(new T.Mesh(shapeGeo(ins(2.8,0),null,fz-1.6),dark),[]));
     bodies.push(add(new T.Mesh(shapeGeo(side[0],null,0.02),bm),[]));
     // key-ring loop on the corner (4구는 고리가 본체 안쪽에 있어서 밖으로 나온 고리를 그리지 않아요)
-    if(NBn()!==4){const lc=[M.bw/2-M.br+(M.br+1.3)*0.7071,M.bl/2-M.br+(M.br+1.3)*0.7071],Lz=top-0.6;
+    if(typeof loopIn==='function'?!loopIn():NBn()!==4){const lc=[M.bw/2-M.br+(M.br+1.3)*0.7071,M.bl/2-M.br+(M.br+1.3)*0.7071],Lz=top-0.6;
       const tor=new T.Mesh(new T.TorusGeometry(2.3,0.85,14,40),bm);tor.rotation.x=Math.PI/2;tor.scale.set(1,1,1.35);tor.position.set(...P(lc[0],lc[1],Lz-1.25));bodies.push(add(tor,[]))}
     // SE:DAL logo on the long wall
     {const cv=document.createElement('canvas');cv.width=512;cv.height=140;const g=cv.getContext('2d'),lc=S.logo?hexOf(S.logo):mix(hexOf(b),lum(hexOf(b))<120?0.22:-0.18);
@@ -214,7 +214,7 @@ let lab=null,T,renderer,scene,camera,group,ground,dirL,canvas,stage,on=false,key
     const iso=document.getElementById('vw-iso'),want=!iso.hidden;
     if(want!==on){on=want;stage.classList.toggle('gl',on)}
     if(!on)return;
-    const k=JSON.stringify([S.body,S.btn,S.shp,S.tone,S.acc,S.rim,S.logo,S.kind,S.step==='shape',S.part==='btn'&&S.step!=='code'?S.sel:-1]);
+    const k=JSON.stringify([S.body,S.btn,S.shp,S.tone,S.acc,S.rim,S.logo,S.kind,S.loop,S.step==='shape',S.part==='btn'&&S.step!=='code'?S.sel:-1]);
     if(k!==key){key=k;build()}
     placeCam();paint()}
   function paint(){if(!on||raf)return;raf=requestAnimationFrame(()=>{raf=0;renderer.render(scene,camera);try{swLab3d()}catch(err){console.warn('3D labels',err)}})}
