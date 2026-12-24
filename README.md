@@ -20,6 +20,8 @@ Settings → Pages → Source: Deploy from a branch → Branch: `main` / `/(root
 - 예전 3색(초코·핑크·화이트)이 아닌 테두리나 안쪽 고리을 고른 8구 디자인은 첫 글자가 한글(사·새·크 제외)인 확장 코드로 나갑니다. 예전 코드는 그대로 읽힙니다. 확장·4구 코드는 색 16종까지 담습니다.
 - 본체·로고·버튼·테두리 모두 색상표의 모든 색을 고를 수 있습니다(테두리 값은 `c_`+색 id). 어떤 조합이든 8구 코드는 20자, 4구 코드는 16자 이내입니다.
 - 스위치 축 단계도 3D로 보이고, 축 이름표는 3D 위 SVG(`view3d.js`의 `swLab3d`)로 그립니다.
+- three.js는 `vendor/three.r128.min.js`에서 불러오고, 실패하면 cdnjs로 넘어갑니다. `view3d.js`를 바꾸면 `index.html`과 `xmas/index.html`의 `?v=`와 두 `sw.js` 버전을 같이 올립니다.
+- 되돌리기는 `remember()`/`undo()`, 주문 마무리 창은 `#done`(코드 복사는 `copyNow()`)입니다. 가격은 `index.html`과 `check.html`에서 같은 값이 나와야 합니다.
 
 ## 크리스마스 클리커 커스텀 (`xmas/`)
 - 주소: https://sedalclicker.github.io/Sedal-Lab/xmas/
