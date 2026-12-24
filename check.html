@@ -32,7 +32,7 @@
 :root{
   color-scheme:light;
   --bg:#FFFFFF; --bar:#F0EBE3; --sunken:#F6F3EF; --stage:#FFFFFF;
-  --ink:#1B1512; --ink-2:#6E655F; --ink-3:#7D746D; --line:#E6DFD8; --line-2:#D4CBC2;
+  --ink:#1B1512; --ink-2:#6E655F; --ink-3:#6B625B; --line:#E6DFD8; --line-2:#D4CBC2;
   --accent:#4E2F23; --accent-ink:#FFFFFF; --check:#4E2F23; --best:#D6432F; --focus:#9A6B55;
   --shadow:0 22px 44px -30px rgba(50,30,20,.45);
   --body:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
@@ -113,7 +113,7 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
 .stage.btn-step .turn{opacity:0}
 .sel-ring{animation:selp 1.3s ease-in-out infinite}@keyframes selp{0%,100%{stroke-opacity:.9;stroke-width:1.1}50%{stroke-opacity:.25;stroke-width:2.6}}
 .stage .view g[data-i]{transition:opacity .2s}
-.stage .disclaim{position:absolute;left:12px;bottom:8px;margin:0;font-size:11px;line-height:1.3;color:#8A7F78;pointer-events:none;z-index:2}
+.stage .disclaim{position:absolute;left:12px;bottom:8px;margin:0;font-size:11px;line-height:1.3;color:#6B625B;pointer-events:none;z-index:2}
 .seg{display:inline-flex;border:1px solid var(--line-2);border-radius:3px;overflow:hidden}
 .seg button{appearance:none;border:0;background:transparent;color:var(--ink-2);padding:9px 18px;font-size:14px;font-weight:500;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
@@ -219,11 +219,11 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
 .addon-guide{border:1.5px solid #03C75A;background:#F0FBF4;border-radius:6px;padding:12px 14px;margin:10px 0}.addon-guide>b{display:block;font-size:14px;margin-bottom:6px}.addon-guide ul{list-style:none;margin:0;padding:0}.addon-guide li{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px dashed var(--line-2);font-size:14px}.addon-guide li:first-child{border-top:0}.addon-guide li span{flex:1}.addon-guide li em{font-style:normal;color:var(--ink-2)}.addon-guide p{margin:4px 0 0;font-size:13px;color:var(--ink-2)}.addon-guide .ag-total{margin-top:8px;padding-top:8px;border-top:1px solid var(--line-2);color:var(--ink)}.addon-guide s{margin-left:6px;color:var(--ink-3)}.addon-guide.none{border-color:var(--line-2);background:var(--sunken)}
 .v-new{margin:10px 0;padding:10px 12px;border-radius:6px;background:#FFF6E5;font-size:13px}.v-new .codebox{margin-top:8px}
 .load{display:flex;gap:8px;flex-wrap:wrap}
-.load input{flex:1 1 200px;min-width:0;font:500 14px var(--mono);padding:10px 12px;border-radius:3px;border:1px solid var(--line-2);background:var(--bg);color:var(--ink);text-transform:uppercase}
+.load input{flex:1 1 200px;min-width:0;font:500 16px var(--mono);padding:10px 12px;min-height:44px;border-radius:3px;border:1px solid var(--line-2);background:var(--bg);color:var(--ink);text-transform:uppercase}
 .status{font-size:13px;color:var(--ink-2);min-height:1.2em;margin:0}
 .help{margin:0;font-size:13px;color:var(--ink-2)}
 .order-guide{margin:0 0 12px;padding:12px 14px;border-radius:6px;background:#EEF4EA;color:#2F4A2A;font-size:14px;line-height:1.55}.order-guide>b{display:block;margin-bottom:6px}.order-guide ol{margin:0;padding-left:20px}.order-guide li{margin:3px 0}.order-guide li b{color:#1F3A1B}
-.panel-nav{position:sticky;bottom:env(safe-area-inset-bottom,0px);margin-top:auto;display:flex;justify-content:space-between;gap:10px;padding:14px clamp(16px,3vw,40px) calc(14px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line);z-index:5}
+.panel-nav{position:sticky;bottom:0;margin-top:auto;display:flex;justify-content:space-between;gap:10px;padding:14px clamp(16px,3vw,40px) calc(14px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line);z-index:5}
 .panel-nav .btn{padding:13px 22px;font-size:15px;min-width:120px;justify-content:center}
 .panel-nav .btn.primary{flex:1;max-width:260px}
 
@@ -352,7 +352,9 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
   .price strong{font-size:16px}
 }
 
-.site-foot{padding:14px 20px 18px;text-align:center;font-size:11px;color:#9A9086;letter-spacing:.2px}
+/* 휴대폰: 누르는 곳과 글자를 크게 (2026-12-25) */
+@media (max-width:960px){.btn,.seg button{min-height:44px}.disclaim,.cdot em{font-size:12px!important}.load .btn{flex:1 1 auto;justify-content:center;text-decoration:none}}.load a.btn{text-decoration:none}
+.site-foot{padding:14px 20px 18px;text-align:center;font-size:12px;color:#6B625B;letter-spacing:.2px}
 </style>
 
 <script data-goatcounter="https://sedallab.goatcounter.com/count" async src="gc-count.js"></script>
@@ -507,7 +509,7 @@ function loopIn(){return(S.loop||loopDef(S.kind))==='in'}
 function mkExample(kind){const k=KINDS[kind]?kind:'8',n=KINDS[k].n;return{kind:k,rim:false,nomag:false,logo:null,body:'iv',btn:Array(n).fill('iv'),shp:Array(n).fill('B'),tone:Array(n).fill('2'),acc:Array(n).fill(null),sw:Array(n).fill(SW_START),loop:loopDef(k),part:'body',sel:0,step:'kind',view:'iso'}}
 const EXAMPLE=mkExample('8');
 let S=load()||structuredClone(EXAMPLE);
-function load(){try{const v=JSON.parse(localStorage.getItem('sedal-choco-v3')||'null');if(v&&!KINDS[v.kind])v.kind='8';const n=v?KINDS[v.kind].n:8;if(v&&v.btn&&v.btn.length===n&&v.btn.every(x=>C[x])&&C[v.body]){if(v.shp)v.shp=v.shp.map(x=>x==='R'?'B':x);if(!(v.shp&&v.shp.length===n&&v.shp.every(x=>SH[x])))v.shp=Array(n).fill(SH[v.shape]?v.shape:'B');delete v.shape;if(!(v.tone&&v.tone.length===n&&v.tone.every(x=>x==='1'||x==='2')))v.tone=v.btn.map((b,i)=>v.acc&&v.acc[i]===b?'1':'2');delete v.acc;delete v.layer;v.tone=v.shp.map(k=>SH[k].acc?'2':'1');if(!(v.acc&&v.acc.length===n))v.acc=Array(n).fill(null);v.acc=v.acc.map(x=>C[x]&&!C[x].nobodyAcc?x:null);v.rim=v.rim===true?'ch':(rimKeysFor(v.kind).includes(v.rim)?v.rim:false);if(!(v.logo&&C[v.logo]))v.logo=null;v.nomag=v.nomag===true;if(v.sw)v.sw=v.sw.map(x=>x==='rw'?'lp':x);if(!(v.sw&&v.sw.length===n&&v.sw.every(x=>SWM[x])))v.sw=Array(n).fill(SW_START);return v}}catch(e){}return null}
+function load(){try{const v=JSON.parse(localStorage.getItem('sedal-choco-v3')||'null');if(v&&!KINDS[v.kind])v.kind='8';const n=v?KINDS[v.kind].n:8;if(v&&v.btn&&v.btn.length===n&&v.btn.every(x=>C[x])&&C[v.body]){/* 'nomag'이 있으면 지금 형식: 링(R)·투톤 색(acc)을 그대로 둬요. 없으면 아주 예전 저장값 */const now='nomag' in v;if(v.shp&&!now)v.shp=v.shp.map(x=>x==='R'?'B':x);if(!(v.shp&&v.shp.length===n&&v.shp.every(x=>SH[x])))v.shp=Array(n).fill(SH[v.shape]?v.shape:'B');delete v.shape;if(!(v.tone&&v.tone.length===n&&v.tone.every(x=>x==='1'||x==='2')))v.tone=v.btn.map((b,i)=>v.acc&&v.acc[i]===b?'1':'2');if(!now)delete v.acc;delete v.layer;v.tone=v.shp.map(k=>SH[k].acc?'2':'1');if(!(v.acc&&v.acc.length===n))v.acc=Array(n).fill(null);v.acc=v.acc.map(x=>C[x]&&!C[x].nobodyAcc?x:null);v.rim=v.rim===true?'ch':(rimKeysFor(v.kind).includes(v.rim)?v.rim:false);if(!(v.logo&&C[v.logo]))v.logo=null;v.nomag=v.nomag===true;if(v.sw)v.sw=v.sw.map(x=>x==='rw'?'lp':x);if(!(v.sw&&v.sw.length===n&&v.sw.every(x=>SWM[x])))v.sw=Array(n).fill(SW_START);return v}}catch(e){}return null}
 function save(){try{localStorage.setItem('sedal-choco-v3',JSON.stringify(S))}catch(e){}}
 function rgb(h){const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]}
 function mix(hex,amt){const[r,g,b]=rgb(hex),t=amt<0?0:255,p=Math.abs(amt);return'#'+[r,g,b].map(v=>Math.round(v+(t-v)*p).toString(16).padStart(2,'0')).join('')}
@@ -689,7 +691,7 @@ function swLabels(v,host,xs){const svg=host.querySelector('svg'),stage=host.clos
   const toU=(px,py)=>[(px-m.e)/m.a,(py-m.f)/m.d];const[vx0,vy0]=toU(sr.left,sr.top),[vx1,vy1]=toU(sr.right,sr.bottom);
   const fs=12/pxu,gap=fs*1.6,mx0=Math.min(...xs),mx1=Math.max(...xs),cx=(mx0+mx1)/2,L=[],R=[];
   for(let i=0;i<NB();i++){const p=v.cam.pr([...worldCap(i),M.capH]);(p[0]<cx?L:R).push({i,p,y:p[1]})}
-  const lay=arr=>{arr.sort((a,b)=>a.y-b.y);for(let k=1;k<arr.length;k++)if(arr[k].y<arr[k-1].y+gap)arr[k].y=arr[k-1].y+gap;
+  const tp=stage.clientWidth<600?vy0+46/pxu:-1e9,lay=arr=>{arr.sort((a,b)=>a.y-b.y);if(arr.length&&arr[0].y<tp)arr[0].y=tp;for(let k=1;k<arr.length;k++)if(arr[k].y<arr[k-1].y+gap)arr[k].y=arr[k-1].y+gap;
     const lim=vy1-fs*1.2;if(arr.length&&arr[arr.length-1].y>lim){const d=arr[arr.length-1].y-lim;arr.forEach(a=>a.y-=d)}};
   lay(L);lay(R);
   const tw=s=>[...s].reduce((t,ch)=>t+(/[ㄱ-힝]/.test(ch)?fs*1.0:fs*0.62),0);
@@ -702,7 +704,7 @@ function swLabels(v,host,xs){const svg=host.querySelector('svg'),stage=host.clos
     g+=`<circle cx="${dotX.toFixed(2)}" cy="${it.y.toFixed(2)}" r="${(fs*0.36).toFixed(2)}" fill="${x.hex}" stroke="#6E5A52" stroke-width="${0.6/pxu}"/>`;
     g+=`<text x="${txtX.toFixed(2)}" y="${(it.y+fs*0.36).toFixed(2)}" font-size="${fs.toFixed(2)}" font-weight="${sel?700:500}" fill="${sel?'#D95F7C':'#3A2E2A'}" text-anchor="${left?'end':'start'}" paint-order="stroke" stroke="#FBF8F5" stroke-width="${3/pxu}" stroke-linejoin="round">${nm}</text>`};
   L.forEach(it=>one(it,true));R.forEach(it=>one(it,false));svg.insertAdjacentHTML('beforeend',g+'</g>')}
-function draw(forExport){VIEWS.forEach(v=>drawView(v,forExport))}
+function draw(forExport){VIEWS.forEach(v=>{if(!forExport&&!VIEW&&document.getElementById(v.id).hidden)return;drawView(v,forExport)})}   // 화면에 안 보이는 쪽(입체/평면)은 건너뛰어요
 const SND={};
 // ───────────────────────── UI ─────────────────────────
 const $=s=>document.querySelector(s);
@@ -724,7 +726,7 @@ function altPrice(){return PRICE.SET+soloSum()+(S.rim?PRICE.RIM:0)}
 function altCheaper(){return isSet()&&altPrice()<customPrice()}
 // 단색 세트: 본체·버튼 8개·로고가 모두 같은 색 + 스위치 축 8개 통일 + 버튼 모양 통일(기본형 또는 무지형) + 유료 옵션(테두리·하트·별) 없음 → 기본 판매 제품과 같아 기본가 할인
 // 투톤 상단색을 추천 색이 아닌 색으로 바꾼 버튼이 있으면 기본 상품 개별 옵션으로 고를 수 없어 커스텀으로 주문해요
-const BASE_BODY=['sy','ww','cc','lv','ml','st','wd','sd'];// 기본 상품(스마트스토어)에서 고를 수 있는 본체 색
+const BASE_BODY=['sy','ww','cc','lv','ml','st','wd','sd','iv'];// 기본 상품(스마트스토어)에서 고를 수 있는 본체 색
 function isSet(){if(S.kind!=='8')return false;   // 기본 상품(단색 세트)은 8구만 있어요
   const b=S.body,free=S.shp.filter(k=>!SH[k].acc);return BASE_BODY.includes(b)&&S.btn.every(x=>x===b)&&(!S.logo||S.logo===b)&&S.sw.every(x=>x===S.sw[0])&&free.every(x=>x===free[0])&&S.shp.every((k,i)=>!SH[k].acc||!(S.acc||[])[i]||S.acc[i]===PAIR[S.btn[i]])}
 function nomagNote(){return S.nomag?`<br><b>자석 기능 빼기</b>는 추가금 없이 <b>판매자 요청사항</b>란에 <b>"자석 없이 제작"</b>이라고 적어 주시면 됩니다.`:''}
@@ -789,7 +791,7 @@ function endDrag(e){if(!drag)return;const d=drag;drag=null;stage.classList.remov
   if(d.target.closest&&d.target.closest('[data-part="body"]')){S.step='body';syncPart();lastPick=null;render()}}
 stage.addEventListener('pointerup',endDrag);stage.addEventListener('pointercancel',()=>{drag=null;stage.classList.remove('grabbing')});
 $('#cam-reset').onclick=()=>{cancelAnimationFrame(camAnim);camS={...CAM0};setCam();drawView(VIEWS[1],false)};
-$('#view-seg').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;S.view=b.dataset.view;applyView();save()});
+$('#view-seg').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;S.view=b.dataset.view;applyView();draw(false);save()});
 function applyView(){const iso=S.view==='iso';$('#vw-iso').hidden=!iso;$('#vw-top').hidden=iso;$('.floor').hidden=!iso;$('#cam-reset').hidden=!iso;document.querySelectorAll('#view-seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===S.view))}
 
 // helpers
@@ -931,7 +933,7 @@ function renderViewPanel(){const n=twoCount();
   <dl class="summary">${summaryRows().replace(/<div class="row"><dt>금액<\/dt>[\s\S]*$/,'')}</dl>
   <div class="v-price"><span>결제 금액</span><b>${won(total())}원</b><em>${breakdown()}</em></div>${optN()?`<p class="heart-alert">${heartMsg()}</p>`:''}
   <details class="v-sheet"><summary>제작 시트 (버튼별 상세)</summary><table><thead><tr><th>#</th><th>모양</th><th>버튼 색</th><th>테두리·하트</th><th>축</th></tr></thead><tbody>${makerRows()}</tbody></table></details>
-  <div class="load"><button type="button" class="btn" id="img">이미지로 저장</button><button type="button" class="btn" id="share">디자인 링크 공유</button></div>`}
+  <div class="load"><button type="button" class="btn" id="img">이미지로 저장</button><button type="button" class="btn" id="share">디자인 링크 공유</button><a class="btn" href="./#c=${encodeURIComponent(code())}">이 디자인으로 꾸며 보기</a></div>`}
   else h+=`<p class="help">예: CH7/}VBT} · 코드는 커스텀 페이지의 마지막 단계(주문 코드)에서 확인할 수 있습니다.</p>`;
   $('#panel-body').innerHTML=h}
 function viewLoad(useInput=true){const el=$('#vw-code');if(useInput&&el)vwInput=el.value.trim();const r=parseCode(vwInput);if(r.err){vwLoaded=false;vwImg='';Object.assign(S,structuredClone(EXAMPLE));S.step='code';render();draw(false);status(r.err);return}Object.assign(S,structuredClone(r.st));S.step='code';vwLoaded=true;vwInput=code();vwImg='';render();snapImage(code(),url=>{vwImg=url;const im=$('#vw-img');if(im)im.src=url});draw(false);status('코드대로 불러왔습니다')}
@@ -1006,7 +1008,7 @@ function renderPrice(){$('#price-total').textContent=won(total());const n=twoCou
 function renderChip(){const id=S.step==='shape'?'iv':(S.step==='code'||S.step==='kind')?S.body:curColor(),pill=$('#cur-pill');pill.querySelector('i').style.cssText=swatchBg(C[id]);
   pill.querySelector('span').textContent=S.step==='kind'?`${K().name} · 버튼 ${NB()}개`:S.step==='body'?`본체 · ${C[id].name}`:S.step==='code'?`완성 모습 · 본체 ${C[id].name}`:S.step==='shape'?`버튼 ${S.sel+1}번 · ${SH[S.shp[S.sel]].name}`:S.step==='sw'?`버튼 ${S.sel+1}번 · ${swName(S.sw[S.sel])}`:`버튼 ${S.sel+1}번 · ${SH[S.shp[S.sel]].name} · ${C[id].name}`}
 function renderDrawer(){$('#drawer-summary').innerHTML=summaryRows();$('#drawer-code').textContent=code();$('#drawer [data-order]').textContent=orderLabel();$('#drawer-card-help').innerHTML=altCheaper()?'기본 상품 주문서의 <b>[판매자 요청사항]</b>란에 붙여 넣어 주세요.':'주문서의 <b>[커스텀 주문코드]</b> 입력란에 붙여 넣으면 됩니다.'}
-function render(){normTone();syncPart();renderKind();{const sg=$('#stage');if(sg)sg.classList.toggle('btn-step',S.part==='btn'&&!VIEW)}draw(false);applyView();renderSubsteps();renderPanel();renderChip();renderPrice();if(!$('#drawer').hidden)renderDrawer();save()}
+function render(){normTone();syncPart();renderKind();{const sg=$('#stage');if(sg)sg.classList.toggle('btn-step',S.part==='btn'&&!VIEW)}applyView();draw(false);renderSubsteps();renderPanel();renderChip();renderPrice();if(!$('#drawer').hidden)renderDrawer();save()}
 
 // toast
 let toastT=null;function status(t,ms=2200){let el=$('#status');if(el)el.textContent=t;let ts=$('#toast');if(!ts){ts=document.createElement('div');ts.id='toast';ts.setAttribute('role','status');ts.style.cssText='position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:13px;z-index:50;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center';document.body.appendChild(ts)}
@@ -1117,7 +1119,7 @@ function openVerify(pre){$('#verify').hidden=false;if(pre){$('#v-in').value=pre;
 function runVerify(){
   const r=parseCode($('#v-in').value),out=$('#v-out');
   if(r.err){vState=null;out.innerHTML=`<p class="v-err">${r.err}</p>`;return}
-  const keep=S;S={...structuredClone(S),...structuredClone(r.st)};
+  const keep=S,kr=setRevealed;setRevealed=true;S={...structuredClone(S),...structuredClone(r.st)};   // 코드 확인은 항상 실제 결제 금액(기본 상품 할인 포함)
   let html;
   try{const cd=code(),n=twoCount();
     const typed=extractCode(normCode($('#v-in').value));
@@ -1127,7 +1129,7 @@ function runVerify(){
     <details class="v-sheet"><summary>제작 시트 (버튼별 상세)</summary><table><thead><tr><th>#</th><th>모양</th><th>버튼 색</th><th>테두리·하트</th><th>축</th></tr></thead><tbody>${makerRows()}</tbody></table></details>
     <div class="row2"><button class="btn" id="v-edit" type="button">이 조합으로 편집</button></div>`;
     snapImage(cd,url=>{const im=$('#v-img');if(im)im.src=url});
-  }finally{S=keep;draw(false)}
+  }finally{S=keep;setRevealed=kr;draw(false)}
   vState=r.st;out.innerHTML=html;$('.verify-card').scrollTop=0;
 }
 $('#verify').addEventListener('click',e=>{if(e.target.id==='verify')$('#verify').hidden=true});

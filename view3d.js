@@ -4,22 +4,23 @@
    스위치 축 단계도 3D로 보여 주고, 버튼별 축 이름표는 3D 위에 겹친 SVG(swLab3d)로 그려요. WebGL이 안 되면 아무것도 바꾸지 않아요. */
 (function(){
   if(window.SEDAL_VIEW)return;
-  const SRC='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+  // three.js 는 우리 저장소 사본을 먼저 받아요(연결이 한 번 줄고, 다음 방문부터는 저장된 것을 써요). 안 되면 cdnjs 에서 받아요
+  const SRC=[new URL('vendor/three.r128.min.js',document.currentScript.src).href,'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];
   const RF=1.7,WF=13.4;// 실물 초콜릿 버튼: 폭 19.5 중 평평한 윗면 약 13(0.67배)
-let lab=null,T,renderer,scene,camera,group,ground,dirL,canvas,stage,on=false,key='',caps=[],bodies=[],texCache={},matCache={},raf=0;
+let lab=null,T,renderer,scene,camera,group,ground,dirL,canvas,stage,on=false,lost=false,key='',caps=[],bodies=[],texCache={},matCache={},raf=0;
   const NBn=()=>typeof NB==='function'?NB():8;
   const P=(x,y,z)=>[x,z,-y]; // world (z up) -> three (y up)
 
   function boot(){
     try{const c=document.createElement('canvas');if(!(c.getContext('webgl')||c.getContext('experimental-webgl')))return}catch(_){return}
-    const s=document.createElement('script');s.src=SRC;s.onload=init;s.onerror=()=>{};document.head.appendChild(s);
+    const get=k=>{if(!SRC[k])return;const s=document.createElement('script');s.src=SRC[k];s.onload=init;s.onerror=()=>get(k+1);document.head.appendChild(s)};get(0);
   }
   function init(){
     T=window.THREE;if(!T)return;stage=document.getElementById('stage');if(!stage)return;
     const css=document.createElement('style');
     css.textContent='.stage canvas.gl3d{position:absolute;inset:0;width:100%;height:100%;z-index:1;cursor:grab;display:none;touch-action:pan-y}.stage.gl canvas.gl3d{display:block}.stage.grabbing canvas.gl3d{cursor:grabbing}.stage.gl #vw-iso{visibility:hidden}.stage.gl .floor{display:none}.stage svg.sw3d{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;display:none}.stage.gl svg.sw3d{display:block}'+(typeof K==='function'?'':'.stage.gl{background:radial-gradient(ellipse 75% 70% at 50% 42%,#E8E1D7 0%,#DAD1C5 55%,#CABFB1 100%)}');
     document.head.appendChild(css);
-    canvas=document.createElement('canvas');canvas.className='gl3d';canvas.setAttribute('aria-label','클리커 3D 미리보기');
+    canvas=document.createElement('canvas');canvas.className='gl3d';canvas.setAttribute('role','img');canvas.setAttribute('aria-label','클리커 3D 미리보기');
     stage.insertBefore(canvas,document.getElementById('vw-iso'));
     lab=document.createElementNS('http://www.w3.org/2000/svg','svg');lab.setAttribute('class','sw3d');lab.setAttribute('aria-hidden','true');stage.insertBefore(lab,document.getElementById('vw-iso'));
     renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:false});
@@ -30,7 +31,7 @@ let lab=null,T,renderer,scene,camera,group,ground,dirL,canvas,stage,on=false,key
     scene.add(new T.HemisphereLight(0xfffaf2,0x7a6a5e,0.5));
     scene.add(new T.AmbientLight(0xffffff,0.1));
     dirL=new T.DirectionalLight(0xffffff,0.95);dirL.position.set(-60,140,90);dirL.castShadow=true;
-    dirL.shadow.mapSize.set(2048,2048);const sc=dirL.shadow.camera;sc.left=-90;sc.right=90;sc.top=90;sc.bottom=-90;sc.near=10;sc.far=400;dirL.shadow.radius=6;dirL.shadow.bias=-0.0006;
+    const SM=Math.min(screen.width,screen.height)<600?1024:2048;dirL.shadow.mapSize.set(SM,SM);const sc=dirL.shadow.camera;sc.left=-90;sc.right=90;sc.top=90;sc.bottom=-90;sc.near=10;sc.far=400;dirL.shadow.radius=6;dirL.shadow.bias=-0.0006;
     scene.add(dirL);
     const fill=new T.DirectionalLight(0xfff1e6,0.25);fill.position.set(80,60,-60);scene.add(fill);
     ground=new T.Mesh(new T.PlaneGeometry(600,600),new T.ShadowMaterial({opacity:typeof K==='function'?0.16:0.22}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
@@ -39,7 +40,12 @@ let lab=null,T,renderer,scene,camera,group,ground,dirL,canvas,stage,on=false,key
     canvas.addEventListener('pointermove',e=>{if(stage.classList.contains('grabbing'))return;const h=hit(e);canvas.style.cursor=h&&h.i!=null?'pointer':''});
     // 기존 drawView 를 감싸서 입체 보기가 다시 그려질 때마다 3D도 같이 그려요
     const dv=window.drawView;
-    window.drawView=function(v,fe){const r=dv.apply(this,arguments);try{if(v===VIEWS[1]&&!fe&&!EXPORTING)update()}catch(err){console.warn('3D',err)}return r};
+    // 3D가 보이는 동안에는 뒤에 가려진 그림(SVG)을 만들지 않아요 (끌어서 돌릴 때 휴대폰이 버벅이지 않게)
+    window.drawView=function(v,fe){if(on&&v===VIEWS[1]&&!fe&&!EXPORTING){try{update();return''}catch(err){console.warn('3D',err)}}const r=dv.apply(this,arguments);try{if(v===VIEWS[1]&&!fe&&!EXPORTING)update()}catch(err){console.warn('3D',err)}return r};
+    // 휴대폰이 메모리를 아끼려고 3D를 끊으면 빈 화면 대신 그림으로 보여 주고, 돌아오면 다시 3D로
+    canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;on=false;stage.classList.remove('gl');dv(VIEWS[1],false)});
+    canvas.addEventListener('webglcontextrestored',()=>{lost=false;key='';window.drawView(VIEWS[1],false)});
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{key='';update()});   // 로고 글꼴이 늦게 오면 로고를 다시 그려요
     window.pick3D=e=>{if(!on)return null;return hit(e)};
     // 화살표로 돌리기: 짧게 누르면 한 칸(좌우 30°, 위아래 10°), 길게 누르면 계속 돌아가요
     const pad=document.createElement('div');pad.className='cam-pad';pad.setAttribute('role','group');pad.setAttribute('aria-label','입체 보기 돌리기');
@@ -55,8 +61,7 @@ let lab=null,T,renderer,scene,camera,group,ground,dirL,canvas,stage,on=false,key
       const step=now=>{if(!hold)return;const dt=Math.min(50,now-hold.last)/1000;hold.last=now;if(now-hold.t0>200){camS.th+=hold.dx*dt*1.6;camS.ph=cl(camS.ph+hold.dy*dt*0.7);setCam();drawView(VIEWS[1],false)}hold.raf=requestAnimationFrame(step)};hold.raf=requestAnimationFrame(step)});
     pad.addEventListener('pointerup',stopHold);pad.addEventListener('pointercancel',()=>{if(hold){cancelAnimationFrame(hold.raf);hold=null}});
     pad.addEventListener('click',e=>{if(e.detail!==0)return;const b=e.target.closest('[data-cam]');if(!b)return;const d=B.find(x=>x[0]===b.dataset.cam);turnCam({th:camS.th+d[2]*Math.PI/6,ph:cl(camS.ph+d[3]*Math.PI/18)},350)});
-    const iso=document.getElementById('vw-iso'),syncPad=()=>{pad.hidden=iso.hidden};new MutationObserver(syncPad).observe(iso,{attributes:true,attributeFilter:['hidden']});syncPad();
-    update();
+    const iso=document.getElementById('vw-iso'),syncPad=()=>{pad.hidden=iso.hidden;update()};new MutationObserver(syncPad).observe(iso,{attributes:true,attributeFilter:['hidden']});syncPad();
   }
   function size(){if(!stage)return;const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 
@@ -91,7 +96,8 @@ let lab=null,T,renderer,scene,camera,group,ground,dirL,canvas,stage,on=false,key
 
   // ── build model from the page state ──
   function build(){
-    while(group.children.length){const c=group.children.pop();c.geometry&&c.geometry.dispose()}
+    // 버튼은 묶음(Group) 안에 있어서 안쪽까지 비워요. 안 비우면 고를 때마다 메모리가 쌓여요
+    group.traverse(o=>{if(o.geometry&&!o.isSprite)o.geometry.dispose();if(o.userData.tmp){if(o.material.map)o.material.map.dispose();o.material.dispose()}});while(group.children.length)group.remove(group.children[0]);
     caps=[];bodies=[];
     if(typeof setM==='function')setM();
     const top=M.bh,fz=M.fill,b=S.body,bm=matFor(b),dark=colMat(mix(hexOf(b),-0.45));
@@ -144,6 +150,9 @@ let lab=null,T,renderer,scene,camera,group,ground,dirL,canvas,stage,on=false,key
     // key-ring loop on the corner (4구는 고리가 본체 안쪽에 있어서 밖으로 나온 고리를 그리지 않아요)
     if(typeof loopIn==='function'?!loopIn():NBn()!==4){const lc=[M.bw/2-M.br+(M.br+1.3)*0.7071,M.bl/2-M.br+(M.br+1.3)*0.7071],Lz=top-0.6;
       const tor=new T.Mesh(new T.TorusGeometry(2.3,0.85,14,40),bm);tor.rotation.x=Math.PI/2;tor.scale.set(1,1,1.35);tor.position.set(...P(lc[0],lc[1],Lz-1.25));bodies.push(add(tor,[]))}
+    // 안쪽 고리: 본체 모서리를 가로지르는 끈 구멍. 평면·그림과 같은 자리(모서리 둥근 면 양쪽)에 구멍 입구를 그려요
+    if(typeof loopIn==='function'&&loopIn()){const hx=hexOf(b),hm=colMat(mix(hx,lum(hx)<90?0.3:-0.5));for(const dg of[18,72]){const a=dg*Math.PI/180,n=[Math.cos(a),Math.sin(a)],h=new T.Mesh(new T.CircleGeometry(1.15,28),hm);
+      h.position.set(...P(M.bw/2-M.br+(M.br+0.03)*n[0],M.bl/2-M.br+(M.br+0.03)*n[1],10.4));h.lookAt(h.position.clone().add(new T.Vector3(...P(n[0],n[1],0))));bodies.push(h);group.add(h)}}
     // SE:DAL logo on the long wall
     {const cv=document.createElement('canvas');cv.width=512;cv.height=140;const g=cv.getContext('2d'),lc=S.logo?hexOf(S.logo):mix(hexOf(b),lum(hexOf(b))<120?0.22:-0.18);
       // 2D와 같은 비율: 판 17×4.6mm(512×140px, 약 30px/mm), 글자 3.8mm·자간 0.25mm·기준선 가운데+1.35mm
@@ -157,7 +166,7 @@ let lab=null,T,renderer,scene,camera,group,ground,dirL,canvas,stage,on=false,key
       g.strokeStyle='rgba(0,0,0,.32)';FR(3,4);g.strokeStyle='rgba(255,255,255,.5)';FR(-2,-2);face(()=>FR(0,0));
       g.fillStyle='rgba(0,0,0,.34)';g.fillText('SE:DAL',TX+3,TY+4);g.fillStyle='rgba(255,255,255,.55)';g.fillText('SE:DAL',TX-2,TY-2);face(()=>g.fillText('SE:DAL',TX,TY));
       const t=new T.CanvasTexture(cv);t.encoding=T.sRGBEncoding;t.anisotropy=4;
-      const pl=new T.Mesh(new T.PlaneGeometry(17,4.6),new T.MeshStandardMaterial({map:t,transparent:true,roughness:0.6,depthWrite:false}));
+      const pl=new T.Mesh(new T.PlaneGeometry(17,4.6),new T.MeshStandardMaterial({map:t,transparent:true,roughness:0.6,depthWrite:false}));pl.userData.tmp=1;
       const LY=typeof K==='function'&&K().logo==='y';if(LY){pl.position.set(...P(0,-M.bl/2-0.06,10.9))}else{pl.rotation.y=-Math.PI/2;pl.position.set(...P(-M.bw/2-0.06,typeof K==='function'?M.bl/2-21:20,10.9))}group.add(pl)}
     // optional rim frame
     if(S.rim&&typeof rimRings==='function'){const RM=rimOf(),R=rimRings(top),RR=[R.FoB,R.FoM,R.FoT,R.FiT,R.FiR,R.FiB];
@@ -183,7 +192,7 @@ let lab=null,T,renderer,scene,camera,group,ground,dirL,canvas,stage,on=false,key
       relief(i,x,y,zt,m,list);
       const g=new T.Group();list.forEach(o=>{o.castShadow=true;o.receiveShadow=true;o.userData.i=i;g.add(o)});
       g.userData.i=i;caps.push(g);group.add(g);
-      if(selOn&&S.sel===i){g.position.y=2.2;const red=new T.MeshBasicMaterial({color:0xD6432F});[[M.capW+0.9,M.capR+0.4,z1+0.25]].forEach(([w,r,zz])=>{const pts=rr(x,y,w,w,r,zz,10).map(p=>new T.Vector3(...P(...p)));g.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts,true),96,0.32,6,true),red))});
+      if(selOn&&S.sel===i){g.position.y=2.2;const red=matCache.red||(matCache.red=new T.MeshBasicMaterial({color:0xD6432F}));[[M.capW+0.9,M.capR+0.4,z1+0.25]].forEach(([w,r,zz])=>{const pts=rr(x,y,w,w,r,zz,10).map(p=>new T.Vector3(...P(...p)));g.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts,true),96,0.32,6,true),red))});
         const sp=numSprite(i+1);sp.position.set(...P(x,y,zt+9));g.add(sp)}}
   }
   function relief(i,x,y,z,m,list){const sh=S.shp[i],h=0.7;
@@ -203,7 +212,7 @@ let lab=null,T,renderer,scene,camera,group,ground,dirL,canvas,stage,on=false,key
   }
   function numSprite(n){const cv=document.createElement('canvas');cv.width=cv.height=128;const g=cv.getContext('2d');g.fillStyle='#D6432F';g.beginPath();g.arc(64,64,52,0,7);g.fill();
     g.fillStyle='#fff';g.font='700 64px Montserrat, Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(n),64,69);
-    const t=new T.CanvasTexture(cv);t.encoding=T.sRGBEncoding;const s=new T.Sprite(new T.SpriteMaterial({map:t,depthTest:false}));s.scale.set(7,7,1);s.renderOrder=9;return s}
+    const t=new T.CanvasTexture(cv);t.encoding=T.sRGBEncoding;const s=new T.Sprite(new T.SpriteMaterial({map:t,depthTest:false}));s.userData.tmp=1;s.scale.set(7,7,1);s.renderOrder=9;return s}
 
   // ── camera from the page's camS (same angles as the SVG view) ──
   function placeCam(){const th=camS.th,ph=camS.ph,ct=Math.cos(th),st=Math.sin(th),cp=Math.cos(ph),sp=Math.sin(ph);
@@ -211,7 +220,7 @@ let lab=null,T,renderer,scene,camera,group,ground,dirL,canvas,stage,on=false,key
     const d=[-st*cp,-ct*cp,sp],tgt=P(0,0,9);camera.position.set(tgt[0]+d[0]*dist,tgt[1]+d[2]*dist,tgt[2]-d[1]*dist);camera.up.set(0,1,0);camera.lookAt(...tgt)}
 
   function update(){
-    const iso=document.getElementById('vw-iso'),want=!iso.hidden;
+    const iso=document.getElementById('vw-iso'),want=!iso.hidden&&!lost;
     if(want!==on){on=want;stage.classList.toggle('gl',on)}
     if(!on)return;
     const k=JSON.stringify([S.body,S.btn,S.shp,S.tone,S.acc,S.rim,S.logo,S.kind,S.loop,S.step==='shape',S.part==='btn'&&S.step!=='code'?S.sel:-1]);
@@ -222,12 +231,12 @@ let lab=null,T,renderer,scene,camera,group,ground,dirL,canvas,stage,on=false,key
   function swLab3d(){if(!lab)return;if(S.step!=='sw'||typeof SWM==='undefined'){lab.innerHTML='';return}
     const W=stage.clientWidth,H=stage.clientHeight;lab.setAttribute('viewBox',`0 0 ${W} ${H}`);
     // 오른쪽 돌리기 버튼(cam-pad)과 겹치지 않게 이름표 오른쪽 끝을 그 앞에서 멈춰요
-    const pd=stage.querySelector('.cam-pad'),pr0=pd&&pd.offsetParent?pd.getBoundingClientRect().left-stage.getBoundingClientRect().left-8:W,WR=Math.min(W,pr0);
+    const pd=stage.querySelector('.cam-pad'),pb=pd&&pd.offsetParent?pd.getBoundingClientRect():null,sb=stage.getBoundingClientRect(),strip=pb&&pb.height<pb.width*0.6,pr0=pb&&!strip?pb.left-sb.left-8:W,WR=Math.min(W,pr0),y0=strip?pb.bottom-sb.top+10:-1e9;   // 휴대폰은 돌리기 버튼이 위 한 줄이라 그 아래부터 이름표를 놓아요
     const pr=(x,y,z)=>{const v=new T.Vector3(...P(x,y,z)).project(camera);return[(v.x+1)/2*W,(1-v.y)/2*H]};
     const box=[];for(const x of [-M.bw/2,M.bw/2])for(const y of [-M.bl/2,M.bl/2])for(const z of [0,M.capH])box.push(pr(x,y,z));
     const xs=box.map(p=>p[0]),fs=12,gap=fs*1.6,mx0=Math.min(...xs),mx1=Math.max(...xs),cx=(mx0+mx1)/2,L=[],R=[];
     for(let i=0;i<NBn();i++){const[x,y]=worldCap(i),p=pr(x,y,M.capH);(p[0]<cx?L:R).push({i,p,y:p[1]})}
-    const lay=a=>{a.sort((u,v)=>u.y-v.y);for(let k=1;k<a.length;k++)if(a[k].y<a[k-1].y+gap)a[k].y=a[k-1].y+gap;const lim=H-fs*1.2;if(a.length&&a[a.length-1].y>lim){const d=a[a.length-1].y-lim;a.forEach(q=>q.y-=d)}};
+    const lay=a=>{a.sort((u,v)=>u.y-v.y);if(a.length&&a[0].y<y0)a[0].y=y0;for(let k=1;k<a.length;k++)if(a[k].y<a[k-1].y+gap)a[k].y=a[k-1].y+gap;const lim=H-fs*1.2;if(a.length&&a[a.length-1].y>lim){const d=a[a.length-1].y-lim;a.forEach(q=>q.y-=d)}};
     lay(L);lay(R);
     const tw=t=>[...t].reduce((w,ch)=>w+(/[ㄱ-힝]/.test(ch)?fs:fs*0.62),0);let g='';
     const one=(it,left)=>{const x=SWM[S.sw[it.i]];if(!x)return;const sel=S.sel===it.i,nm=(it.i+1)+' '+x.name,Wd=tw(nm)+fs*1.1;
