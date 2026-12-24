@@ -409,7 +409,7 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
   html:not(.view-mode) .stage-foot{right:12px;bottom:10px}
   html:not(.view-mode) .stage-foot .seg{background:var(--bg)}
   html:not(.view-mode) .stage-foot .seg button{min-height:36px;padding:0 12px;font-size:13px}
-  .stage .disclaim{left:0;bottom:2px}
+  .stage .disclaim{left:0;bottom:2px;max-width:calc(100% - 122px)}
   html:not(.view-mode) .panel-body>.ptitle{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}   /* 단계 이름은 바로 위 단계 표시에 이미 나와요 */
   /* 버튼 번호판은 한 줄로: 색 고르는 칸이 바로 보이게 */
   .mini-wrap{flex-direction:column;gap:10px}
@@ -420,17 +420,18 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
   .mini-side{width:100%;grid-template-columns:minmax(0,1fr) auto;align-items:center}.mini-side p:nth-of-type(n+2){display:none}
   .mini-side .ing{display:none}.panel-body[data-step="kind"]>.lead{display:none}
   .dual{gap:12px}.dual .swatches{max-height:none;overflow:visible;-webkit-mask:none;mask:none;padding:4px 2px;gap:10px 6px}
-  .dual .sec-head{padding-bottom:8px}.dual .sec-head h3{font-size:14px}
+  .dual .sec-head{padding-bottom:8px;flex-direction:column;gap:0}.dual .sec-head h3{font-size:14px;white-space:nowrap}.dual .sw{font-size:11px!important;letter-spacing:-.05em;white-space:nowrap}
+  .sec-head h3{white-space:nowrap}.sec-head .all-btn~.sel{display:none}.sec-head:has(.all-btn){align-items:center}
   .shape-pick button{min-height:76px}
   .rim-row,.logo-row{grid-template-columns:repeat(auto-fill,minmax(66px,1fr))}.logo-sw{min-height:58px}
   .panel-nav .btn{padding-left:14px;padding-right:14px}.panel-nav #prev{flex:0 0 84px}.panel-nav .btn.primary{max-width:none}
   .load .btn{flex:1 1 auto;justify-content:center}
-  .codebox .btn{flex:1 1 auto;justify-content:center}
+  .codebox .code{flex:1 1 100%;justify-content:center}.codebox .btn{flex:1 1 auto;justify-content:center}#notice-ok{flex:1.7!important}
   .modal{padding:12px;align-items:end}.modal-card{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
   .notice-card .row2 .btn{flex:1;justify-content:center;padding:12px 10px;white-space:normal;line-height:1.3}
   .drawer-card{top:0;max-height:100%}
 }
-@media (max-width:340px){.mini:not(.n4){grid-template-columns:repeat(4,minmax(0,1fr))}.dual .swatches{grid-template-columns:repeat(2,minmax(0,1fr))}.topbar-actions .btn{padding:0 6px}}
+@media (max-width:340px){.substeps button{min-width:22px}.substeps li+li::before{margin:0 3px;min-width:3px}.mini:not(.n4){grid-template-columns:repeat(4,minmax(0,1fr))}.dual .swatches{grid-template-columns:repeat(2,minmax(0,1fr))}.topbar-actions .btn{padding:0 6px}}
 /* 휴대폰 가로 화면: 왼쪽 미리보기, 오른쪽 고르기 */
 @media (max-height:500px) and (min-width:561px) and (orientation:landscape){
   :root{--steps-h:40px}
@@ -450,7 +451,7 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
   html:not(.view-mode) .stage .cam-pad button,html:not(.view-mode) .stage-tools button{width:38px;height:36px;border-radius:8px}
   .cam-pad .cp-left{order:1}.cam-pad .cp-up{order:2}.cam-pad .cp-down{order:3}.cam-pad .cp-right{order:4}
   html:not(.view-mode) .stage-foot{right:14px;bottom:10px}html:not(.view-mode) .stage-foot .seg button{min-height:36px;background-clip:padding-box}
-  .stage .disclaim{left:0;bottom:2px}
+  .stage .disclaim{left:0;bottom:2px;max-width:calc(100% - 122px)}
   .panel-body{padding:12px 14px 16px;gap:16px}
   html:not(.view-mode) .panel-body>.ptitle{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .mini,.mini.one{width:100%;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;padding:6px}.mini.n4{grid-template-columns:repeat(4,minmax(0,1fr))}.mini button{width:100%;height:44px}
