@@ -6,6 +6,7 @@
   if(window.SEDAL_VIEW)return;
   const SRC='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
   const RF=1.7,WF=13.4;// 실물 초콜릿 버튼: 폭 19.5 중 평평한 윗면 약 13(0.67배)
+const XM=/\/xmas\//.test(location.pathname); // 크리스마스 페이지(흰 배경·톤 그대로). 일반 커스텀도 이제 K()가 있어서 K로 구분하면 안 돼요
 let lab=null,T,renderer,scene,camera,group,ground,dirL,canvas,stage,on=false,key='',caps=[],bodies=[],texCache={},matCache={},raf=0;
   const NBn=()=>typeof NB==='function'?NB():8;
   const P=(x,y,z)=>[x,z,-y]; // world (z up) -> three (y up)
@@ -17,14 +18,14 @@ let lab=null,T,renderer,scene,camera,group,ground,dirL,canvas,stage,on=false,key
   function init(){
     T=window.THREE;if(!T)return;stage=document.getElementById('stage');if(!stage)return;
     const css=document.createElement('style');
-    css.textContent='.stage canvas.gl3d{position:absolute;inset:0;width:100%;height:100%;z-index:1;cursor:grab;display:none;touch-action:pan-y}.stage.gl canvas.gl3d{display:block}.stage.grabbing canvas.gl3d{cursor:grabbing}.stage.gl #vw-iso{visibility:hidden}.stage.gl .floor{display:none}.stage svg.sw3d{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;display:none}.stage.gl svg.sw3d{display:block}'+(typeof K==='function'?'':'.stage.gl{background:radial-gradient(ellipse 75% 70% at 50% 42%,#E8E1D7 0%,#DAD1C5 55%,#CABFB1 100%)}');
+    css.textContent='.stage canvas.gl3d{position:absolute;inset:0;width:100%;height:100%;z-index:1;cursor:grab;display:none;touch-action:pan-y}.stage.gl canvas.gl3d{display:block}.stage.grabbing canvas.gl3d{cursor:grabbing}.stage.gl #vw-iso{visibility:hidden}.stage.gl .floor{display:none}.stage svg.sw3d{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;display:none}.stage.gl svg.sw3d{display:block}'+(XM?'':'.stage.gl{background:radial-gradient(ellipse 75% 70% at 50% 42%,#DDD4C9 0%,#CFC5B8 55%,#BDB1A2 100%)}');
     document.head.appendChild(css);
     canvas=document.createElement('canvas');canvas.className='gl3d';canvas.setAttribute('aria-label','클리커 3D 미리보기');
     stage.insertBefore(canvas,document.getElementById('vw-iso'));
     lab=document.createElementNS('http://www.w3.org/2000/svg','svg');lab.setAttribute('class','sw3d');lab.setAttribute('aria-hidden','true');stage.insertBefore(lab,document.getElementById('vw-iso'));
     renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:false});
     renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
-    renderer.outputEncoding=T.sRGBEncoding;if(typeof K!=='function'){renderer.toneMapping=T.LinearToneMapping;renderer.toneMappingExposure=0.92}renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+    renderer.outputEncoding=T.sRGBEncoding;if(!XM){renderer.toneMapping=T.LinearToneMapping;renderer.toneMappingExposure=0.92}renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
     scene=new T.Scene();
     camera=new T.PerspectiveCamera(24,1,10,2000);
     scene.add(new T.HemisphereLight(0xfffaf2,0x7a6a5e,0.5));
@@ -33,7 +34,7 @@ let lab=null,T,renderer,scene,camera,group,ground,dirL,canvas,stage,on=false,key
     dirL.shadow.mapSize.set(2048,2048);const sc=dirL.shadow.camera;sc.left=-90;sc.right=90;sc.top=90;sc.bottom=-90;sc.near=10;sc.far=400;dirL.shadow.radius=6;dirL.shadow.bias=-0.0006;
     scene.add(dirL);
     const fill=new T.DirectionalLight(0xfff1e6,0.25);fill.position.set(80,60,-60);scene.add(fill);
-    ground=new T.Mesh(new T.PlaneGeometry(600,600),new T.ShadowMaterial({opacity:typeof K==='function'?0.16:0.22}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+    ground=new T.Mesh(new T.PlaneGeometry(600,600),new T.ShadowMaterial({opacity:XM?0.16:0.22}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
     group=new T.Group();scene.add(group);
     new ResizeObserver(()=>{size();paint()}).observe(stage);size();
     canvas.addEventListener('pointermove',e=>{if(stage.classList.contains('grabbing'))return;const h=hit(e);canvas.style.cursor=h&&h.i!=null?'pointer':''});
@@ -144,6 +145,10 @@ let lab=null,T,renderer,scene,camera,group,ground,dirL,canvas,stage,on=false,key
     // key-ring loop on the corner (4구는 고리가 본체 안쪽에 있어서 밖으로 나온 고리를 그리지 않아요)
     if(typeof loopIn==='function'?!loopIn():NBn()!==4){const lc=[M.bw/2-M.br+(M.br+1.3)*0.7071,M.bl/2-M.br+(M.br+1.3)*0.7071],Lz=top-0.6;
       const tor=new T.Mesh(new T.TorusGeometry(2.3,0.85,14,40),bm);tor.rotation.x=Math.PI/2;tor.scale.set(1,1,1.35);tor.position.set(...P(lc[0],lc[1],Lz-1.25));bodies.push(add(tor,[]))}
+    // 안쪽 고리(4구 고정, 8구 선택): 바깥 고리 대신 본체 모서리를 가로지르는 끈 구멍. 2D와 같은 자리(모서리 18°·72°, 높이 10.4mm)에 입구를 그려요
+    else{const ax=M.bw/2-M.br,ay=M.bl/2-M.br,hz=Math.min(10.4,top-3),hm=colMat(mix(hexOf(b),lum(hexOf(b))<90?0.3:-0.5));
+      for(const dg of [18,72]){const a=dg*Math.PI/180,n=[Math.cos(a),Math.sin(a)],r=M.br+0.04;
+        const d=new T.Mesh(new T.CircleGeometry(1.15,28),hm);d.position.set(...P(ax+r*n[0],ay+r*n[1],hz));d.rotation.y=Math.atan2(n[0],-n[1]);bodies.push(add(d,[]))}}
     // SE:DAL logo on the long wall
     {const cv=document.createElement('canvas');cv.width=512;cv.height=140;const g=cv.getContext('2d'),lc=S.logo?hexOf(S.logo):mix(hexOf(b),lum(hexOf(b))<120?0.22:-0.18);
       // 2D와 같은 비율: 판 17×4.6mm(512×140px, 약 30px/mm), 글자 3.8mm·자간 0.25mm·기준선 가운데+1.35mm

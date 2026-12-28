@@ -31,7 +31,7 @@
 /* Layout: car-configurator pattern — cream top bar + step bar, sticky white product stage on the left, scrolling option panel on the right with a fixed prev/next rail. */
 :root{
   color-scheme:light;
-  --bg:#FFFFFF; --bar:#F0EBE3; --sunken:#F6F3EF; --stage:#FFFFFF;
+  --bg:#FFFFFF; --bar:#F0EBE3; --sunken:#F6F3EF; --stage:#DDD5CB;
   --ink:#1B1512; --ink-2:#6E655F; --ink-3:#7D746D; --line:#E6DFD8; --line-2:#D4CBC2;
   --accent:#4E2F23; --accent-ink:#FFFFFF; --check:#4E2F23; --best:#D6432F; --focus:#9A6B55;
   --shadow:0 22px 44px -30px rgba(50,30,20,.45);
@@ -93,7 +93,7 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
 .price em{display:block;font-style:normal;font-size:12px;color:var(--ink-3);max-width:230px;margin-left:auto;margin-top:2px}
 /* touch-action:pan-y — 휴대폰에서 미리보기 위에 손가락을 대고 위아래로 끌면 페이지가 스크롤되고, 좌우로 끌면 모형이 돌아가요 */
 .stage{position:relative;flex:1;min-height:300px;background:var(--stage);border-radius:6px;display:grid;place-items:center;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.stage .floor{position:absolute;left:50%;top:67%;width:78%;max-width:620px;aspect-ratio:3.4/1;transform:translate(-50%,-50%);border-radius:50%;border:1.5px solid #D9D2CA;pointer-events:none}
+.stage .floor{position:absolute;left:50%;top:67%;width:78%;max-width:620px;aspect-ratio:3.4/1;transform:translate(-50%,-50%);border-radius:50%;border:1.5px solid #C2B7AB;pointer-events:none}
 .stage .floor::after{content:"360°";position:absolute;left:50%;bottom:-30px;transform:translateX(-50%);font-family:var(--wordmark);font-weight:700;font-size:14px;color:#8E8680;letter-spacing:.06em}
 .stage .view{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);width:min(84%,700px);height:78%;z-index:1;cursor:grab}
 .stage.grabbing .view{cursor:grabbing}
@@ -717,7 +717,7 @@ function ringN(){return S.shp.filter(k=>k==='R').length}
 function optSum(){return S.shp.reduce((a,k,i)=>a+(S.tone[i]==='2'?optPrice(k):0),0)}
 function optN(){return heartN()+starN()+ringN()+(S.rim?1:0)}
 function heartMsg(){const n=heartN(),p=[];if(n)p.push(`<b>하트버튼 옵션 ${n}개</b>`);if(starN())p.push(`<b>별버튼 옵션 ${starN()}개</b>`);if(ringN())p.push(`<b>링버튼 옵션 ${ringN()}개</b>`);if(S.rim)p.push(`<b>${rimOf().name} 테두리 옵션 1개</b>`);return `네이버 스마트스토어 주문 시 ${p.join(', ')}를 추가해 주셔야 합니다.`}
-const STEPS=[{k:'kind',name:'클리커 종류'},{k:'body',name:'본체 색상'},{k:'shape',name:'버튼 모양'},{k:'btn',name:'버튼 색상'},{k:'sw',name:'스위치 축'},{k:'code',name:'주문 코드'}];
+const STEPS=[{k:'kind',name:'클리커 종류'},{k:'body',name:'본체 색상'},{k:'btn',name:'버튼 색상'},{k:'sw',name:'스위치 축'},{k:'code',name:'주문 코드'}];
 const PRICE={get base(){return K().base},SET:16900,T:500,get RIM(){return K().rim},   // 종류별 기본가·테두리 추가금은 위 KINDS 에 있어요
   SOLO:{B:500,P:500,H:1000,S:1000,R:800}};
 // 개별판매가: 기본·무지 버튼 500, 링 투톤 800, 하트·별 투톤 1,000. 단색 세트(기본 상품)+개별 옵션 합이 커스텀가보다 싸면 기본 주문으로 안내.
@@ -978,7 +978,7 @@ function renderPanel(){if(VIEW){renderViewPanel();return}let h='';const i=stepId
   }else if(S.step==='btn'){
     const id=S.btn[S.sel];
     h+=`<h2 class="ptitle">버튼 색상</h2><p class="lead">미리보기의 버튼이나 번호를 눌러 고른 뒤, 그 버튼의 <b>모양과 색</b>을 여기서 함께 바꿀 수 있습니다. 골라도 선택한 버튼이 그대로 유지되니, 다른 버튼은 직접 눌러 바꿔 주세요.</p>
-    <div class="mini-wrap">${miniGrid()}<div class="mini-side"><p><b>${S.sel+1}번 버튼</b>을 고르는 중입니다.<br>${SH[S.shp[S.sel]].name} · ${C[id].name}</p><button type="button" class="link" id="apply-all">이 색을 ${NB()}개 모두에 적용</button></div></div>
+    <div class="mini-wrap">${miniGrid()}<div class="mini-side"><p><b>${S.sel+1}번 버튼</b>을 고르는 중입니다.<br>${SH[S.shp[S.sel]].name} · ${C[id].name}</p><button type="button" class="link" id="apply-all">이 색을 ${NB()}개 모두에 적용</button><button type="button" class="link" id="shape-all">이 모양을 ${NB()}개 모두에 적용</button></div></div>
     <div class="sec"><div class="sec-head"><h3>${S.sel+1}번 버튼 모양</h3><span class="sel">${SH[S.shp[S.sel]].name}</span></div><div class="shape-pick" role="group" aria-label="${S.sel+1}번 버튼 모양">${SHAPES.map(x=>`<button type="button" data-shape-one="${x.k}" aria-pressed="${S.shp[S.sel]===x.k}" title="${x.name} · ${optPrice(x.k)?'+'+won(optPrice(x.k))+'원':'추가금 없음'}">${shapeIcon(x.k)}<b>${x.name}</b><small>${optPrice(x.k)?'+'+won(optPrice(x.k)):'무료'}</small></button>`).join('')}</div></div>
     ${hasAcc()?'<div class="dual">':''}<div class="sec"><div class="sec-head"><h3>${S.sel+1}번 버튼 색${hasAcc()?'':'상'}</h3><span class="sel">${C[id].name}</span></div>${swatchGrid('btn')}</div>`;
     if(hasAcc()){h+=`<div class="sec"><div class="sec-head"><h3>${SH[S.shp[S.sel]].acc} 색</h3><span class="sel">${C[accOf(S.sel)].name}${S.acc[S.sel]?'':' (추천)'}</span></div>${accGrid()}</div></div>`;h+=heartNote()}
@@ -1151,6 +1151,6 @@ let rzT;window.addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout((
 </script>
 
 <script>if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))}</script>
-<script src="view3d.js?v=4" defer></script>
+<script src="view3d.js?v=5" defer></script>
 </body>
 </html>
