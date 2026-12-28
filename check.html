@@ -768,7 +768,7 @@ function presetsHTML(){if(!PRESETS.length||VIEW||S.kind!=='8')return'';   // 추
   const n0=Object.keys(PRE_THUMB).length,cards=PRESETS.map(presetCard).join('');if(Object.keys(PRE_THUMB).length!==n0)draw(false);if(!cards)return'';
   return`<div class="presets"><p class="tagline"><span class="tag pre">추천</span>추천 디자인에서 시작해 보세요 <small>누르면 불러온 뒤 자유롭게 바꿀 수 있습니다</small></p><div class="pre-row">${cards}</div></div>`}
 const BEST=[['sy',23],['ww',19],['cc',13]]; // 최근 3개월 내 주문 기준 색상 비중
-const ORDER=['iv','ml','st','lv','cc','sy','sd','ch','ww','wd','be','sk'];
+const ORDER=['iv','ml','st','lv','cc','sy','sd','ch','ww','wd','bg','be','sk'];   // 새 색은 여기에도 넣어야 색상표에 보여요
 if(!STEPS.some(s=>s.k===S.step))S.step='body';if(!['iso','top'].includes(S.view))S.view='iso';if(typeof S.sel!=='number'||S.sel<0||S.sel>=NB())S.sel=0;
 function stepIdx(){return STEPS.findIndex(s=>s.k===S.step)}
 function syncPart(){S.part=(S.step==='body'||S.step==='kind')?'body':'btn'}
