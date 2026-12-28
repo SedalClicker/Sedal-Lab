@@ -7,6 +7,7 @@
   const SRC='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
   const RF=1.7,WF=13.4;// 실물 초콜릿 버튼: 폭 19.5 중 평평한 윗면 약 13(0.67배)
 const XM=/\/xmas\//.test(location.pathname); // 크리스마스 페이지(흰 배경·톤 그대로). 일반 커스텀도 이제 K()가 있어서 K로 구분하면 안 돼요
+let use3d=(()=>{try{return localStorage.getItem('sedal3d')!=='0'}catch(_){return true}})();
 let lab=null,T,renderer,scene,camera,group,ground,dirL,canvas,stage,on=false,key='',caps=[],bodies=[],texCache={},matCache={},raf=0;
   const NBn=()=>typeof NB==='function'?NB():8;
   const P=(x,y,z)=>[x,z,-y]; // world (z up) -> three (y up)
@@ -40,7 +41,7 @@ let lab=null,T,renderer,scene,camera,group,ground,dirL,canvas,stage,on=false,key
     canvas.addEventListener('pointermove',e=>{if(stage.classList.contains('grabbing'))return;const h=hit(e);canvas.style.cursor=h&&h.i!=null?'pointer':''});
     // 기존 drawView 를 감싸서 입체 보기가 다시 그려질 때마다 3D도 같이 그려요
     const dv=window.drawView;
-    window.drawView=function(v,fe){const r=dv.apply(this,arguments);try{if(v===VIEWS[1]&&!fe&&!EXPORTING)update()}catch(err){console.warn('3D',err)}return r};
+    window.drawView=function(v,fe){const r=dv.apply(this,arguments);try{if(!fe&&!EXPORTING)update()}catch(err){console.warn('3D',err)}return r};
     window.pick3D=e=>{if(!on)return null;return hit(e)};
     // 화살표로 돌리기: 짧게 누르면 한 칸(좌우 30°, 위아래 10°), 길게 누르면 계속 돌아가요
     const pad=document.createElement('div');pad.className='cam-pad';pad.setAttribute('role','group');pad.setAttribute('aria-label','입체 보기 돌리기');
@@ -56,7 +57,14 @@ let lab=null,T,renderer,scene,camera,group,ground,dirL,canvas,stage,on=false,key
       const step=now=>{if(!hold)return;const dt=Math.min(50,now-hold.last)/1000;hold.last=now;if(now-hold.t0>200){camS.th+=hold.dx*dt*1.6;camS.ph=cl(camS.ph+hold.dy*dt*0.7);setCam();drawView(VIEWS[1],false)}hold.raf=requestAnimationFrame(step)};hold.raf=requestAnimationFrame(step)});
     pad.addEventListener('pointerup',stopHold);pad.addEventListener('pointercancel',()=>{if(hold){cancelAnimationFrame(hold.raf);hold=null}});
     pad.addEventListener('click',e=>{if(e.detail!==0)return;const b=e.target.closest('[data-cam]');if(!b)return;const d=B.find(x=>x[0]===b.dataset.cam);turnCam({th:camS.th+d[2]*Math.PI/6,ph:cl(camS.ph+d[3]*Math.PI/18)},350)});
-    const iso=document.getElementById('vw-iso'),syncPad=()=>{pad.hidden=iso.hidden};new MutationObserver(syncPad).observe(iso,{attributes:true,attributeFilter:['hidden']});syncPad();
+    // 입체 보기 오른쪽 위: 3D / 2D 고르기(고른 값은 이 기기에 기억)
+    const tools=stage.querySelector('.stage-tools'),dd=document.createElement('div');dd.className='dim-seg';dd.setAttribute('role','group');dd.setAttribute('aria-label','입체 보기 방식');
+    dd.innerHTML='<button type="button" data-dim="3">3D</button><button type="button" data-dim="2">2D</button>';
+    const syncDim=()=>dd.querySelectorAll('[data-dim]').forEach(x=>x.setAttribute('aria-pressed',String((x.dataset.dim==='3')===use3d)));syncDim();
+    dd.addEventListener('click',e=>{const x=e.target.closest('[data-dim]');if(!x)return;use3d=x.dataset.dim==='3';try{localStorage.setItem('sedal3d',use3d?'1':'0')}catch(_){}syncDim();update();if(typeof drawView==='function')drawView(VIEWS[1],false)});
+    if(tools)tools.insertBefore(dd,tools.firstChild);else stage.appendChild(dd);
+    const ds=document.createElement('style');ds.textContent='.dim-seg{display:flex;border:1px solid #E6DFD8;background:#fff;border-radius:999px;padding:2px;height:34px;box-sizing:border-box}.dim-seg[hidden]{display:none}.dim-seg button{appearance:none;border:0;background:none;color:#6E625B;font:700 12px/1 Montserrat,Arial,sans-serif;letter-spacing:.04em;padding:0 11px;border-radius:999px;cursor:pointer;width:auto;height:auto}.dim-seg button[aria-pressed="true"]{background:#1B1512;color:#fff}';document.head.appendChild(ds);
+    const iso=document.getElementById('vw-iso'),syncPad=()=>{pad.hidden=iso.hidden;dd.hidden=iso.hidden;update()};new MutationObserver(syncPad).observe(iso,{attributes:true,attributeFilter:['hidden']});syncPad();
     update();
   }
   function size(){if(!stage)return;const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
@@ -216,7 +224,7 @@ let lab=null,T,renderer,scene,camera,group,ground,dirL,canvas,stage,on=false,key
     const d=[-st*cp,-ct*cp,sp],tgt=P(0,0,9);camera.position.set(tgt[0]+d[0]*dist,tgt[1]+d[2]*dist,tgt[2]-d[1]*dist);camera.up.set(0,1,0);camera.lookAt(...tgt)}
 
   function update(){
-    const iso=document.getElementById('vw-iso'),want=!iso.hidden;
+    const iso=document.getElementById('vw-iso'),want=!iso.hidden&&use3d;
     if(want!==on){on=want;stage.classList.toggle('gl',on)}
     if(!on)return;
     const k=JSON.stringify([S.body,S.btn,S.shp,S.tone,S.acc,S.rim,S.logo,S.kind,S.loop,S.step==='shape',S.part==='btn'&&S.step!=='code'?S.sel:-1]);
