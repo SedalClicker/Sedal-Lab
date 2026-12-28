@@ -153,10 +153,12 @@ let lab=null,T,renderer,scene,camera,group,ground,dirL,canvas,stage,on=false,key
     // key-ring loop on the corner (4구는 고리가 본체 안쪽에 있어서 밖으로 나온 고리를 그리지 않아요)
     if(typeof loopIn==='function'?!loopIn():NBn()!==4){const lc=[M.bw/2-M.br+(M.br+1.3)*0.7071,M.bl/2-M.br+(M.br+1.3)*0.7071],Lz=top-0.6;
       const tor=new T.Mesh(new T.TorusGeometry(2.3,0.85,14,40),bm);tor.rotation.x=Math.PI/2;tor.scale.set(1,1,1.35);tor.position.set(...P(lc[0],lc[1],Lz-1.25));bodies.push(add(tor,[]))}
-    // 안쪽 고리(4구 고정, 8구 선택): 바깥 고리 대신 본체 모서리를 가로지르는 끈 구멍. 2D와 같은 자리(모서리 18°·72°, 높이 10.4mm)에 입구를 그려요
-    else{const ax=M.bw/2-M.br,ay=M.bl/2-M.br,hz=Math.min(10.4,top-3),hm=colMat(mix(hexOf(b),lum(hexOf(b))<90?0.3:-0.5));
-      for(const dg of [18,72]){const a=dg*Math.PI/180,n=[Math.cos(a),Math.sin(a)],r=M.br+0.04;
-        const d=new T.Mesh(new T.CircleGeometry(1.15,28),hm);d.position.set(...P(ax+r*n[0],ay+r*n[1],hz));d.rotation.y=Math.atan2(n[0],-n[1]);bodies.push(add(d,[]))}}
+    // 안쪽 고리(4구 고정, 8구 선택): 바깥 고리 대신 모서리 안쪽으로 'ㄱ'자 끈 구멍이 지나가요.
+    // 실물(4구.stl): 모서리 양쪽 평평한 옆면에 둥근 네모 입구(폭 3.0 × 높이 3.5mm, 모서리에서 6.8mm, 윗면에서 5.2mm 아래) → 미리보기 비율로 줄여 그려요
+    else{const hm=colMat(mix(hexOf(b),lum(hexOf(b))<90?0.3:-0.55)),hw=2.7,hh=3.0,hr=0.7,off=6.0,hz=top-4.45;
+      const rs=new T.Shape(),x0=-hw/2,x1=hw/2,y0=-hh/2,y1=hh/2;rs.moveTo(x0+hr,y0);rs.lineTo(x1-hr,y0);rs.quadraticCurveTo(x1,y0,x1,y0+hr);rs.lineTo(x1,y1-hr);rs.quadraticCurveTo(x1,y1,x1-hr,y1);rs.lineTo(x0+hr,y1);rs.quadraticCurveTo(x0,y1,x0,y1-hr);rs.lineTo(x0,y0+hr);rs.quadraticCurveTo(x0,y0,x0+hr,y0);
+      const hg=new T.ShapeGeometry(rs,6);
+      for(const[n,c]of[[[1,0],[M.bw/2+0.04,M.bl/2-off]],[[0,1],[M.bw/2-off,M.bl/2+0.04]]]){const d=new T.Mesh(hg,hm);d.position.set(...P(c[0],c[1],hz));d.rotation.y=Math.atan2(n[0],-n[1]);bodies.push(add(d,[]))}}
     // SE:DAL logo on the long wall
     {const cv=document.createElement('canvas');cv.width=512;cv.height=140;const g=cv.getContext('2d'),lc=S.logo?hexOf(S.logo):mix(hexOf(b),lum(hexOf(b))<120?0.22:-0.18);
       // 2D와 같은 비율: 판 17×4.6mm(512×140px, 약 30px/mm), 글자 3.8mm·자간 0.25mm·기준선 가운데+1.35mm
