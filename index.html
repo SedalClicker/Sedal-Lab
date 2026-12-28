@@ -952,12 +952,7 @@ function setKind(k){if(!KINDS[k]||k===S.kind)return;const n=KINDS[k].n,fit=a=>Ar
 function renderKind(){const a=$('#kind-val'),b=$('#kind-n'),c=$('#kind-short');if(a)a.textContent=K().full;if(b)b.textContent=NB();if(c)c.textContent=K().name}
 function renderPanel(){if(VIEW){renderViewPanel();return}let h='';const i=stepIdx();
   if(S.step==='kind'){h+=kindPanel()}else if(S.step==='body'){
-    const top=BEST[0];
     h+=`<h2 class="ptitle">본체 색상</h2>${presetsHTML()}
-    <div class="best"><p class="tagline"><span class="tag">Best</span>다른 구매자들이 가장 많이 선택한 색상입니다</p>
-      <div class="best-box"><p>초콜릿 클리커 구매자 중 <b>${top[1]}%</b>가 <b class="hl">${C[top[0]].name}</b> 색상을 선택하셨습니다.</p>
-      <div class="best-row">${BEST.map(([id,p],k)=>{const c=C[id],sz=k===0?88:70,dark=lum(c.hex)<120;return`<button type="button" class="best-item" data-color="${id}" data-scope="body"><i style="width:${sz}px;height:${sz}px;${swatchBg(c)};color:${dark?'#fff':'#1B1512'}"><b>${p}<small>%</small></b></i>${c.name}</button>`}).join('')}</div>
-      <small>최근 3개월 내 주문 기준</small></div></div>
     <div class="sec"><div class="sec-head"><h3>본체 색상</h3><span class="sel">${C[S.body].name}</span></div>${swatchGrid('body')}</div>
     ${NB()===4?'':`<div class="sec"><div class="sec-head"><h3>고리 위치</h3><span class="sel">${loopIn()?'안쪽 고리':'바깥 고리'}</span></div>
     <p class="help">키링 줄을 거는 고리 모양입니다. 추가금 없음.</p>
