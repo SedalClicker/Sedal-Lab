@@ -772,7 +772,7 @@ function presetsHTML(){if(!PRESETS.length||VIEW||S.kind!=='8')return'';   // 추
   const n0=Object.keys(PRE_THUMB).length,cards=PRESETS.map(presetCard).join('');if(Object.keys(PRE_THUMB).length!==n0)draw(false);if(!cards)return'';
   return`<div class="presets"><p class="tagline"><span class="tag pre">추천</span>추천 디자인에서 시작해 보세요 <small>누르면 불러온 뒤 자유롭게 바꿀 수 있습니다</small></p><div class="pre-row">${cards}</div></div>`}
 const BEST=[['sy',23],['ww',19],['cc',13]]; // 최근 3개월 내 주문 기준 색상 비중
-const ORDER=['iv','ml','st','lv','cc','sy','sd','ch','ww','wd','be','sk'];
+const ORDER=['iv','ml','st','lv','cc','sy','sd','ch','ww','wd','bg','be','sk'];   // 새 색은 여기에도 넣어야 색상표에 보여요
 if(!STEPS.some(s=>s.k===S.step))S.step='body';if(!['iso','top'].includes(S.view))S.view='iso';if(typeof S.sel!=='number'||S.sel<0||S.sel>=NB())S.sel=0;
 function stepIdx(){return STEPS.findIndex(s=>s.k===S.step)}
 function syncPart(){S.part=(S.step==='body'||S.step==='kind')?'body':'btn'}
@@ -829,9 +829,10 @@ function miniDeco(i){const k=S.shp[i],a=C[accOf(i)].hex,l='rgba(0,0,0,.35)';let 
   return`<svg class="deco" viewBox="0 0 52 42" aria-hidden="true">${g}</svg>`}
 function miniGrid(){return`<div class="mini${K().cols===1?' one':''}" aria-label="버튼 선택">${S.btn.map((_,i)=>{const id=dispBtn(i);return`<button type="button" aria-pressed="${S.sel===i}" data-sel="${i}" style="${swatchBg(C[id])}" aria-label="${i+1}번 버튼 ${SH[S.shp[i]].name} ${C[id].name}">${miniDeco(i)}<span class="n">${i+1}</span></button>`}).join('')}</div>`}
 function swatchGrid(scope){const cur=curColor();const L=ORDER.filter(id=>C[id]);   // 2026-12-15~ 본체·버튼 모두 전체 색 선택 가능
-  return`<div class="swatches">${L.map(id=>{const c=C[id];return`<button type="button" class="sw" aria-pressed="${cur===id}" data-color="${id}" title="${c.name}"><i style="${swatchBg(c)}">${c.gl?'<em class="gl">광택</em>':''}</i>${c.name}</button>`}).join('')}</div>${glossNote(L)}`}
+  return`<div class="swatches">${L.map(id=>{const c=C[id];return`<button type="button" class="sw" aria-pressed="${cur===id}" data-color="${id}" title="${c.name}"><i style="${swatchBg(c)}"></i>${c.name}</button>`}).join('')}</div>${glossNote(L)}`}
 // 무광이 아닌 색(gl) 안내: 목록에 그런 색이 있을 때만 보여요
-function glossNote(ids){const g=ids.map(id=>C[id]||C[String(id).slice(2)]).filter(c=>c&&c.gl);return g.length?`<p class="help gl-note">✦ ${g.map(c=>c.name).join('·')}${/[가-힣]$/.test(g[g.length-1].name)&&((g[g.length-1].name.charCodeAt(g[g.length-1].name.length-1)-0xAC00)%28)?'은':'는'} 무광이 아니라 약간 광이 있어요.</p>`:''}
+function glossNote(ids){   // 색상칸 위 '광택' 표시는 뺐고, 아래 안내 문구만 남겨요(2026-12-28)
+const g=ids.map(id=>C[id]||C[String(id).slice(2)]).filter(c=>c&&c.gl);return g.length?`<p class="help gl-note">✦ ${g.map(c=>c.name).join('·')}${/[가-힣]$/.test(g[g.length-1].name)&&((g[g.length-1].name.charCodeAt(g[g.length-1].name.length-1)-0xAC00)%28)?'은':'는'} 무광이 아니라 약간 광이 있어요.</p>`:''}
 function heartNote(){const b=S.step==='shape'?null:S.btn[S.sel],dot=c=>`<i style="${swatchBg(C[c])}"></i>`;
   return`<p class="help heart-note">${b?`<span class="dots">${dot(b)}${dot(PAIR[b])}</span> `:''}하트형·별형·링형은 <b>투톤</b>으로 제작됩니다. 테두리·하트·별 색은 버튼 색과 자유롭게 조합할 수 있고(기본은 추천 색${b?' · '+C[PAIR[b]].name:''}), 버튼당 <b>하트·별 +${won(SH.H.price)}원, 링 +${won(SH.R.price)}원</b>이 추가됩니다.</p>`}
 function toneCards(){const generic=S.step==='shape';const b=generic?'iv':S.btn[S.sel],p=generic?'ch':PAIR[b];const dot=c=>`<i style="${swatchBg(C[c])}"></i>`;
