@@ -395,6 +395,19 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
 <script>/* 원본 표시: 새달랩 주소가 아닌 곳에서 열리면 구석에 출처를 적어요 */(()=>{const o='oi.buhtig.rekcilclades'.split('').reverse().join(''),h=location.hostname;if([o,'localhost','127.0.0.1',''].includes(h))return;addEventListener('DOMContentLoaded',()=>{if(document.getElementById('sdl-mark'))return;const a=document.createElement('a');a.id='sdl-mark';a.href='https://'+o+'/Sedal-Lab/';a.textContent='@sedal.lab';a.title='이 페이지의 원본은 새달랩(SE:DAL)입니다';a.style.cssText='position:fixed;right:10px;bottom:10px;z-index:2147483647;font:700 12px/1 sans-serif;color:#fff;background:rgba(0,0,0,.6);padding:7px 11px;border-radius:99px;text-decoration:none';document.body.appendChild(a);document.title+=' · @sedal.lab'})})();</script>
 </head>
 <body>
+<!-- 운영 중지(2026-12-28): 다시 열려면 아래 XMAS_CLOSED 를 false 로 바꾸면 돼요. 주문 화면 코드는 그대로 두었어요 -->
+<script>window.XMAS_CLOSED=true</script>
+<style>.xm-closed{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:#123328;color:#FFFDF8}.xm-closed[hidden]{display:none}
+.xm-closed .box{max-width:420px;text-align:center}.xm-closed h1{margin:0 0 12px;font-size:24px;line-height:1.35}.xm-closed p{margin:0 0 22px;color:#D8E2DA;font-size:15px;line-height:1.6}
+.xm-closed a{display:block;margin:10px 0;padding:14px 18px;border-radius:8px;font-weight:700;text-decoration:none}.xm-closed .go{background:#FFFDF8;color:#123328}.xm-closed .sub{border:1px solid rgba(255,253,248,.45);color:#FFFDF8}
+html.xm-off,html.xm-off body{overflow:hidden}</style>
+<div class="xm-closed" id="xm-closed" role="dialog" aria-modal="true" aria-labelledby="xm-closed-t" hidden><div class="box">
+  <h1 id="xm-closed-t">크리스마스 클리커 커스텀은<br>판매가 종료되었어요</h1>
+  <p>그동안 사랑해 주셔서 감사합니다.<br>일반 커스텀 클리커는 계속 만들 수 있어요.</p>
+  <a class="go" href="../">커스텀 클리커 만들러 가기</a>
+  <a class="sub" href="check.html">이미 주문하신 분 · 주문 코드 확인</a>
+</div></div>
+<script>if(window.XMAS_CLOSED){document.getElementById('xm-closed').hidden=false;document.documentElement.classList.add('xm-off')}</script>
 <div class="app">
   <header class="topbar">
     <div class="brand"><svg class="xm-tree" viewBox="0 0 20 24" aria-hidden="true"><path d="M10 1.2l1.3 2.7 3 .4-2.2 2 .5 2.9L10 7.8 7.4 9.2l.5-2.9-2.2-2 3-.4zM10 8.6l3.6 5H12l3.8 5H4.2l3.8-5H6.4zM8.6 19.4h2.8V23H8.6z" fill="currentColor"/></svg><span class="wordmark">SE:DAL</span><span class="div"></span><span class="model">크리스마스 클리커<small><span id="kind-short">8구</span> · 마그넷 키링</small></span></div>
