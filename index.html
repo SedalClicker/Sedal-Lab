@@ -590,7 +590,7 @@ const C=Object.fromEntries(COLORS.map(c=>[c.id,c]));
 const SHAPES=[{k:'B',name:'기본형',desc:'네모+테두리',acc:false},{k:'P',name:'무지형',desc:'무지',acc:false},{k:'H',name:'하트형',desc:'하트 · 투톤',acc:'테두리·하트',price:500},{k:'S',name:'별형',desc:'별 · 투톤',acc:'테두리·별',price:500},{k:'R',name:'링형',desc:'테두리만 · 투톤',acc:'테두리',price:300}];
 const SH=Object.fromEntries(SHAPES.map(x=>[x.k,x]));
 // two-tone pair: button body color -> ring/heart color
-const PAIR={ww:'wd',wd:'ww',ml:'sd',st:'lv',lv:'st',cc:'ch',sy:'sk',sd:'iv',iv:'ch',ch:'iv',be:'wd',sk:'iv'};
+const PAIR={ww:'wd',wd:'ww',ml:'sd',st:'lv',lv:'st',cc:'ch',sy:'sk',sd:'iv',iv:'ch',ch:'iv',be:'wd',sk:'iv',bg:'iv'};
 // 스위치: 타입은 제조사 상품 정보 기준, 색은 스템 색을 참고해 근사치로 넣은 값
 const SW=[
   {id:'bl',name:'청축',type:'클리키',hex:'#4D8BDC',d:'경쾌하고 선명한 클릭감의 클래식한 클릭축',t:['경쾌한 클릭감','시원한 소리','클래식한 타건감']},
