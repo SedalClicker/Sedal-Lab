@@ -817,15 +817,15 @@ function swLabels(v,host,xs){const svg=host.querySelector('svg'),stage=host.clos
   const fs=12/pxu,gap=fs*1.6,mx0=Math.min(...xs),mx1=Math.max(...xs),cx=(mx0+mx1)/2,L=[],R=[];
   for(let i=0;i<NB();i++){const p=v.cam.pr([...worldCap(i),M.capH]);(p[0]<cx?L:R).push({i,p,y:p[1]})}
   const tw=s=>[...s].reduce((t,ch)=>t+(/[ㄱ-힝]/.test(ch)?fs*1.0:fs*0.62),0);
-  // PC에서는 오른쪽 가운데 돌리기 버튼에 이름표가 가려지지 않게, 닿을 것 같으면 그 위까지만 놓아요
-  const pd=stage.querySelector('.cam-pad'),pb=pd&&pd.offsetParent?pd.getBoundingClientRect():null,padU=pb&&pb.height>pb.width*0.6?toU(pb.left,pb.top):null;
-  const hitPad=padU&&R.some(it=>mx1+fs*1.6+tw((it.i+1)+' '+((SWM[S.sw[it.i]]||{}).name||''))>padU[0]);
-  const tp=stage.clientWidth<600?vy0+46/pxu:-1e9,lay=(arr,low)=>{arr.sort((a,b)=>a.y-b.y);if(arr.length&&arr[0].y<tp)arr[0].y=tp;for(let k=1;k<arr.length;k++)if(arr[k].y<arr[k-1].y+gap)arr[k].y=arr[k-1].y+gap;
-    const lim=low;if(arr.length&&arr[arr.length-1].y>lim){const d=arr[arr.length-1].y-lim;arr.forEach(a=>a.y-=d)}};
-  lay(L,vy1-fs*1.2);lay(R,hitPad?padU[1]-fs*0.8:vy1-fs*1.2);
+  // PC에서는 오른쪽 가운데 돌리기 버튼과 겹치는 줄의 이름표만 버튼 앞에서 멈춰요
+  const pd=stage.querySelector('.cam-pad'),pb=pd&&pd.offsetParent?pd.getBoundingClientRect():null,side=pb&&pb.height>pb.width*0.6,[pl,pt]=side?toU(pb.left-8,pb.top):[vx1,0],pb1=side?toU(0,pb.bottom)[1]:0;
+  const right=y=>side&&y>pt-fs&&y<pb1+fs?pl:vx1;
+  const tp=stage.clientWidth<600?vy0+46/pxu:-1e9,lay=arr=>{arr.sort((a,b)=>a.y-b.y);if(arr.length&&arr[0].y<tp)arr[0].y=tp;for(let k=1;k<arr.length;k++)if(arr[k].y<arr[k-1].y+gap)arr[k].y=arr[k-1].y+gap;
+    const lim=vy1-fs*1.2;if(arr.length&&arr[arr.length-1].y>lim){const d=arr[arr.length-1].y-lim;arr.forEach(a=>a.y-=d)}};
+  lay(L);lay(R);
   let g='<g class="sw-lab" pointer-events="none" style="font-family:inherit">';
   const one=(it,left)=>{const id=S.sw[it.i],x=SWM[id],sel=S.sel===it.i,nm=(it.i+1)+' '+x.name,W=tw(nm)+fs*1.1;
-    let edge=left?Math.max(mx0-fs*0.8,vx0+fs*0.6+W):Math.min(mx1+fs*0.8,vx1-fs*0.6-W);
+    let edge=left?Math.max(mx0-fs*0.8,vx0+fs*0.6+W):Math.min(mx1+fs*0.8,right(it.y)-fs*0.6-W);
     const col=sel?'#D95F7C':'#8E7A70',dotX=left?edge-fs*0.35:edge+fs*0.35,txtX=left?edge-fs*0.95:edge+fs*0.95;
     g+=`<line x1="${(left?edge+fs*0.2:edge-fs*0.2).toFixed(2)}" y1="${it.y.toFixed(2)}" x2="${it.p[0].toFixed(2)}" y2="${it.p[1].toFixed(2)}" stroke="${col}" stroke-width="${(sel?1.4:0.9)/pxu}" stroke-dasharray="${sel?'':(3/pxu)+' '+(2.5/pxu)}"/>`;
     g+=`<circle cx="${it.p[0].toFixed(2)}" cy="${it.p[1].toFixed(2)}" r="${(2.2/pxu).toFixed(2)}" fill="${col}"/>`;
