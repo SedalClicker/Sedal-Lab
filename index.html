@@ -411,7 +411,7 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
   html:not(.view-mode) .stage-foot{right:12px;bottom:10px}
   html:not(.view-mode) .stage-foot .seg{background:var(--bg)}
   html:not(.view-mode) .stage-foot .seg button{min-height:36px;padding:0 12px;font-size:13px}
-  .stage .disclaim{left:0;bottom:2px;max-width:calc(100% - 122px)}
+  .stage .disclaim{left:8px;bottom:4px;max-width:calc(100% - 130px)}
   html:not(.view-mode) .panel-body>.ptitle{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}   /* 단계 이름은 바로 위 단계 표시에 이미 나와요 */
   /* 버튼 번호판은 실제 클리커 배열 그대로(위에서 본 모습). 안내 글은 옆 칸으로 옮겨 높이를 아껴요 */
   .mini-wrap{flex-wrap:nowrap;gap:14px}
@@ -433,7 +433,7 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
   .notice-card .row2 .btn{flex:1;justify-content:center;padding:12px 10px;white-space:normal;line-height:1.3}
   .drawer-card{top:0;max-height:100%}
 }
-@media (max-width:340px){.substeps button{min-width:22px}.substeps li+li::before{margin:0 3px;min-width:3px}.dual .swatches{grid-template-columns:repeat(2,minmax(0,1fr))}.topbar-actions .btn{padding:0 6px}}
+@media (max-width:340px){.mini-side .link{padding:8px 9px;font-size:12px;letter-spacing:-.03em;white-space:nowrap}.substeps button{min-width:22px}.substeps li+li::before{margin:0 3px;min-width:3px}.dual .swatches{grid-template-columns:repeat(2,minmax(0,1fr))}.topbar-actions .btn{padding:0 6px}}
 /* 휴대폰 가로 화면: 왼쪽 미리보기, 오른쪽 고르기 */
 @media (max-height:500px) and (min-width:561px) and (orientation:landscape){
   :root{--steps-h:40px}
@@ -454,7 +454,7 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
   html:not(.view-mode) .stage-tools{gap:3px}html:not(.view-mode) .stage-tools .dim-seg{height:36px;border-radius:8px;padding:2px}html:not(.view-mode) .stage-tools .dim-seg button{width:38px;height:30px;border:0;border-radius:6px;padding:0}
   .cam-pad .cp-left{order:1}.cam-pad .cp-up{order:2}.cam-pad .cp-down{order:3}.cam-pad .cp-right{order:4}
   html:not(.view-mode) .stage-foot{right:14px;bottom:10px}html:not(.view-mode) .stage-foot .seg button{min-height:36px;background-clip:padding-box}
-  .stage .disclaim{left:0;bottom:2px;max-width:calc(100% - 122px)}
+  .stage .disclaim{left:8px;bottom:4px;max-width:calc(100% - 130px)}
   .panel-body{padding:12px 14px 16px;gap:16px}
   html:not(.view-mode) .panel-body>.ptitle{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   /* 클리커 배열 번호판은 왼쪽에 붙어 있고, 고르는 칸만 오른쪽에서 넘겨요 */
@@ -462,7 +462,7 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
   .panel-body:has(>.mini-wrap)>*{grid-column:2;margin-bottom:14px}.panel-body:has(>.mini-wrap)>.lead{display:none}
   .panel-body>.mini-wrap{display:contents}
   .mini{grid-column:1;grid-row:1/span 9;align-self:start;position:sticky;top:50px;grid-template-columns:repeat(2,42px);gap:4px;padding:6px;border-radius:12px}.mini.one{grid-template-columns:42px}.mini button{width:42px;height:40px}
-  .mini-side{grid-column:2;margin-bottom:14px;grid-template-columns:minmax(0,1fr) auto;align-items:center}.mini-side p:nth-of-type(n+2){display:none}.mini-side .ing,.mini-side .sw-desc{display:none}.sec-head h3{font-size:15px;white-space:nowrap}.sec-head .all-btn{padding:0 10px;font-size:12px}.sec-head .all-btn~.sel{display:none}
+  .mini-side{grid-column:2;margin-bottom:14px;grid-template-columns:minmax(0,1fr) auto;align-items:center}.mini-side p:nth-of-type(n+2){display:none}.mini-side .ing,.mini-side .sw-desc{display:none}.mini-side:has(#shape-all){grid-template-columns:1fr 1fr}.mini-side:has(#shape-all) p{grid-column:1/-1}.mini-side:has(#shape-all) .link{width:100%;justify-content:center;text-align:center;border-radius:12px;padding:4px 8px;line-height:1.3;word-break:keep-all}.sec-head h3{font-size:15px;white-space:nowrap}.sec-head .all-btn{padding:0 10px;font-size:12px}.sec-head .all-btn~.sel{display:none}
   .dual .swatches{max-height:none;overflow:visible;-webkit-mask:none}
   .panel-nav{padding:6px 14px}.panel-nav .btn{padding:0 16px;min-height:44px}.panel-nav .btn.primary{max-width:none}
   .modal{padding:8px}.modal-card{max-height:calc(100vh - 16px)}
