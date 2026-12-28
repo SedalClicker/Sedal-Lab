@@ -73,6 +73,7 @@ let lab=null,T,renderer,scene,camera,group,ground,dirL,canvas,stage,on=false,los
     if(tools)tools.insertBefore(dd,tools.firstChild);else stage.appendChild(dd);
     const ds=document.createElement('style');ds.textContent='.dim-seg{display:flex;border:1px solid #E6DFD8;background:#fff;border-radius:999px;padding:2px;height:34px;box-sizing:border-box}.dim-seg[hidden]{display:none}.dim-seg button{appearance:none;border:0;background:none;color:#6E625B;font:700 12px/1 Montserrat,Arial,sans-serif;letter-spacing:.04em;padding:0 11px;border-radius:999px;cursor:pointer;width:auto;height:auto}.dim-seg button[aria-pressed="true"]{background:#1B1512;color:#fff}';document.head.appendChild(ds);
     const iso=document.getElementById('vw-iso'),syncPad=()=>{pad.hidden=iso.hidden;dd.hidden=iso.hidden;update()};new MutationObserver(syncPad).observe(iso,{attributes:true,attributeFilter:['hidden']});syncPad();
+    if(!use3d&&S.step==='sw'&&!iso.hidden)window.drawView(VIEWS[1],false);   // 돌리기 버튼이 생긴 뒤 이름표 자리를 다시 맞춰요
   }
   function size(){if(!stage)return;const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 
