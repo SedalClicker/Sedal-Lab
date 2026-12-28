@@ -8,7 +8,9 @@
   const SRC=[new URL('vendor/three.r128.min.js',document.currentScript.src).href,'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];
   const RF=1.7,WF=13.4;// 실물 초콜릿 버튼: 폭 19.5 중 평평한 윗면 약 13(0.67배)
 const XM=/\/xmas\//.test(location.pathname); // 크리스마스 페이지(흰 배경·톤 그대로). 일반 커스텀도 이제 K()가 있어서 K로 구분하면 안 돼요
-let use3d=(()=>{try{return localStorage.getItem('sedal3d')!=='0'}catch(_){return true}})();
+// 커스텀 페이지는 2D가 기본이에요. 3D를 직접 누른 기기에서만 다음에도 3D로 열려요(예전 기본값 때 저장된 'sedal3d'는 보지 않아요)
+const DIM=XM?'sedal3d':'sedal-dim';
+let use3d=(()=>{try{const v=localStorage.getItem(DIM);return XM?v!=='0':v==='1'}catch(_){return XM}})();
 let lab=null,T,renderer,scene,camera,group,ground,dirL,canvas,stage,on=false,lost=false,key='',caps=[],bodies=[],texCache={},matCache={},raf=0;
   const NBn=()=>typeof NB==='function'?NB():8;
   const P=(x,y,z)=>[x,z,-y]; // world (z up) -> three (y up)
@@ -67,7 +69,7 @@ let lab=null,T,renderer,scene,camera,group,ground,dirL,canvas,stage,on=false,los
     const tools=stage.querySelector('.stage-tools'),dd=document.createElement('div');dd.className='dim-seg';dd.setAttribute('role','group');dd.setAttribute('aria-label','입체 보기 방식');
     dd.innerHTML='<button type="button" data-dim="3">3D</button><button type="button" data-dim="2">2D</button>';
     const syncDim=()=>dd.querySelectorAll('[data-dim]').forEach(x=>x.setAttribute('aria-pressed',String((x.dataset.dim==='3')===use3d)));syncDim();
-    dd.addEventListener('click',e=>{const x=e.target.closest('[data-dim]');if(!x)return;use3d=x.dataset.dim==='3';try{localStorage.setItem('sedal3d',use3d?'1':'0')}catch(_){}syncDim();update();if(typeof drawView==='function')drawView(VIEWS[1],false)});
+    dd.addEventListener('click',e=>{const x=e.target.closest('[data-dim]');if(!x)return;use3d=x.dataset.dim==='3';try{localStorage.setItem(DIM,use3d?'1':'0')}catch(_){}syncDim();update();if(typeof drawView==='function')drawView(VIEWS[1],false)});
     if(tools)tools.insertBefore(dd,tools.firstChild);else stage.appendChild(dd);
     const ds=document.createElement('style');ds.textContent='.dim-seg{display:flex;border:1px solid #E6DFD8;background:#fff;border-radius:999px;padding:2px;height:34px;box-sizing:border-box}.dim-seg[hidden]{display:none}.dim-seg button{appearance:none;border:0;background:none;color:#6E625B;font:700 12px/1 Montserrat,Arial,sans-serif;letter-spacing:.04em;padding:0 11px;border-radius:999px;cursor:pointer;width:auto;height:auto}.dim-seg button[aria-pressed="true"]{background:#1B1512;color:#fff}';document.head.appendChild(ds);
     const iso=document.getElementById('vw-iso'),syncPad=()=>{pad.hidden=iso.hidden;dd.hidden=iso.hidden;update()};new MutationObserver(syncPad).observe(iso,{attributes:true,attributeFilter:['hidden']});syncPad();
