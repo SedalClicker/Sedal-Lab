@@ -579,7 +579,8 @@ const COLORS=[
   {id:'iv',name:'화이트',hex:'#F5F2EA',fin:'매트'},
   {id:'ch',name:'블랙',hex:'#3A3B3E',fin:'매트',nobody:1},
   {id:'be',name:'베이지',hex:'#F1E7CF',fin:'약간 광택',gl:1,only:'btn'},
-  {id:'sk',name:'핑크',hex:'#EAA6C8',fin:'매트',only:'btn'}
+  {id:'sk',name:'핑크',hex:'#EAA6C8',fin:'매트',only:'btn'},
+  {id:'bg',name:'버건디',hex:'#5B3438',fin:'우드',dots:['#3F1F23','#85575B'],p:.06}   // 2026-12-28 추가(색상 안내 이미지와 같은 값)
 ];   // 베이지(gl)는 무광이 아니라 약간 광이 있어요. 색은 뒤에만 추가할 것(번호가 주문 코드)
 const PARTS=[
   {k:'body',name:'본체',desc:'받침, 테두리, 버튼 사이 채움 면과 고리까지 한 색'},
@@ -622,8 +623,8 @@ function rimOf(){return S.rim?rimDef(S.rim)||RIMS.ch:null}
 // 제품 종류: 8구(2×4) · 4구 정사각(2×2) · 4구 세로(1×4). 4구 가격(base)·테두리 추가금(rim)·스마트스토어 상품 주소(url)는 여기만 바꾸면 돼요. (8구 주소는 아래 ORDER_URL)
 // mark 는 4구 주문 코드에서 '사' 바로 뒤에 붙는 종류 표시예요(8구는 없음). 바꾸면 이미 나간 코드가 안 읽히니 바꾸지 말 것. index.html·check.html 두 파일을 같이 바꿉니다.
 const KINDS={'8':{n:8,cols:2,rows:4,name:'8구',full:'8구 초콜릿 클리커',lay:'2×4',base:18900,rim:2000,zoom:1,mark:''},
-  q:{n:4,cols:2,rows:2,logo:'y',name:'4구 정사각',full:'4구 정사각 초콜릿 클리커',lay:'2×2',base:9900,rim:1000,zoom:.82,mark:'+',url:''},
-  v:{n:4,cols:1,rows:4,name:'4구 세로',full:'4구 세로 초콜릿 클리커',lay:'1×4',base:9900,rim:1000,zoom:1,mark:'=',url:''}};
+  q:{n:4,cols:2,rows:2,logo:'y',name:'4구 정사각',full:'4구 정사각 초콜릿 클리커',lay:'2×2',base:9900,set:7900,setUrl:'https://smartstore.naver.com/se_dal/products/13694270091',rim:1000,zoom:.82,mark:'+',url:'https://smartstore.naver.com/se_dal/products/13826634945'},
+  v:{n:4,cols:1,rows:4,name:'4구 세로',full:'4구 세로 초콜릿 클리커',lay:'1×4',base:9900,set:7900,setUrl:'https://smartstore.naver.com/se_dal/products/13694270091',rim:1000,zoom:1,mark:'=',url:'https://smartstore.naver.com/se_dal/products/13826634945'}};
 function K(){return KINDS[S.kind]||KINDS['8']}
 function NB(){return K().n}
 // 고리 위치: out = 모서리 밖 고리(8구 기본), in = 본체 모서리 안쪽 고리(4구 기본). 종류를 바꾸면 그 종류의 기본값으로 돌아가요
@@ -841,7 +842,7 @@ function optSum(){return S.shp.reduce((a,k,i)=>a+(S.tone[i]==='2'?optPrice(k):0)
 function optN(){return heartN()+starN()+ringN()+(S.rim?1:0)}
 function heartMsg(){const n=heartN(),p=[];if(n)p.push(`<b>하트버튼 옵션 ${n}개</b>`);if(starN())p.push(`<b>별버튼 옵션 ${starN()}개</b>`);if(ringN())p.push(`<b>링버튼 옵션 ${ringN()}개</b>`);if(S.rim)p.push(`<b>${rimOf().name} 테두리 옵션 1개</b>`);return `네이버 스마트스토어 주문 시 ${p.join(', ')}를 추가해 주셔야 합니다.`}
 const STEPS=[{k:'kind',name:'클리커 종류'},{k:'body',name:'본체 색상'},{k:'btn',name:'버튼 색상'},{k:'sw',name:'스위치 축'},{k:'code',name:'주문 코드'}];
-const PRICE={get base(){return K().base},SET:16900,T:500,get RIM(){return K().rim},   // 종류별 기본가·테두리 추가금은 위 KINDS 에 있어요
+const PRICE={get base(){return K().base},get SET(){return K().set||16900},T:500,get RIM(){return K().rim},   // 종류별 기본가·테두리 추가금은 위 KINDS 에 있어요
   SOLO:{B:500,P:500,H:1000,S:1000,R:800}};
 // 개별판매가: 기본·무지 버튼 500, 링 투톤 800, 하트·별 투톤 1,000. 단색 세트(기본 상품)+개별 옵션 합이 커스텀가보다 싸면 기본 주문으로 안내.
 function soloSum(){return S.shp.reduce((a,k,i)=>a+(SH[k].acc&&S.tone[i]==='2'?PRICE.SOLO[k]:0),0)}
@@ -851,7 +852,7 @@ function altCheaper(){return isSet()&&altPrice()<customPrice()}
 // 단색 세트: 본체·버튼 8개·로고가 모두 같은 색 + 스위치 축 8개 통일 + 버튼 모양 통일(기본형 또는 무지형) + 유료 옵션(테두리·하트·별) 없음 → 기본 판매 제품과 같아 기본가 할인
 // 투톤 상단색을 추천 색이 아닌 색으로 바꾼 버튼이 있으면 기본 상품 개별 옵션으로 고를 수 없어 커스텀으로 주문해요
 const BASE_BODY=['sy','ww','cc','lv','ml','st','wd','sd','iv'];// 기본 상품(스마트스토어)에서 고를 수 있는 본체 색
-function isSet(){if(S.kind!=='8')return false;   // 기본 상품(단색 세트)은 8구만 있어요
+function isSet(){   // 8구·4구 같은 기준(4구 기본 초콜릿 7,900원, 테두리·버튼 추가 상품도 8구와 같은 방식, 2026-12-28)
   const b=S.body,free=S.shp.filter(k=>!SH[k].acc);return BASE_BODY.includes(b)&&S.btn.every(x=>x===b)&&(!S.logo||S.logo===b)&&S.sw.every(x=>x===S.sw[0])&&free.every(x=>x===free[0])&&S.shp.every((k,i)=>!SH[k].acc||!(S.acc||[])[i]||S.acc[i]===PAIR[S.btn[i]])}
 function nomagNote(){return S.nomag?`<br><b>자석 기능 빼기</b>는 추가금 없이 <b>판매자 요청사항</b>란에 <b>"자석 없이 제작"</b>이라고 적어 주시면 됩니다.`:''}
 // 마지막 단계에 항상 보이는 추가상품 목록 (스마트스토어 추가상품 이름 그대로)
@@ -863,7 +864,10 @@ function addonGuide(){
   return`<div class="addon-guide${ol.length?'':' none'}"><b>🛒 스마트스토어에서 함께 담아 주세요</b>${ol.length?`<ul>${ol.map(([n,q,p])=>`<li><span>${n}</span><b>${q}개</b><em>+${won(q*p)}원</em></li>`).join('')}</ul>`:'<p>추가로 담을 옵션이 없어요. 커스텀 클리커 상품만 주문하시면 됩니다.</p>'}<p class="ag-total">상품 금액 합계 <b>${won(customPrice())}원</b><small> · 배송비 별도</small></p></div>`}
 function optList(){const p=[];if(S.rim)p.push(`${rimOf().name} 테두리 1개`);if(heartN())p.push(`하트 버튼 ${heartN()}개`);if(starN())p.push(`별 버튼 ${starN()}개`);if(ringN())p.push(`링 버튼 ${ringN()}개`);return p}
 // 단색 할인은 마지막 [주문코드 복사] 안내창에서 공개(setRevealed). 확인 페이지(VIEW)는 항상 실제 금액.
-const BASIC_URL='https://smartstore.naver.com/se_dal/products/13694270091';
+const BASIC_URL8='https://smartstore.naver.com/se_dal/products/13694270091';
+// 4구 기본 초콜릿 상품 주소는 KINDS.q/v 의 setUrl 에 넣어요. 비어 있으면 스토어 첫 화면으로 보내요
+const BASIC_URL_ANY='https://smartstore.naver.com/se_dal';
+function basicUrl(){return S.kind==='8'?BASIC_URL8:(K().setUrl||BASIC_URL_ANY)}
 // 커스텀 클리커 상품 주소: 상품 등록 후 아래 따옴표 안에 넣으면 [주문하기] 버튼이 연결됩니다.
 function orderLabel(){return !altCheaper()&&!orderUrl()?`${K().name} 상품은 주문 준비 중이에요`:altCheaper()?`기본 상품으로 주문하기 · ${won(altPrice())}원`:'코드 복사하고 스마트스토어에서 주문하기'}
 const ORDER_URL='https://smartstore.naver.com/se_dal/products/13826634945';
@@ -892,7 +896,7 @@ function presetsHTML(){if(!PRESETS.length||VIEW||S.kind!=='8')return'';   // 추
   const n0=Object.keys(PRE_THUMB).length,cards=PRESETS.map(presetCard).join('');if(Object.keys(PRE_THUMB).length!==n0)draw(false);if(!cards)return'';
   return`<div class="presets"><p class="tagline"><span class="tag pre">추천</span>추천 디자인에서 시작해 보세요 <small>누르면 불러온 뒤 자유롭게 바꿀 수 있습니다</small></p><div class="pre-row">${cards}</div></div>`}
 const BEST=[['sy',23],['ww',19],['cc',13]]; // 최근 3개월 내 주문 기준 색상 비중
-const ORDER=['iv','ml','st','lv','cc','sy','sd','ch','ww','wd','be','sk'];
+const ORDER=['iv','ml','st','lv','cc','sy','sd','ch','ww','wd','bg','be','sk'];   // 새 색은 여기에도 넣어야 색상표에 보여요
 if(!STEPS.some(s=>s.k===S.step))S.step='body';if(!['iso','top'].includes(S.view))S.view='iso';if(typeof S.sel!=='number'||S.sel<0||S.sel>=NB())S.sel=0;
 function stepIdx(){return STEPS.findIndex(s=>s.k===S.step)}
 function syncPart(){S.part=(S.step==='body'||S.step==='kind')?'body':'btn'}
@@ -949,9 +953,10 @@ function miniDeco(i){const k=S.shp[i],a=C[accOf(i)].hex,l='rgba(0,0,0,.35)';let 
   return`<svg class="deco" viewBox="0 0 52 42" aria-hidden="true">${g}</svg>`}
 function miniGrid(){return`<div class="mini${K().cols===1?' one':''} n${NB()}" role="group" aria-label="버튼 선택">${S.btn.map((_,i)=>{const id=dispBtn(i);return`<button type="button" aria-pressed="${S.sel===i}" data-sel="${i}" style="${swatchBg(C[id])}" aria-label="${i+1}번 버튼 ${SH[S.shp[i]].name} ${C[id].name}">${miniDeco(i)}<span class="n">${i+1}</span></button>`}).join('')}</div>`}
 function swatchGrid(scope){const cur=curColor();const L=ORDER.filter(id=>C[id]);   // 2026-12-15~ 본체·버튼 모두 전체 색 선택 가능
-  return`<div class="swatches">${L.map(id=>{const c=C[id];return`<button type="button" class="sw" aria-pressed="${cur===id}" data-color="${id}" title="${c.name}"><i style="${swatchBg(c)}">${c.gl?'<em class="gl">광택</em>':''}</i>${c.name}</button>`}).join('')}</div>${glossNote(L)}`}
+  return`<div class="swatches">${L.map(id=>{const c=C[id];return`<button type="button" class="sw" aria-pressed="${cur===id}" data-color="${id}" title="${c.name}"><i style="${swatchBg(c)}"></i>${c.name}</button>`}).join('')}</div>${glossNote(L)}`}
 // 무광이 아닌 색(gl) 안내: 목록에 그런 색이 있을 때만 보여요
-function glossNote(ids){const g=ids.map(id=>C[id]||C[String(id).slice(2)]).filter(c=>c&&c.gl);return g.length?`<p class="help gl-note">✦ ${g.map(c=>c.name).join('·')}${/[가-힣]$/.test(g[g.length-1].name)&&((g[g.length-1].name.charCodeAt(g[g.length-1].name.length-1)-0xAC00)%28)?'은':'는'} 무광이 아니라 약간 광이 있어요.</p>`:''}
+function glossNote(ids){   // 색상칸 위 '광택' 표시는 뺐고, 아래 안내 문구만 남겨요(2026-12-28)
+const g=ids.map(id=>C[id]||C[String(id).slice(2)]).filter(c=>c&&c.gl);return g.length?`<p class="help gl-note">✦ ${g.map(c=>c.name).join('·')}${/[가-힣]$/.test(g[g.length-1].name)&&((g[g.length-1].name.charCodeAt(g[g.length-1].name.length-1)-0xAC00)%28)?'은':'는'} 무광이 아니라 약간 광이 있어요.</p>`:''}
 function heartNote(){const b=S.step==='shape'?null:S.btn[S.sel],dot=c=>`<i style="${swatchBg(C[c])}"></i>`;
   return`<p class="help heart-note">${b?`<span class="dots">${dot(b)}${dot(PAIR[b])}</span> `:''}하트형·별형·링형은 <b>투톤</b>으로 제작됩니다. 테두리·하트·별 색은 버튼 색과 자유롭게 조합할 수 있고(기본은 추천 색${b?' · '+C[PAIR[b]].name:''}), 버튼당 <b>하트·별 +${won(SH.H.price)}원, 링 +${won(SH.R.price)}원</b>이 추가됩니다.</p>`}
 function toneCards(){const generic=S.step==='shape';const b=generic?'iv':S.btn[S.sel],p=generic?'ch':PAIR[b];const dot=c=>`<i style="${swatchBg(C[c])}"></i>`;
@@ -1147,9 +1152,9 @@ function copyNow(txt){let ok=false;const ta=document.createElement('textarea');t
 async function copyText(txt,where='주문서 [커스텀 주문코드]란에',msg){let ok=copyNow(txt);if(!ok)try{await navigator.clipboard.writeText(txt);ok=true}catch(e){}
   if(ok)status(msg||('복사됨: '+txt+' — '+where+' 붙여넣고, 앞·뒤 글자가 같은지 확인해 주세요'),5000);else{const el=$('#code')||$('#drawer-code');if(el){const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r)}status('자동 복사가 안 되어 코드를 선택해 두었습니다. 길게 눌러 복사하세요',5000)}return ok}
 // 안내를 확인하면 코드를 복사하고 이 창을 띄워요. 스토어에서 돌아왔을 때 무엇을 붙여 넣고 담을지 다시 볼 수 있고, 새 창이 막힌 앱에서도 링크로 열 수 있어요
-async function orderDone(open){const c=code(),alt=altCheaper(),url=alt?BASIC_URL:orderUrl();let ok=copyNow(c);
+async function orderDone(open){const c=code(),alt=altCheaper(),url=alt?basicUrl():orderUrl();let ok=copyNow(c);
   const add=[];if(heartN())add.push(`하트 ${heartN()}개`);if(starN())add.push(`별 ${starN()}개`);if(ringN())add.push(`링 ${ringN()}개`);if(S.rim)add.push(`${RIM_STORE[S.rim]||rimOf().name} 테두리 1개`);
-  const free=S.shp.find(k=>!SH[k].acc),L=alt?[`<b>색상 ${C[S.body].name}${free?' · '+SH[free].name:''} · ${swName(S.sw[0])}</b>을 골라 주세요.`,...(add.length?[`개별 옵션 <b>${add.join(' · ')}</b>를 함께 담아 주세요.`]:[]),`코드는 <b>[판매자 요청사항]</b>란에 붙여 넣어 주세요.${S.nomag?' <b>자석 없이 제작</b>도 함께 적어 주세요.':''}`]
+  const free=S.shp.find(k=>!SH[k].acc),L=alt?[`<b>${S.kind==='8'?'':K().name+' · '}색상 ${C[S.body].name}${free?' · '+SH[free].name:''} · ${swName(S.sw[0])}</b>을 골라 주세요.`,...(add.length?[`개별 옵션 <b>${add.join(' · ')}</b>를 함께 담아 주세요.`]:[]),`코드는 <b>[판매자 요청사항]</b>란에 붙여 넣어 주세요.${S.nomag?' <b>자석 없이 제작</b>도 함께 적어 주세요.':''}`]
     :['코드를 주문서의 <b>[커스텀 주문코드]</b>란에 붙여 넣어 주세요.',...(add.length?[`추가상품 <b>${add.join(' · ')}</b>를 함께 담아 주세요.`]:[])];
   const show=()=>{$('#done-t').textContent=ok?'주문코드를 복사했어요':'코드를 길게 눌러 복사해 주세요'};show();
   $('#done-code').textContent=c;$('#done-list').innerHTML=(url?L:['4구 상품은 아직 주문 준비 중이에요. 복사한 코드는 메모장 등에 붙여 넣어 두세요.']).map(x=>`<li>${x}</li>`).join('');
@@ -1168,7 +1173,7 @@ function playSw(id){if(audio){audio.pause();audio=null}if(playing===id){playing=
   audio=new Audio(SND[id]);playing=id;markPlay();audio.onended=()=>{playing=null;markPlay()};audio.play().catch(()=>{playing=null;markPlay();status('소리를 재생하지 못했습니다')})}
 function markPlay(){document.querySelectorAll('[data-play]').forEach(b=>b.classList.toggle('on',b.dataset.play===playing))}
 let noticeOrder=false;
-function openNotice(order){noticeOrder=!!order&&!!(altCheaper()||orderUrl());$('#drawer').hidden=true;$('#notice-ok').textContent=noticeOrder?'확인했어요 · 주문하러 가기':'확인했어요 · 주문코드 복사';const n=optN(),el=$('#notice-heart');if(el){el.hidden=!n;el.innerHTML=n?heartMsg():''}let ns=$('#notice-set');if(!ns&&el){ns=document.createElement('p');ns.id='notice-set';ns.className='set-alert';el.after(ns)}if(ns){const on=altCheaper(),ol=optList();ns.hidden=!on;if(el&&on&&ol.length)el.hidden=true;const sp=[];if(S.rim)sp.push(`${rimOf().name} 테두리 ${won(PRICE.RIM)}원`);if(heartN())sp.push(`하트 버튼 ${heartN()}개 × ${won(PRICE.SOLO.H)}원`);if(starN())sp.push(`별 버튼 ${starN()}개 × ${won(PRICE.SOLO.S)}원`);if(ringN())sp.push(`링 버튼 ${ringN()}개 × ${won(PRICE.SOLO.R)}원`);ns.innerHTML=on?(ol.length?`💡 <b>이 조합은 기본 제품 + 개별 옵션으로 주문하시는 게 ${won(customPrice()-altPrice())}원 더 저렴해요!</b><br>본체·버튼·로고 색과 스위치 축이 모두 같아서 커스텀(${won(customPrice())}원) 대신 <b>기본 상품 ${won(PRICE.SET)}원 + ${sp.join(' + ')} = ${won(altPrice())}원</b>으로 주문하실 수 있어요. 기본 상품 페이지에서 옵션을 함께 담아 주세요.${nomagNote()}<a class="set-link" href="${BASIC_URL}" target="_blank" rel="noopener">기본 상품 + 옵션으로 주문하러 가기 →</a>`:`🎉 <b>기본 판매 제품과 같은 구성이에요</b><br>본체·버튼·로고 색과 버튼 모양·스위치 축이 모두 통일되어 있어요. 커스텀 상품이 아닌 <b>기본 상품으로 주문</b>하시면 <s>${won(PRICE.base)}원</s> → <b>${won(PRICE.SET)}원</b>에 구매하실 수 있습니다.${nomagNote()}<a class="set-link" href="${BASIC_URL}" target="_blank" rel="noopener">기본 상품 주문하러 가기 →</a>`):''}if(altCheaper()&&!setRevealed){setRevealed=true;renderPrice();if(typeof renderPanel==='function')renderPanel()}$('#notice').hidden=false;$('#notice-ok').focus()}
+function openNotice(order){noticeOrder=!!order&&!!(altCheaper()||orderUrl());$('#drawer').hidden=true;$('#notice-ok').textContent=noticeOrder?'확인했어요 · 주문하러 가기':'확인했어요 · 주문코드 복사';const n=optN(),el=$('#notice-heart');if(el){el.hidden=!n;el.innerHTML=n?heartMsg():''}let ns=$('#notice-set');if(!ns&&el){ns=document.createElement('p');ns.id='notice-set';ns.className='set-alert';el.after(ns)}if(ns){const on=altCheaper(),ol=optList();ns.hidden=!on;if(el&&on&&ol.length)el.hidden=true;const sp=[];if(S.rim)sp.push(`${rimOf().name} 테두리 ${won(PRICE.RIM)}원`);if(heartN())sp.push(`하트 버튼 ${heartN()}개 × ${won(PRICE.SOLO.H)}원`);if(starN())sp.push(`별 버튼 ${starN()}개 × ${won(PRICE.SOLO.S)}원`);if(ringN())sp.push(`링 버튼 ${ringN()}개 × ${won(PRICE.SOLO.R)}원`);ns.innerHTML=on?(ol.length?`💡 <b>이 조합은 기본 제품 + 개별 옵션으로 주문하시는 게 ${won(customPrice()-altPrice())}원 더 저렴해요!</b><br>본체·버튼·로고 색과 스위치 축이 모두 같아서 커스텀(${won(customPrice())}원) 대신 <b>기본 상품 ${won(PRICE.SET)}원 + ${sp.join(' + ')} = ${won(altPrice())}원</b>으로 주문하실 수 있어요. 기본 상품 페이지에서 옵션을 함께 담아 주세요.${nomagNote()}<a class="set-link" href="${basicUrl()}" target="_blank" rel="noopener">기본 상품 + 옵션으로 주문하러 가기 →</a>`:`🎉 <b>기본 판매 제품과 같은 구성이에요</b><br>본체·버튼·로고 색과 버튼 모양·스위치 축이 모두 통일되어 있어요. 커스텀 상품이 아닌 <b>기본 상품으로 주문</b>하시면 <s>${won(PRICE.base)}원</s> → <b>${won(PRICE.SET)}원</b>에 구매하실 수 있습니다.${nomagNote()}<a class="set-link" href="${basicUrl()}" target="_blank" rel="noopener">기본 상품 주문하러 가기 →</a>`):''}if(altCheaper()&&!setRevealed){setRevealed=true;renderPrice();if(typeof renderPanel==='function')renderPanel()}$('#notice').hidden=false;$('#notice-ok').focus()}
 document.addEventListener('change',e=>{if(e.target.id!=='nomag')return;S.nomag=e.target.checked;render();status(S.nomag?'자석 없이 제작합니다':'자석을 넣어 제작합니다')});
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
