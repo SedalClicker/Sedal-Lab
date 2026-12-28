@@ -31,7 +31,7 @@
 /* Layout: car-configurator pattern — cream top bar + step bar, sticky white product stage on the left, scrolling option panel on the right with a fixed prev/next rail. */
 :root{
   color-scheme:light;
-  --bg:#FFFFFF; --bar:#F0EBE3; --sunken:#F6F3EF; --stage:#FFFFFF;
+  --bg:#FFFFFF; --bar:#F0EBE3; --sunken:#F6F3EF; --stage:#DDD5CB;
   --ink:#1B1512; --ink-2:#6E655F; --ink-3:#6B625B; --line:#E6DFD8; --line-2:#D4CBC2;
   --accent:#4E2F23; --accent-ink:#FFFFFF; --check:#4E2F23; --best:#D6432F; --focus:#9A6B55;
   --shadow:0 22px 44px -30px rgba(50,30,20,.45);
@@ -93,7 +93,7 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
 .price em{display:block;font-style:normal;font-size:12px;color:var(--ink-3);max-width:230px;margin-left:auto;margin-top:2px}
 /* touch-action:pan-y — 휴대폰에서 미리보기 위에 손가락을 대고 위아래로 끌면 페이지가 스크롤되고, 좌우로 끌면 모형이 돌아가요 */
 .stage{position:relative;flex:1;min-height:300px;background:var(--stage);border-radius:6px;display:grid;place-items:center;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.stage .floor{position:absolute;left:50%;top:67%;width:78%;max-width:620px;aspect-ratio:3.4/1;transform:translate(-50%,-50%);border-radius:50%;border:1.5px solid #D9D2CA;pointer-events:none}
+.stage .floor{position:absolute;left:50%;top:67%;width:78%;max-width:620px;aspect-ratio:3.4/1;transform:translate(-50%,-50%);border-radius:50%;border:1.5px solid #C2B7AB;pointer-events:none}
 .stage .floor::after{content:"360°";position:absolute;left:50%;bottom:-30px;transform:translateX(-50%);font-family:var(--wordmark);font-weight:700;font-size:14px;color:#8E8680;letter-spacing:.06em}
 .stage .view{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);width:min(84%,700px);height:78%;z-index:1;cursor:grab}
 .stage.grabbing .view{cursor:grabbing}
@@ -505,7 +505,7 @@ function K(){return KINDS[S.kind]||KINDS['8']}
 function NB(){return K().n}
 // 고리 위치: out = 모서리 밖 고리(8구 기본), in = 본체 모서리 안쪽 고리(4구 기본). 종류를 바꾸면 그 종류의 기본값으로 돌아가요
 function loopDef(kind){return(KINDS[kind]||KINDS['8']).n===4?'in':'out'}
-function loopIn(){return(S.loop||loopDef(S.kind))==='in'}
+function loopIn(){return NB()===4||(S.loop||loopDef(S.kind))==='in'}   // 4구는 바깥 고리 없는 형태로 고정(2026-12-28), 8구만 선택
 function mkExample(kind){const k=KINDS[kind]?kind:'8',n=KINDS[k].n;return{kind:k,rim:false,nomag:false,logo:null,body:'iv',btn:Array(n).fill('iv'),shp:Array(n).fill('B'),tone:Array(n).fill('2'),acc:Array(n).fill(null),sw:Array(n).fill(SW_START),loop:loopDef(k),part:'body',sel:0,step:'kind',view:'iso'}}
 const EXAMPLE=mkExample('8');
 let S=load()||structuredClone(EXAMPLE);
@@ -597,11 +597,12 @@ function drawView(v,forExport){
       o+=poly(v,rect,LF,'#000',0.3,'stroke-opacity=".28"')
         +poly(v,fr(0.09,-0.11),'none','#000',0.42,'stroke-opacity=".32"')+poly(v,fr(-0.07,0.07),'none','#fff',0.42,'stroke-opacity=".5"')+poly(v,fr(0,0),'none',LF,0.42)
         +TX(0.11,0.13,'#000','.34')+TX(-0.08,-0.08,'#fff','.55')+TX(0,0,LF)}}
-  // 4구: 고리 대신 본체 모서리를 가로지르는 끈 구멍. 모서리 둥근 면 양쪽에 구멍 입구가 보여요(그 면이 카메라를 향할 때만)
-  if(IN4&&v.taper){const ax=M.bw/2-M.br,ay=M.bl/2-M.br,hz=10.4,hr=1.15,hc=mix(C[b].hex,lum(C[b].hex)<90?0.3:-0.5);
-    for(const dg of [18,72]){const a=dg*Math.PI/180,n=[Math.cos(a),Math.sin(a)],c0=[ax+M.br*n[0],ay+M.br*n[1],hz];
-      if(!(v.cam.dp([c0[0]+n[0],c0[1]+n[1],hz])<v.cam.dp(c0)))continue;
-      const E=[];for(let k=0;k<24;k++){const t=k/24*2*Math.PI,u=hr*Math.cos(t),w2=hr*Math.sin(t);E.push([c0[0]+0.03*n[0]-n[1]*u,c0[1]+0.03*n[1]+n[0]*u,hz+w2])}
+  // 안쪽 고리: 바깥 고리 대신 모서리 안쪽으로 지나가는 끈 구멍. 모서리 양쪽 평평한 옆면에 둥근 네모 입구가 보여요(그 면이 카메라를 향할 때만, 실물 4구.stl 비율)
+  if(IN4&&v.taper){const hw=2.7,hh=3.0,hr=0.7,off=6.0,hz=top-4.45,hc=mix(C[b].hex,lum(C[b].hex)<90?0.3:-0.55);
+    for(const[n,c]of[[[1,0],[M.bw/2+0.03,M.bl/2-off]],[[0,1],[M.bw/2-off,M.bl/2+0.03]]]){
+      if(!(v.cam.dp([c[0]+n[0],c[1]+n[1],hz])<v.cam.dp([c[0],c[1],hz])))continue;
+      const E=[],t=[-n[1],n[0]],q=(u,w2)=>E.push([c[0]+t[0]*u,c[1]+t[1]*u,hz+w2]),A=hw/2-hr,B=hh/2-hr;
+      for(const[cu,cw,a0]of[[A,B,0],[-A,B,90],[-A,-B,180],[A,-B,270]])for(let k=0;k<=4;k++){const a=(a0+k*22.5)*Math.PI/180;q(cu+hr*Math.cos(a),cw+hr*Math.sin(a))}
       o+=poly(v,E,hc,bs,LW*0.8)}}
   // rounded lip: crest ring slightly inset, inner edge drops into the recess
   const Ct=rr(0,0,M.bw-1.4,M.bl-1.4,M.br-0.7,top),Oi=rr(0,0,M.bw-2*M.rim,M.bl-2*M.rim,M.br-M.rim,top-0.5);
@@ -716,7 +717,7 @@ function ringN(){return S.shp.filter(k=>k==='R').length}
 function optSum(){return S.shp.reduce((a,k,i)=>a+(S.tone[i]==='2'?optPrice(k):0),0)}
 function optN(){return heartN()+starN()+ringN()+(S.rim?1:0)}
 function heartMsg(){const n=heartN(),p=[];if(n)p.push(`<b>하트버튼 옵션 ${n}개</b>`);if(starN())p.push(`<b>별버튼 옵션 ${starN()}개</b>`);if(ringN())p.push(`<b>링버튼 옵션 ${ringN()}개</b>`);if(S.rim)p.push(`<b>${rimOf().name} 테두리 옵션 1개</b>`);return `네이버 스마트스토어 주문 시 ${p.join(', ')}를 추가해 주셔야 합니다.`}
-const STEPS=[{k:'kind',name:'클리커 종류'},{k:'body',name:'본체 색상'},{k:'shape',name:'버튼 모양'},{k:'btn',name:'버튼 색상'},{k:'sw',name:'스위치 축'},{k:'code',name:'주문 코드'}];
+const STEPS=[{k:'kind',name:'클리커 종류'},{k:'body',name:'본체 색상'},{k:'btn',name:'버튼 색상'},{k:'sw',name:'스위치 축'},{k:'code',name:'주문 코드'}];
 const PRICE={get base(){return K().base},SET:16900,T:500,get RIM(){return K().rim},   // 종류별 기본가·테두리 추가금은 위 KINDS 에 있어요
   SOLO:{B:500,P:500,H:1000,S:1000,R:800}};
 // 개별판매가: 기본·무지 버튼 500, 링 투톤 800, 하트·별 투톤 1,000. 단색 세트(기본 상품)+개별 옵션 합이 커스텀가보다 싸면 기본 주문으로 안내.
@@ -951,16 +952,11 @@ function setKind(k){if(!KINDS[k]||k===S.kind)return;const n=KINDS[k].n,fit=a=>Ar
 function renderKind(){const a=$('#kind-val'),b=$('#kind-n'),c=$('#kind-short');if(a)a.textContent=K().full;if(b)b.textContent=NB();if(c)c.textContent=K().name}
 function renderPanel(){if(VIEW){renderViewPanel();return}let h='';const i=stepIdx();
   if(S.step==='kind'){h+=kindPanel()}else if(S.step==='body'){
-    const top=BEST[0];
     h+=`<h2 class="ptitle">본체 색상</h2>${presetsHTML()}
-    <div class="best"><p class="tagline"><span class="tag">Best</span>다른 구매자들이 가장 많이 선택한 색상입니다</p>
-      <div class="best-box"><p>초콜릿 클리커 구매자 중 <b>${top[1]}%</b>가 <b class="hl">${C[top[0]].name}</b> 색상을 선택하셨습니다.</p>
-      <div class="best-row">${BEST.map(([id,p],k)=>{const c=C[id],sz=k===0?88:70,dark=lum(c.hex)<120;return`<button type="button" class="best-item" data-color="${id}" data-scope="body"><i style="width:${sz}px;height:${sz}px;${swatchBg(c)};color:${dark?'#fff':'#1B1512'}"><b>${p}<small>%</small></b></i>${c.name}</button>`}).join('')}</div>
-      <small>최근 3개월 내 주문 기준</small></div></div>
     <div class="sec"><div class="sec-head"><h3>본체 색상</h3><span class="sel">${C[S.body].name}</span></div>${swatchGrid('body')}</div>
-    <div class="sec"><div class="sec-head"><h3>고리 위치</h3><span class="sel">${loopIn()?'안쪽 고리':'바깥 고리'}</span></div>
+    ${NB()===4?'':`<div class="sec"><div class="sec-head"><h3>고리 위치</h3><span class="sel">${loopIn()?'안쪽 고리':'바깥 고리'}</span></div>
     <p class="help">키링 줄을 거는 고리 모양입니다. 추가금 없음.</p>
-    <div class="logo-row loop-row">${[['out','바깥 고리','모서리 밖 고리'],['in','안쪽 고리','본체 모서리 안쪽']].map(([k,nm,d])=>`<button type="button" class="logo-sw" data-loop="${k}" aria-pressed="${loopIn()===(k==='in')}" title="${d}"><svg viewBox="0 0 26 26" width="26" height="26" aria-hidden="true"><rect x="2" y="6" width="${k==='out'?16:20}" height="18" rx="4" fill="#E8DED6" stroke="#6E5A52" stroke-width="1.2"/>${k==='out'?'<circle cx="20" cy="6" r="3.6" fill="#E8DED6" stroke="#6E5A52" stroke-width="1.2"/><circle cx="20" cy="6" r="1.5" fill="#fff" stroke="#6E5A52" stroke-width=".8"/>':'<circle cx="19" cy="10" r="1.6" fill="#6E5A52"/>'}</svg><span>${nm}</span></button>`).join('')}</div></div>
+    <div class="logo-row loop-row">${[['out','바깥 고리','모서리 밖 고리'],['in','안쪽 고리','본체 모서리 안쪽']].map(([k,nm,d])=>`<button type="button" class="logo-sw" data-loop="${k}" aria-pressed="${loopIn()===(k==='in')}" title="${d}"><svg viewBox="0 0 26 26" width="26" height="26" aria-hidden="true"><rect x="2" y="6" width="${k==='out'?16:20}" height="18" rx="4" fill="#E8DED6" stroke="#6E5A52" stroke-width="1.2"/>${k==='out'?'<circle cx="20" cy="6" r="3.6" fill="#E8DED6" stroke="#6E5A52" stroke-width="1.2"/><circle cx="20" cy="6" r="1.5" fill="#fff" stroke="#6E5A52" stroke-width=".8"/>':'<circle cx="19" cy="10" r="1.6" fill="#6E5A52"/>'}</svg><span>${nm}</span></button>`).join('')}</div></div>`}
     <div class="sec"><div class="sec-head"><h3>튜닝 옵션 · 본체 테두리</h3><span class="sel">${S.rim?rimOf().name+' 테두리 · +'+won(PRICE.RIM)+'원':'기본 · 추가금 없음'}</span></div>
     <p class="help">본체 가장자리에 다른 색 테두리를 덧댑니다. 색상 선택 시 <b>+${won(PRICE.RIM)}원</b>.</p>
     <div class="logo-row rim-row"><button type="button" class="logo-sw" data-rim="0" aria-pressed="${!S.rim}" title="본체와 같은 색"><i style="${swatchBg(C[S.body])}"></i><span>기본</span></button>${rimKeysFor(S.kind).map(k=>[k,rimDef(k)]).map(([k,r])=>`<button type="button" class="logo-sw" data-rim="${k}" aria-pressed="${S.rim===k}" title="${r.name} 테두리 +${won(PRICE.RIM)}원"><i style="${r.col&&C[r.col]?swatchBg(C[r.col]):'background:'+r.hex}"></i><span>${r.name}</span></button>`).join('')}</div>${glossNote(rimKeysFor(S.kind))}</div>
@@ -977,7 +973,7 @@ function renderPanel(){if(VIEW){renderViewPanel();return}let h='';const i=stepId
   }else if(S.step==='btn'){
     const id=S.btn[S.sel];
     h+=`<h2 class="ptitle">버튼 색상</h2><p class="lead">색을 고르면 다음 번호로 넘어갑니다(투톤 버튼은 두 번째 색까지). 번호를 누르거나 미리보기의 버튼을 눌러 바꿀 수 있습니다.</p>
-    <div class="mini-wrap">${miniGrid()}<div class="mini-side"><p><b>${S.sel+1}번 버튼</b>을 고르는 중입니다.<br>${SH[S.shp[S.sel]].name} · ${C[id].name}</p><button type="button" class="link" id="apply-all">이 색을 ${NB()}개 모두에 적용</button></div></div>
+    <div class="mini-wrap">${miniGrid()}<div class="mini-side"><p><b>${S.sel+1}번 버튼</b>을 고르는 중입니다.<br>${SH[S.shp[S.sel]].name} · ${C[id].name}</p><button type="button" class="link" id="apply-all">이 색을 ${NB()}개 모두에 적용</button><button type="button" class="link" id="shape-all">이 모양을 ${NB()}개 모두에 적용</button></div></div>
     <div class="sec"><div class="sec-head"><h3>${S.sel+1}번 버튼 색상</h3><span class="sel">${C[id].name}</span></div>${swatchGrid('btn')}</div>`;
     if(hasAcc()){h+=`<div class="sec"><div class="sec-head"><h3>${S.sel+1}번 버튼 ${SH[S.shp[S.sel]].acc} 색</h3><span class="sel">${C[accOf(S.sel)].name}${S.acc[S.sel]?'':' (추천)'}</span></div><p class="help">투톤의 두 번째 색입니다. 버튼 색과 자유롭게 조합할 수 있고(같은 색도 가능), 고르면 다음 번호로 넘어갑니다.</p>${accGrid()}</div>`;h+=heartNote()}
   }else if(S.step==='sw'){
@@ -1045,7 +1041,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.sw){S.sw[S.sel]=t.dataset.sw;if(t.classList.contains('sw')&&S.sel<7)S.sel++;render();return}
   if(t.dataset.rim){S.rim=t.dataset.rim==='0'?false:t.dataset.rim;render();status(S.rim?rimOf().name+' 테두리를 선택했습니다':'테두리를 뺐습니다');return}
   if(t.dataset.kind){setKind(t.dataset.kind);render();status(K().name+' 클리커로 바꿨습니다');return}
-  if(t.dataset.loop){S.loop=t.dataset.loop;render();status('고리 위치: '+(loopIn()?'안쪽 고리':'바깥 고리'));return}
+  if(t.dataset.loop&&NB()!==4){S.loop=t.dataset.loop;render();status('고리 위치: '+(loopIn()?'안쪽 고리':'바깥 고리'));return}
   if(t.dataset.logo){S.logo=t.dataset.logo==='0'?null:t.dataset.logo;if(!VIEW)S.view='iso';render();if(!VIEW)turnCam(K().logo==='y'?CAM0:CAM_LOGO);status('로고 색상: '+(S.logo?C[S.logo].name:'본체와 같은 색'));return}
   if(t.dataset.tone){S.tone[S.sel]=t.dataset.tone;render();return}
   if(t.dataset.sel){S.sel=+t.dataset.sel;lastPick=null;render();return}

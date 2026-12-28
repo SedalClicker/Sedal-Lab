@@ -7,6 +7,8 @@
   // three.js 는 우리 저장소 사본을 먼저 받아요(연결이 한 번 줄고, 다음 방문부터는 저장된 것을 써요). 안 되면 cdnjs 에서 받아요
   const SRC=[new URL('vendor/three.r128.min.js',document.currentScript.src).href,'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];
   const RF=1.7,WF=13.4;// 실물 초콜릿 버튼: 폭 19.5 중 평평한 윗면 약 13(0.67배)
+const XM=/\/xmas\//.test(location.pathname); // 크리스마스 페이지(흰 배경·톤 그대로). 일반 커스텀도 이제 K()가 있어서 K로 구분하면 안 돼요
+let use3d=(()=>{try{return localStorage.getItem('sedal3d')!=='0'}catch(_){return true}})();
 let lab=null,T,renderer,scene,camera,group,ground,dirL,canvas,stage,on=false,lost=false,key='',caps=[],bodies=[],texCache={},matCache={},raf=0;
   const NBn=()=>typeof NB==='function'?NB():8;
   const P=(x,y,z)=>[x,z,-y]; // world (z up) -> three (y up)
@@ -18,14 +20,14 @@ let lab=null,T,renderer,scene,camera,group,ground,dirL,canvas,stage,on=false,los
   function init(){
     T=window.THREE;if(!T)return;stage=document.getElementById('stage');if(!stage)return;
     const css=document.createElement('style');
-    css.textContent='.stage canvas.gl3d{position:absolute;inset:0;width:100%;height:100%;z-index:1;cursor:grab;display:none;touch-action:pan-y}.stage.gl canvas.gl3d{display:block}.stage.grabbing canvas.gl3d{cursor:grabbing}.stage.gl #vw-iso{visibility:hidden}.stage.gl .floor{display:none}.stage svg.sw3d{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;display:none}.stage.gl svg.sw3d{display:block}'+(typeof K==='function'?'':'.stage.gl{background:radial-gradient(ellipse 75% 70% at 50% 42%,#E8E1D7 0%,#DAD1C5 55%,#CABFB1 100%)}');
+    css.textContent='.stage canvas.gl3d{position:absolute;inset:0;width:100%;height:100%;z-index:1;cursor:grab;display:none;touch-action:pan-y}.stage.gl canvas.gl3d{display:block}.stage.grabbing canvas.gl3d{cursor:grabbing}.stage.gl #vw-iso{visibility:hidden}.stage.gl .floor{display:none}.stage svg.sw3d{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;display:none}.stage.gl svg.sw3d{display:block}'+(XM?'':'.stage.gl{background:radial-gradient(ellipse 75% 70% at 50% 42%,#DDD4C9 0%,#CFC5B8 55%,#BDB1A2 100%)}');
     document.head.appendChild(css);
     canvas=document.createElement('canvas');canvas.className='gl3d';canvas.setAttribute('role','img');canvas.setAttribute('aria-label','클리커 3D 미리보기');
     stage.insertBefore(canvas,document.getElementById('vw-iso'));
     lab=document.createElementNS('http://www.w3.org/2000/svg','svg');lab.setAttribute('class','sw3d');lab.setAttribute('aria-hidden','true');stage.insertBefore(lab,document.getElementById('vw-iso'));
     renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:false});
     renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
-    renderer.outputEncoding=T.sRGBEncoding;if(typeof K!=='function'){renderer.toneMapping=T.LinearToneMapping;renderer.toneMappingExposure=0.92}renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+    renderer.outputEncoding=T.sRGBEncoding;if(!XM){renderer.toneMapping=T.LinearToneMapping;renderer.toneMappingExposure=0.92}renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
     scene=new T.Scene();
     camera=new T.PerspectiveCamera(24,1,10,2000);
     scene.add(new T.HemisphereLight(0xfffaf2,0x7a6a5e,0.5));
@@ -34,14 +36,14 @@ let lab=null,T,renderer,scene,camera,group,ground,dirL,canvas,stage,on=false,los
     const SM=Math.min(screen.width,screen.height)<600?1024:2048;dirL.shadow.mapSize.set(SM,SM);const sc=dirL.shadow.camera;sc.left=-90;sc.right=90;sc.top=90;sc.bottom=-90;sc.near=10;sc.far=400;dirL.shadow.radius=6;dirL.shadow.bias=-0.0006;
     scene.add(dirL);
     const fill=new T.DirectionalLight(0xfff1e6,0.25);fill.position.set(80,60,-60);scene.add(fill);
-    ground=new T.Mesh(new T.PlaneGeometry(600,600),new T.ShadowMaterial({opacity:typeof K==='function'?0.16:0.22}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+    ground=new T.Mesh(new T.PlaneGeometry(600,600),new T.ShadowMaterial({opacity:XM?0.16:0.22}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
     group=new T.Group();scene.add(group);
     new ResizeObserver(()=>{size();paint()}).observe(stage);size();
     canvas.addEventListener('pointermove',e=>{if(stage.classList.contains('grabbing'))return;const h=hit(e);canvas.style.cursor=h&&h.i!=null?'pointer':''});
     // 기존 drawView 를 감싸서 입체 보기가 다시 그려질 때마다 3D도 같이 그려요
     const dv=window.drawView;
     // 3D가 보이는 동안에는 뒤에 가려진 그림(SVG)을 만들지 않아요 (끌어서 돌릴 때 휴대폰이 버벅이지 않게)
-    window.drawView=function(v,fe){if(on&&v===VIEWS[1]&&!fe&&!EXPORTING){try{update();return''}catch(err){console.warn('3D',err)}}const r=dv.apply(this,arguments);try{if(v===VIEWS[1]&&!fe&&!EXPORTING)update()}catch(err){console.warn('3D',err)}return r};
+    window.drawView=function(v,fe){if(on&&v===VIEWS[1]&&!fe&&!EXPORTING){try{update();return''}catch(err){console.warn('3D',err)}}const r=dv.apply(this,arguments);try{if(!fe&&!EXPORTING)update()}catch(err){console.warn('3D',err)}return r};
     // 휴대폰이 메모리를 아끼려고 3D를 끊으면 빈 화면 대신 그림으로 보여 주고, 돌아오면 다시 3D로
     canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;on=false;stage.classList.remove('gl');dv(VIEWS[1],false)});
     canvas.addEventListener('webglcontextrestored',()=>{lost=false;key='';window.drawView(VIEWS[1],false)});
@@ -61,7 +63,14 @@ let lab=null,T,renderer,scene,camera,group,ground,dirL,canvas,stage,on=false,los
       const step=now=>{if(!hold)return;const dt=Math.min(50,now-hold.last)/1000;hold.last=now;if(now-hold.t0>200){camS.th+=hold.dx*dt*1.6;camS.ph=cl(camS.ph+hold.dy*dt*0.7);setCam();drawView(VIEWS[1],false)}hold.raf=requestAnimationFrame(step)};hold.raf=requestAnimationFrame(step)});
     pad.addEventListener('pointerup',stopHold);pad.addEventListener('pointercancel',()=>{if(hold){cancelAnimationFrame(hold.raf);hold=null}});
     pad.addEventListener('click',e=>{if(e.detail!==0)return;const b=e.target.closest('[data-cam]');if(!b)return;const d=B.find(x=>x[0]===b.dataset.cam);turnCam({th:camS.th+d[2]*Math.PI/6,ph:cl(camS.ph+d[3]*Math.PI/18)},350)});
-    const iso=document.getElementById('vw-iso'),syncPad=()=>{pad.hidden=iso.hidden;update()};new MutationObserver(syncPad).observe(iso,{attributes:true,attributeFilter:['hidden']});syncPad();
+    // 입체 보기 오른쪽 위: 3D / 2D 고르기(고른 값은 이 기기에 기억)
+    const tools=stage.querySelector('.stage-tools'),dd=document.createElement('div');dd.className='dim-seg';dd.setAttribute('role','group');dd.setAttribute('aria-label','입체 보기 방식');
+    dd.innerHTML='<button type="button" data-dim="3">3D</button><button type="button" data-dim="2">2D</button>';
+    const syncDim=()=>dd.querySelectorAll('[data-dim]').forEach(x=>x.setAttribute('aria-pressed',String((x.dataset.dim==='3')===use3d)));syncDim();
+    dd.addEventListener('click',e=>{const x=e.target.closest('[data-dim]');if(!x)return;use3d=x.dataset.dim==='3';try{localStorage.setItem('sedal3d',use3d?'1':'0')}catch(_){}syncDim();update();if(typeof drawView==='function')drawView(VIEWS[1],false)});
+    if(tools)tools.insertBefore(dd,tools.firstChild);else stage.appendChild(dd);
+    const ds=document.createElement('style');ds.textContent='.dim-seg{display:flex;border:1px solid #E6DFD8;background:#fff;border-radius:999px;padding:2px;height:34px;box-sizing:border-box}.dim-seg[hidden]{display:none}.dim-seg button{appearance:none;border:0;background:none;color:#6E625B;font:700 12px/1 Montserrat,Arial,sans-serif;letter-spacing:.04em;padding:0 11px;border-radius:999px;cursor:pointer;width:auto;height:auto}.dim-seg button[aria-pressed="true"]{background:#1B1512;color:#fff}';document.head.appendChild(ds);
+    const iso=document.getElementById('vw-iso'),syncPad=()=>{pad.hidden=iso.hidden;dd.hidden=iso.hidden;update()};new MutationObserver(syncPad).observe(iso,{attributes:true,attributeFilter:['hidden']});syncPad();
   }
   function size(){if(!stage)return;const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 
@@ -150,9 +159,12 @@ let lab=null,T,renderer,scene,camera,group,ground,dirL,canvas,stage,on=false,los
     // key-ring loop on the corner (4구는 고리가 본체 안쪽에 있어서 밖으로 나온 고리를 그리지 않아요)
     if(typeof loopIn==='function'?!loopIn():NBn()!==4){const lc=[M.bw/2-M.br+(M.br+1.3)*0.7071,M.bl/2-M.br+(M.br+1.3)*0.7071],Lz=top-0.6;
       const tor=new T.Mesh(new T.TorusGeometry(2.3,0.85,14,40),bm);tor.rotation.x=Math.PI/2;tor.scale.set(1,1,1.35);tor.position.set(...P(lc[0],lc[1],Lz-1.25));bodies.push(add(tor,[]))}
-    // 안쪽 고리: 본체 모서리를 가로지르는 끈 구멍. 평면·그림과 같은 자리(모서리 둥근 면 양쪽)에 구멍 입구를 그려요
-    if(typeof loopIn==='function'&&loopIn()){const hx=hexOf(b),hm=colMat(mix(hx,lum(hx)<90?0.3:-0.5));for(const dg of[18,72]){const a=dg*Math.PI/180,n=[Math.cos(a),Math.sin(a)],h=new T.Mesh(new T.CircleGeometry(1.15,28),hm);
-      h.position.set(...P(M.bw/2-M.br+(M.br+0.03)*n[0],M.bl/2-M.br+(M.br+0.03)*n[1],10.4));h.lookAt(h.position.clone().add(new T.Vector3(...P(n[0],n[1],0))));bodies.push(h);group.add(h)}}
+    // 안쪽 고리(4구 고정, 8구 선택): 바깥 고리 대신 모서리 안쪽으로 'ㄱ'자 끈 구멍이 지나가요.
+    // 실물(4구.stl): 모서리 양쪽 평평한 옆면에 둥근 네모 입구(폭 3.0 × 높이 3.5mm, 모서리에서 6.8mm, 윗면에서 5.2mm 아래) → 미리보기 비율로 줄여 그려요
+    else{const hm=colMat(mix(hexOf(b),lum(hexOf(b))<90?0.3:-0.55)),hw=2.7,hh=3.0,hr=0.7,off=6.0,hz=top-4.45;
+      const rs=new T.Shape(),x0=-hw/2,x1=hw/2,y0=-hh/2,y1=hh/2;rs.moveTo(x0+hr,y0);rs.lineTo(x1-hr,y0);rs.quadraticCurveTo(x1,y0,x1,y0+hr);rs.lineTo(x1,y1-hr);rs.quadraticCurveTo(x1,y1,x1-hr,y1);rs.lineTo(x0+hr,y1);rs.quadraticCurveTo(x0,y1,x0,y1-hr);rs.lineTo(x0,y0+hr);rs.quadraticCurveTo(x0,y0,x0+hr,y0);
+      const hg=new T.ShapeGeometry(rs,6);
+      for(const[n,c]of[[[1,0],[M.bw/2+0.04,M.bl/2-off]],[[0,1],[M.bw/2-off,M.bl/2+0.04]]]){const d=new T.Mesh(hg,hm);d.position.set(...P(c[0],c[1],hz));d.rotation.y=Math.atan2(n[0],-n[1]);bodies.push(add(d,[]))}}
     // SE:DAL logo on the long wall
     {const cv=document.createElement('canvas');cv.width=512;cv.height=140;const g=cv.getContext('2d'),lc=S.logo?hexOf(S.logo):mix(hexOf(b),lum(hexOf(b))<120?0.22:-0.18);
       // 2D와 같은 비율: 판 17×4.6mm(512×140px, 약 30px/mm), 글자 3.8mm·자간 0.25mm·기준선 가운데+1.35mm
@@ -220,7 +232,7 @@ let lab=null,T,renderer,scene,camera,group,ground,dirL,canvas,stage,on=false,los
     const d=[-st*cp,-ct*cp,sp],tgt=P(0,0,9);camera.position.set(tgt[0]+d[0]*dist,tgt[1]+d[2]*dist,tgt[2]-d[1]*dist);camera.up.set(0,1,0);camera.lookAt(...tgt)}
 
   function update(){
-    const iso=document.getElementById('vw-iso'),want=!iso.hidden&&!lost;
+    const iso=document.getElementById('vw-iso'),want=!iso.hidden&&use3d&&!lost;
     if(want!==on){on=want;stage.classList.toggle('gl',on)}
     if(!on)return;
     const k=JSON.stringify([S.body,S.btn,S.shp,S.tone,S.acc,S.rim,S.logo,S.kind,S.loop,S.step==='shape',S.part==='btn'&&S.step!=='code'?S.sel:-1]);
